@@ -497,8 +497,22 @@ async function cmdFeed(base = FEED_BASE) {
         die('feed: nenhum .lxup em ' + rel());
     const latest = items.find((i) => i.kind === 'patch') || items[0];
     const seen = new Set(items.map((i) => vkey(i) + '|' + i.kind));
-    const older = (await feedPrevious(base)).filter((i) => !seen.has(vkey(i) + '|' + i.kind) && vlt(vkey(i), v)).sort((a, b) => vlt(vkey(a), vkey(b)) ? 1 : -1);
-    items.push(...older.slice(0, 12));
+    let older = (await feedPrevious(base)).filter((i) => !seen.has(vkey(i) + '|' + i.kind) && vlt(vkey(i), v)).sort((a, b) => vlt(vkey(a), vkey(b)) ? 1 : -1).slice(0, 12);
+    // releases podadas deixavam entradas mortas no feed (404) herdadas para sempre; confere cada herdada e descarta o que já não existe
+    const alive = await Promise.all(older.map(async (it) => {
+        try {
+            const r = await fetch(it.url, { method: 'HEAD', redirect: 'follow', headers: { 'User-Agent': 'ludrix-build' }, signal: AbortSignal.timeout(10000) });
+            return r.status === 404 || r.status === 410 ? null : it;
+        }
+        catch {
+            return it; // rede falhou: na dúvida, mantém
+        }
+    }));
+    const dead = older.filter((_, i) => !alive[i]);
+    if (dead.length)
+        log('feed: descartadas ' + dead.length + ' entrada(s) de releases que não existem mais: ' + dead.map((i) => vkey(i) + ' ' + i.kind).join(', '));
+    older = alive.filter(Boolean);
+    items.push(...older);
     const out = path.join(rel(), 'ludrix-updates.json');
     fs.writeFileSync(out, JSON.stringify({ latest, all: items }, null, 1));
     log('feed:', out, `(${items.length} pacote(s))`);

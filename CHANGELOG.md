@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.4.3-hf1 — 2026-12-01 (correção rápida)
+
+- **Indicador de controle no lugar certo.** Na cara Padrão a barra de título fica dentro do cabeçalho, e o ícone verde de "controle conectado" (posicionado para a barra de título das outras caras) caía em cima do botão fechar e da busca. Agora fica na linha da busca, no canto que a coluna do carimbo deixa livre, no mesmo acabamento da busca.
+
 ## 4.4.3 — 2026-11-26 (backend, parte 2: downloads, importadores, updater)
 
 - **Downloads que caem no meio retomam sozinhos.** Emuladores, cores e jogos da Store usavam um `fetch` próprio sem as proteções da casa e sem detecção de travamento: conexão parada ficava eternamente em "x %", e o **Cancelar não respondia** durante o travamento (o sinal só valia até os cabeçalhos chegarem). Agora o downloader passa pela camada HTTP (anti-SSRF, redirecionamentos verificados, fila por host), corta conexões sem dados por 90 s, **retoma com `Range` até 6 vezes** com recuo progressivo (a barra mostra "Conexão caiu em 12 MB — retomando (2/6)…") e o Cancelar responde em menos de meio segundo mesmo com a rede travada. Testado com um servidor que derruba a conexão três vezes: arquivo final idêntico byte a byte.
