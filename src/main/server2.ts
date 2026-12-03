@@ -8,6 +8,7 @@ import * as storeFront from './storeFront';
 import * as emulation from './emulation';
 import * as dialogs from './dialogs';
 import * as sourceGen from './sourceGen';
+import { DEFAULT_CONFIG } from './store';
 let frontRef = null;
 function frontFor(be) {
     if (!frontRef || frontRef.be !== be)
@@ -64,6 +65,15 @@ async function routeGet2(res, p, q, be, port) {
         return server.sendJson(res, await front.detect(String(q.get('q') || ''))), true;
     if (p === '/api/disc/tool')
         return server.sendJson(res, be.repack.tool()), true;
+    if (p === '/api/config/defaults') {
+        // só leitura: devolve o padrão das chaves pedidas (ex.: o Estúdio de Aparência ao restaurar)
+        const keys = String(q.get('keys') || '').split(',').filter(Boolean).slice(0, 60);
+        const out: Record<string, any> = {};
+        for (const k of keys)
+            if (k in DEFAULT_CONFIG && !['language', 'welcome_done'].includes(k))
+                out[k] = JSON.parse(JSON.stringify((DEFAULT_CONFIG as any)[k]));
+        return server.sendJson(res, out), true;
+    }
     void port;
     return false;
 }

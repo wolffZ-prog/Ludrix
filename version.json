@@ -1,10 +1,9 @@
 {
-  "version": "4.4.3",
+  "version": "4.5.0",
   "channel": "stable",
-  "date": "2026-11-26",
+  "date": "2026-12-03",
   "name": "LudrixHub",
-  "changelog": "Correção rápida: na cara Padrão, o indicador de controle conectado aparecia em cima do botão fechar e da busca; agora fica na linha da busca, no canto livre.",
+  "changelog": "Estúdio de Aparência e presets por perfil; previews visuais de faces e temas; cor dinâmica da capa ajustável; download do RetroArch mais confiável; backend local reforçado e validação de pacotes de release.",
   "patch_min": "4.0.19",
-  "release": "hotfix",
-  "rev": 1
+  "release": "full"
 }

@@ -27,12 +27,37 @@ jobs:
         run: |
           echo "ver=$(node -p "require('./version.json').version")" >> "$GITHUB_OUTPUT"
           echo "kind=$(node -p "require('./version.json').release || 'full'")" >> "$GITHUB_OUTPUT"
+      - name: Validar metadados de release (antes do build)
+        if: steps.v.outputs.kind != 'hotfix'
+        run: node tools/validate-release.js --source-only
       - name: Dependências
         if: steps.v.outputs.kind != 'hotfix'
         run: npm ci --no-audit --no-fund
+      - name: Checagens e testes
+        if: steps.v.outputs.kind != 'hotfix'
+        run: |
+          npm run check
+          npm run test:unit
       - name: Build
         if: steps.v.outputs.kind != 'hotfix'
         run: npm run dist:linux
+      - name: Verificar AppImage
+        if: steps.v.outputs.kind != 'hotfix'
+        env:
+          VER: ${{ steps.v.outputs.ver }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(release/LudrixHub-"$VER"-*.AppImage)
+          if [ "${#files[@]}" -ne 1 ]; then
+            echo "esperado 1 AppImage da versão $VER, encontrado ${#files[@]}"; ls -la release || true; exit 1
+          fi
+          f="${files[0]}"
+          size=$(stat -c %s "$f")
+          if [ "$size" -lt 10000000 ]; then echo "AppImage pequeno demais ($size bytes)"; exit 1; fi
+          if [ "$(head -c 4 "$f" | od -An -tx1 | tr -d ' \n')" != "7f454c46" ]; then echo "AppImage sem cabeçalho ELF"; exit 1; fi
+          echo "AppImage: $f ($size bytes)"
+          sha256sum "$f" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Esperar a release v${{ steps.v.outputs.ver }}
         if: steps.v.outputs.kind != 'hotfix'
         env:
@@ -47,7 +72,11 @@ jobs:
         if: steps.v.outputs.kind != 'hotfix'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "v${{ steps.v.outputs.ver }}" release/LudrixHub-${{ steps.v.outputs.ver }}-x86_64.AppImage -R "$GITHUB_REPOSITORY" --clobber
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(release/LudrixHub-"${{ steps.v.outputs.ver }}"-*.AppImage)
+          gh release upload "v${{ steps.v.outputs.ver }}" "${files[0]}" -R "$GITHUB_REPOSITORY" --clobber
       - uses: actions/upload-artifact@v4
         if: always() && steps.v.outputs.kind != 'hotfix'
         with:

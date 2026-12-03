@@ -220,16 +220,37 @@ setInterval(() => { if (S.config.theme_schedule && modeIsSystem() && (inLightWin
 function applyAccent() {
   const mode = S.config.accent_mode || 'theme';
   if (mode === 'system' && S.sysAccent === undefined) { S.sysAccent = ''; api.post('/api/window', { cmd: 'sys_accent' }).then(r => { S.sysAccent = (r && r.hex) || ''; if (S.sysAccent) applyAccent(); }); }
-  const acc = S.dynAccent || (mode === 'system' && S.sysAccent) || (mode === 'custom' && S.config.accent) || themeAccent || (document.documentElement.dataset.light === '1' ? '#4a7bc4' : '#6b93d6');
+  const baseHex = (mode === 'system' && S.sysAccent) || (mode === 'custom' && S.config.accent) || themeAccent || (document.documentElement.dataset.light === '1' ? '#4a7bc4' : '#6b93d6');
   const st = document.documentElement.style; document.documentElement.classList.remove('mono');
-  if (!acc) { st.removeProperty('--accent'); st.removeProperty('--accent2'); st.removeProperty('--on-accent'); scheduleContrast(); return; }
-  const rgb = hexRgb(acc); if (!rgb) return;
+  let rgb = hexRgb(baseHex);
+  const cover = S.config.accent_from_cover && S.dynAccent ? hexRgb(S.dynAccent) : null;
+  if (cover) {
+    const rawIntensity = Number(S.config.cover_accent_intensity ?? 100);
+    const intensity = Number.isFinite(rawIntensity) ? Math.max(0, Math.min(100, rawIntensity)) / 100 : 1;
+    rgb = rgb ? mixRgb(rgb, cover, intensity) : cover;
+    const bg = hexRgb(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
+    if (S.config.cover_accent_contrast !== false && bg && intensity > 0) rgb = ensureAccentContrast(rgb, bg, 3);
+  }
+  if (!rgb) { st.removeProperty('--accent'); st.removeProperty('--accent2'); st.removeProperty('--on-accent'); scheduleContrast(); return; }
+  const acc = `rgb(${rgb.map(Math.round).join(',')})`;
   st.setProperty('--accent', acc);
   st.setProperty('--on-accent', onAccent(rgb));
   const bg = hexRgb(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
   const lightBg = bg ? luma(bg) > .5 : currentTheme === 'light';
   st.setProperty('--accent2', lightBg ? shade(rgb, -55) : shade(rgb, 45));
   scheduleContrast();
+}
+function mixRgb(a, b, t) { return a.map((v, i) => v * (1 - t) + b[i] * t); }
+function ensureAccentContrast(rgb, bg, minRatio = 3) {
+  const ratio = (c, b) => { const x = relLum(c), y = relLum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  if (ratio(rgb, bg) >= minRatio) return rgb;
+  const targets = [[0, 0, 0], [255, 255, 255]].sort((a, b) => ratio(b, bg) - ratio(a, bg));
+  const target = targets[0]; let lo = 0, hi = 1, best = target;
+  for (let i = 0; i < 18; i++) {
+    const t = (lo + hi) / 2, candidate = mixRgb(rgb, target, t);
+    if (ratio(candidate, bg) >= minRatio) { best = candidate; hi = t; } else lo = t;
+  }
+  return best;
 }
 function relLum([r, g, b]) { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); }
 function onAccent(rgb) { const L = relLum(rgb); return 1.05 / (L + .05) >= (L + .05) / .0561 ? '#fff' : '#111'; }
@@ -2178,6 +2199,7 @@ async function qAct(action, key) {
 function themesHtml(c) {
   return `
   <div class="sec"><h3>Tema</h3>
+    <div class="frow"><div class="l"><b>Estúdio de Aparência</b><span>Pré-visualize faces, temas e presets sem gravar; confirme quando estiver pronto. As escolhas são salvas no perfil ativo. Preset atual: <b style="display:inline">${esc(appearancePresetTitle(c.appearance_preset || 'custom'))}</b></span></div><button class="btn p sm" onclick="appearanceStudio()">${I.spark} Abrir estúdio</button></div>
     <div class="frow"><div class="l"><b>Claro ou escuro</b><span><b style="display:inline;font-size:12px">Sistema</b> acompanha o ${OSN()}</span></div>
       ${(c.theme || 'system').startsWith('file:') ? cfgSel('theme_mode', [['system', 'Sistema'], ['dark', 'Escuro'], ['light', 'Claro']], c.theme_mode || 'system') : cfgSel('theme', [['system', 'Sistema'], ['dark', 'Escuro'], ['light', 'Claro']], c.theme || 'system')}</div>
     ${modeIsSystem() ? `<div class="frow"><div class="l"><b>Quando "Sistema"</b><span>Seguir o ${OSN()} troca junto com o modo claro/escuro dele; por horário usa as horas abaixo</span></div>
@@ -2188,12 +2210,12 @@ function themesHtml(c) {
 }
 function faceRowHtml(c) {
   const cur = c.face || DEFAULT_FACE, light = document.documentElement.dataset.light === '1';
-  const card = f => { const sw = (f.swatch || {})[light ? 'light' : 'dark'] || ['#111', '#222']; return `<div class="thcard${cur === f.id ? ' on' : ''}" onclick="${cur === f.id ? '' : `pickFace(${jsq(f.id)})`}" title="${esc(f.description || '')}"><i class="thsw" style="${themeSwatch({ vars: { bg: sw[0], card: sw[1] }, accent: f.accent })}"></i><div class="tht"><b>${esc(f.name)}</b><small>${esc(f.description || '')}</small></div></div>`; };
-  return `<div class="frow" style="align-items:flex-start;flex-direction:column;gap:10px"><div class="l"><b>Cores de fundo</b><span>Vale para o claro e para o escuro</span></div><div class="thlist">${(S.faces || []).map(card).join('')}</div></div>`;
+  const card = f => { const sw = (f.swatch || {})[light ? 'light' : 'dark'] || ['#111', '#222']; return `<div class="thcard${cur === f.id ? ' on' : ''}" onclick="${cur === f.id ? '' : `pickFace(${jsq(f.id)})`}" title="${esc(f.description || '')}"><span class="thpreview"><img class="thpv" src="/api/theme/${enc(f.id)}/preview" alt="Prévia ${esc(f.name)}" loading="lazy" onerror="this.classList.add('bad')"><i class="thsw" style="${themeSwatch({ vars: { bg: sw[0], card: sw[1] }, accent: f.accent })}"></i></span><div class="tht"><b>${esc(f.name)}</b><small>${esc(f.description || '')}</small></div></div>`; };
+  return `<div class="frow" style="align-items:flex-start;flex-direction:column;gap:10px"><div class="l"><b>Cores de fundo</b><span>Prévia em claro e escuro; clique para aplicar ou abra o Estúdio para comparar sem salvar</span></div><div class="thlist">${(S.faces || []).map(card).join('')}</div></div>`;
 }
 function themeListHtml(c) {
   const list = (S.themes || []).filter(t => t.id && t.id.startsWith('file:')), cur = c.theme || 'system', usingFile = cur.startsWith('file:');
-  const card = t => { const on = cur === t.id; return `<div class="thcard${on ? ' on' : ''}" data-tid="${esc(t.id)}" oncontextmenu="event.preventDefault();themeMenu(${jsq(t.id)},event.clientX,event.clientY)" onclick="${on ? '' : `pickTheme(${jsq(t.id)})`}" title="${esc(t.description || t.name)}"><i class="thsw" style="${themeSwatch(t)}"></i><div class="tht"><b>${esc(t.name)}</b><small>${t.face ? 'Escuro e claro' : t.scheme === 'light' ? 'Claro' : 'Escuro'}${t.author ? ' · ' + esc(t.author) : ''}${t.official ? ' · oficial' : ''}</small></div>${on ? `<span class="pill ok">Em uso</span>` : ''}<button class="ib" title="Opções" onclick="event.stopPropagation();themeMenu(${jsq(t.id)},this.getBoundingClientRect().left,this.getBoundingClientRect().bottom+4)">${I.dots}</button></div>`; };
+  const card = t => { const on = cur === t.id; return `<div class="thcard${on ? ' on' : ''}" data-tid="${esc(t.id)}" oncontextmenu="event.preventDefault();themeMenu(${jsq(t.id)},event.clientX,event.clientY)" onclick="${on ? '' : `pickTheme(${jsq(t.id)})`}" title="${esc(t.description || t.name)}"><span class="thpreview"><img class="thpv" src="/api/theme/${enc(t.id)}/preview" alt="Prévia ${esc(t.name)}" loading="lazy" onerror="this.classList.add('bad')"><i class="thsw" style="${themeSwatch(t)}"></i></span><div class="tht"><b>${esc(t.name)}</b><small>${t.face ? 'Escuro e claro' : t.scheme === 'light' ? 'Claro' : 'Escuro'}${t.author ? ' · ' + esc(t.author) : ''}${t.official ? ' · oficial' : ''}</small></div>${on ? `<span class="pill ok">Em uso</span>` : ''}<button class="ib" title="Opções" onclick="event.stopPropagation();themeMenu(${jsq(t.id)},this.getBoundingClientRect().left,this.getBoundingClientRect().bottom+4)">${I.dots}</button></div>`; };
   return `<div class="frow" style="align-items:flex-start;flex-direction:column;gap:10px"><div class="l" style="width:100%;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px"><div style="flex:1 1 240px;min-width:0"><b>Temas instalados</b><span>As caras do Ludrix (Apex, Sampler, Fatias…) vêm como pacotes <b style="display:inline;font-size:12px">.lxtheme</b>: importe o arquivo e escolha aqui. Cada pacote traz escuro e claro. Botão direito num tema: exportar ou apagar.</span></div><div style="display:flex;gap:6px;flex:none;align-items:center">${list.length ? `<button class="btn s xs" onclick="themeDeleteAll()">${I.trash}<span>Apagar todos</span></button>` : ''}<button class="btn s xs" onclick="themeImport()">${I.dl}<span>Importar</span></button>${usingFile ? `<button class="btn s xs" onclick="pickTheme('dark')">Voltar ao padrão</button>` : ''}</div></div>
     ${list.length ? `<div class="thlist">${list.map(card).join('')}</div>` : `<div class="mut" style="font-size:12px">Nenhum tema importado. Use <b style="display:inline">Importar</b> com um <b style="display:inline">.lxtheme</b> (ou solte o arquivo na janela). Os temas ficam na pasta <b style="display:inline">themes</b> do Ludrix.</div>`}</div>`;
 }
@@ -2201,6 +2223,183 @@ function themeSwatch(t) {
   if (t.swatch) { const light = document.documentElement.dataset.light === '1', sw = t.swatch[light ? 'light' : 'dark'] || t.swatch.dark; if (Array.isArray(sw) && sw.length >= 2) return themeSwatch({ vars: { bg: sw[0], card: sw[1] }, accent: t.accent }); }
   const v = t.vars || {}, bg = toHex(v.bg) || (t.scheme === 'light' ? '#f4f4f6' : '#141418'), card = toHex(v.card) || toHex(v.bg2) || (t.scheme === 'light' ? '#ffffff' : '#1e1e23'), acc = toHex(v.accent) || toHex(t.accent) || '#6b93d6';
   return `background:linear-gradient(90deg,${bg} 0 50%,${card} 50% 100%);box-shadow:inset 0 0 0 1px rgba(128,128,128,.25);--thacc:${acc}`;
+}
+
+const APPEARANCE_PRESETS = [
+  { id: 'editorial', name: 'Editorial', desc: 'A cara Padrão do Ludrix, equilíbrio entre capas, vidro e cor dinâmica.', patch: { appearance_preset: 'editorial', face: 'arquivo', theme: 'system', theme_mode: 'system', nav_layout: '', animations: 'light', reduce_motion: false, high_contrast: false, parallax: true, detail_art: 'auto', glass: true, glass_alpha: 34, accent_from_cover: true, cover_accent_intensity: 70, cover_accent_contrast: true, home_spot: true, view_mode: 'mural', hero_enabled: true } },
+  { id: 'grafite', name: 'Grafite', desc: 'Visual clássico, navegação lateral e superfícies mais sólidas.', patch: { appearance_preset: 'grafite', face: 'grafite', theme: 'system', theme_mode: 'system', nav_layout: 'side', animations: 'light', reduce_motion: false, high_contrast: false, parallax: false, detail_art: 'auto', glass: false, glass_alpha: 28, accent_from_cover: true, cover_accent_intensity: 55, cover_accent_contrast: true, home_spot: false, view_mode: 'mural', hero_enabled: true } },
+  { id: 'cinema', name: 'Cinema', desc: 'Barra embaixo, arte nítida e destaque amplo para as capas.', patch: { appearance_preset: 'cinema', face: 'arquivo', theme: 'system', theme_mode: 'system', nav_layout: 'bottom', animations: 'light', reduce_motion: false, high_contrast: false, parallax: true, detail_art: 'sharp', glass: true, glass_alpha: 46, accent_from_cover: true, cover_accent_intensity: 85, cover_accent_contrast: true, home_spot: false, view_mode: 'mural', hero_enabled: true, cover_slideshow: true } },
+  { id: 'contrast', name: 'Alto contraste', desc: 'Mais leitura, menos transparência e movimento reduzido.', patch: { appearance_preset: 'contrast', face: 'grafite', theme: 'system', theme_mode: 'system', nav_layout: 'side', animations: 'off', reduce_motion: true, high_contrast: true, parallax: false, detail_art: 'off', glass: false, glass_alpha: 22, accent_from_cover: false, cover_accent_intensity: 0, cover_accent_contrast: true, home_spot: false, view_mode: 'list', hero_enabled: false } },
+];
+const APPEARANCE_STUDIO_KEYS = ['theme', 'theme_mode', 'face', 'accent', 'accent_mode', 'nav_layout', 'animations', 'reduce_motion', 'high_contrast', 'parallax', 'detail_art', 'glass', 'glass_alpha', 'accent_from_cover', 'cover_accent_intensity', 'cover_accent_contrast', 'home_spot', 'view_mode', 'hero_enabled', 'cover_slideshow', 'appearance_preset'];
+const APPEARANCE_CONFIG_KEYS = new Set([...APPEARANCE_STUDIO_KEYS, 'frameless', 'status_position', 'clock', 'layout', 'nav', 'nav_hidden', 'nav_order', 'rail_icons', 'ui_scale', 'text_size', 'card_size', 'density', 'acrylic', 'fx_type', 'fx_intensity', 'card_hover', 'cover_slideshow_secs', 'detail_art']);
+function appearancePresetTitle(id) { return (APPEARANCE_PRESETS.find(p => p.id === id) || {}).name || 'Personalizado'; }
+function appearanceStudioPreviewUrl(c) {
+  const theme = String(c.theme || 'system');
+  if (theme.startsWith('file:')) return '/api/theme/' + enc(theme) + '/preview';
+  const scheme = theme === 'light' || theme === 'dark' ? theme : (document.documentElement.dataset.light === '1' ? 'light' : 'dark');
+  return '/api/theme/' + enc((c.face || DEFAULT_FACE) + '-' + scheme) + '/preview';
+}
+function appearanceStudio() {
+  if ($('#appearanceStudio')) return;
+  S._appearanceOriginal = JSON.parse(JSON.stringify(S.config || {}));
+  S._appearanceDraft = JSON.parse(JSON.stringify(S._appearanceOriginal));
+  S._appearanceSection = 'presets';
+  const profile = (PROF.list || []).find(p => p.id === PROF.active);
+  const savedTo = profile ? `Salvo no perfil ${esc(profile.name)}` : 'Salvo nas preferências deste dispositivo';
+  const root = document.createElement('div');
+  root.id = 'appearanceStudio'; root.className = 'astudio';
+  root.innerHTML = `<div class="asveil" onclick="appearanceStudioClose(false)"></div><section class="as-window" role="dialog" aria-modal="true" aria-labelledby="asTitle" tabindex="-1">
+    <header class="as-head"><div class="as-brand"><span class="as-spark">${I.spark}</span><div><h2 id="asTitle">Estúdio de Aparência</h2><small>${savedTo} · prévia temporária</small></div></div><button class="ib as-close" onclick="appearanceStudioClose(false)" aria-label="Fechar">${I.x}</button></header>
+    <div class="as-body"><nav class="as-nav" id="asNav"></nav><div class="as-content" id="asContent"></div><aside class="as-preview"><div class="as-prev-head"><div><b>Prévia visual</b><small>O app ao fundo também muda temporariamente</small></div><span class="as-live-dot">AO VIVO</span></div><div class="as-shot"><img id="asPreviewShot" alt="Prévia da aparência" onerror="this.classList.add('bad')"><div class="as-shot-fallback">${I.image}<span>Prévia indisponível</span></div></div><div class="as-mini"><div class="as-mini-top"><span class="as-mini-mark">LX</span><b>LudrixHub</b><span class="as-mini-current">BIBLIOTECA</span><i></i><i></i></div><div class="as-mini-hero"><span class="as-mini-copy"><small>AGORA NA SUA BIBLIOTECA</small><b>Uma coleção<br>do seu jeito</b><button>Continuar jogando</button></span><span class="as-mini-cover"></span></div><div class="as-mini-cards"><i></i><i></i><i></i><i></i></div></div><small class="as-caption" id="asCaption"></small></aside></div>
+    <footer class="as-foot"><button class="btn s sm" onclick="appearanceStudioClose(false)">Descartar</button><span class="as-save-note">Nada será salvo até confirmar.</span><span class="sp"></span><button class="btn s sm" onclick="appearanceStudioReset()">Restaurar padrão</button><button class="btn s sm" onclick="appearanceStudioCopy()">Copiar</button><button class="btn s sm" onclick="appearanceStudioPaste()">Colar</button><button class="btn p" id="asApply" onclick="appearanceStudioApply()">${I.check} Aplicar ao perfil</button></footer>
+  </section>`;
+  document.body.appendChild(root);
+  appearanceStudioRender();
+  requestAnimationFrame(() => { root.classList.add('on'); root.querySelector('.as-window')?.focus(); });
+  document.addEventListener('keydown', appearanceStudioKeydown);
+}
+function appearanceStudioKeydown(e) {
+  const root = $('#appearanceStudio'); if (!root) return;
+  if (e.key === 'Escape') { e.preventDefault(); if (!S._appearanceSaving) appearanceStudioClose(false); return; }
+  if (e.key !== 'Tab') return;
+  const items = [...root.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex="0"]')].filter(x => x.offsetParent !== null);
+  if (!items.length) return;
+  const first = items[0], last = items[items.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+function appearanceStudioSection(id) {
+  if (!['presets', 'faces', 'themes', 'accent'].includes(id)) return;
+  S._appearanceSection = id; appearanceStudioRender();
+}
+function appearanceStudioRender() {
+  const root = $('#appearanceStudio'), draft = S._appearanceDraft;
+  if (!root || !draft) return;
+  const sections = [['presets', 'Presets'], ['faces', 'Faces'], ['themes', 'Temas'], ['accent', 'Destaque e leitura']];
+  $('#asNav').innerHTML = sections.map(([id, title]) => `<button class="as-navbtn ${S._appearanceSection === id ? 'on' : ''}" onclick="appearanceStudioSection('${id}')"><span>${id === 'presets' ? I.spark : id === 'faces' ? I.layout : id === 'themes' ? I.image : I.sliders}</span>${title}</button>`).join('') + `<div class="as-nav-profile">${I.user}<span>${esc(appearancePresetTitle(draft.appearance_preset || 'custom'))}<small>${(PROF.list || []).find(p => p.id === PROF.active) ? 'perfil ativo' : 'preferências locais'}</small></span></div>`;
+  if (S._appearanceSection === 'presets') {
+    $('#asContent').innerHTML = `<h3>Um ponto de partida</h3><p>Os presets combinam opções já existentes: tema, navegação, movimento, legibilidade e arte dos detalhes. Você pode ajustar tudo depois.</p><div class="as-presets">${APPEARANCE_PRESETS.map(p => `<button class="as-preset ${draft.appearance_preset === p.id ? 'on' : ''}" aria-pressed="${draft.appearance_preset === p.id}" onclick="appearanceStudioPreset('${p.id}')"><img src="${appearanceStudioPreviewUrl({ ...draft, ...p.patch })}" alt="Prévia ${esc(p.name)}" loading="lazy" onerror="this.classList.add('bad')"><span class="as-preset-name"><b>${esc(p.name)}</b>${draft.appearance_preset === p.id ? '<em>EM USO</em>' : ''}</span><small>${esc(p.desc)}</small></button>`).join('')}</div>`;
+  } else if (S._appearanceSection === 'faces') {
+    const faces = S.faces || [];
+    $('#asContent').innerHTML = `<h3>Escolha uma face</h3><p>Veja a prévia e compare. A face e o modo claro/escuro entram só depois de confirmar.</p><div class="as-choices">${faces.map(f => `<button class="as-choice ${draft.face === f.id ? 'on' : ''}" aria-pressed="${draft.face === f.id}" title="${esc(f.description || '')}" onclick="appearanceStudioFace(${jsq(f.id)})"><img src="${appearanceStudioPreviewUrl({ ...draft, face: f.id, theme: 'system' })}" alt="Prévia ${esc(f.name)}" loading="lazy" onerror="this.classList.add('bad')"><span><b>${esc(f.name)}</b><small>${esc(f.description || '')}</small></span></button>`).join('')}</div>${faces.length ? '' : '<p class="as-empty">As opções de face ainda estão carregando. Feche e reabra o Estúdio em instantes.</p>'}`;
+  } else if (S._appearanceSection === 'themes') {
+    const imported = (S.themes || []).filter(t => t.id && t.id.startsWith('file:'));
+    const choices = [['system', 'Sistema'], ['dark', 'Escuro'], ['light', 'Claro']];
+    $('#asContent').innerHTML = `<h3>Temas</h3><p>O modo segue o sistema, fica escuro ou claro. Temas importados aparecem com a imagem incluída no pacote ou uma prévia gerada.</p><div class="as-modes">${choices.map(([id, label]) => `<button class="${(draft.theme || 'system') === id ? 'on' : ''}" onclick="appearanceStudioTheme('${id}')">${label}</button>`).join('')}</div><div class="as-choices as-theme-choices">${imported.map(t => `<button class="as-choice ${draft.theme === t.id ? 'on' : ''}" onclick="appearanceStudioTheme(${jsq(t.id)})"><img src="/api/theme/${enc(t.id)}/preview" alt="Prévia ${esc(t.name)}" loading="lazy" onerror="this.classList.add('bad')"><span><b>${esc(t.name)}</b><small>${esc([t.face ? 'Escuro e claro' : t.scheme === 'light' ? 'Claro' : 'Escuro', t.author, t.official ? 'oficial' : ''].filter(Boolean).join(' · '))}</small></span></button>`).join('')}</div>${imported.length ? '' : '<p class="as-empty">Nenhum tema importado ainda. Importe um .lxtheme em Ajustes › Aparência para comparar aqui.</p>'}`;
+  } else {
+    const intensity = Math.max(0, Math.min(100, Number(draft.cover_accent_intensity ?? 100)));
+    const modes = [['theme', 'Do tema'], ...(S.config.os === 'windows' ? [['system', 'Do Windows']] : []), ['custom', 'Minha cor']];
+    $('#asContent').innerHTML = `<h3>Cor dinâmica e legibilidade</h3><p>A cor dominante da capa pode acompanhar o jogo selecionado. Ajuste a intensidade ou desligue-a; o app aplica a mudança ao vivo, sem salvar.</p><div class="as-setting"><span><b>Cor acompanha a capa</b><small>Usa a cor do jogo em foco na Biblioteca.</small></span><button class="sw ${draft.accent_from_cover ? 'on' : ''}" onclick="appearanceStudioUpdate({accent_from_cover:${!draft.accent_from_cover}})"></button></div>${draft.accent_from_cover ? `<div class="as-setting as-range"><span><b>Intensidade</b><small>0% usa a cor do tema; 100% usa a cor dominante da capa.</small></span><label><input type="range" min="0" max="100" step="5" value="${intensity}" oninput="appearanceStudioRange('cover_accent_intensity',this.value,'asIntensity')"><output id="asIntensity">${intensity}%</output></label></div><div class="as-setting"><span><b>Corrigir contraste</b><small>Ajusta a cor dinâmica para destacar controles e preservar a leitura.</small></span><button class="sw ${draft.cover_accent_contrast !== false ? 'on' : ''}" onclick="appearanceStudioUpdate({cover_accent_contrast:${draft.cover_accent_contrast === false}})"></button></div>` : ''}<div class="as-setting as-stack"><span><b>Cor de destaque</b><small>Escolha a base usada quando a capa não estiver em foco.</small></span><div class="as-modes">${modes.map(([id, label]) => `<button class="${(draft.accent_mode || 'theme') === id ? 'on' : ''}" onclick="appearanceStudioAccentMode('${id}')">${label}</button>`).join('')}</div>${draft.accent_mode === 'custom' ? `<label class="as-color"><input type="color" value="${esc(draft.accent || cssVar('--accent'))}" oninput="appearanceStudioUpdate({accent:this.value},true,false)"><span>${esc(draft.accent || cssVar('--accent'))}</span></label>` : ''}</div><div class="as-setting"><span><b>Arte no topo dos detalhes</b><small>Desfocada, nítida ou desligada.</small></span><select class="sel" onchange="appearanceStudioUpdate({detail_art:this.value})"><option value="auto" ${draft.detail_art === 'auto' ? 'selected' : ''}>Desfocada</option><option value="sharp" ${draft.detail_art === 'sharp' ? 'selected' : ''}>Nítida</option><option value="off" ${draft.detail_art === 'off' ? 'selected' : ''}>Desligada</option></select></div><div class="as-setting"><span><b>Alto contraste</b><small>Reforça bordas e foco.</small></span><button class="sw ${draft.high_contrast ? 'on' : ''}" onclick="appearanceStudioUpdate({high_contrast:${!draft.high_contrast}})"></button></div><div class="as-setting"><span><b>Reduzir movimento</b><small>Desliga animações e paralaxe.</small></span><button class="sw ${draft.reduce_motion ? 'on' : ''}" onclick="appearanceStudioUpdate({reduce_motion:${!draft.reduce_motion},animations:${JSON.stringify(!draft.reduce_motion ? 'off' : 'light')}})"></button></div>`;
+  }
+  const shot = $('#asPreviewShot'); if (shot) shot.src = appearanceStudioPreviewUrl(draft);
+  const caption = $('#asCaption'); if (caption) caption.textContent = `${appearancePresetTitle(draft.appearance_preset || 'custom')} · ${faceInfo(draft.face || DEFAULT_FACE).name || 'Padrão'}`;
+}
+function appearanceStudioPreset(id) {
+  const preset = APPEARANCE_PRESETS.find(p => p.id === id); if (preset) appearanceStudioUpdate(preset.patch, false);
+}
+function appearanceStudioUpdate(patch, manual = true, rerender = true) {
+  if (!S._appearanceDraft) return;
+  const next = { ...S._appearanceDraft, ...patch };
+  if (manual && !Object.prototype.hasOwnProperty.call(patch, 'appearance_preset')) next.appearance_preset = 'custom';
+  S._appearanceDraft = next; appearanceStudioPreview();
+  if (rerender) appearanceStudioRender();
+}
+async function appearanceStudioReset() {
+  if (!S._appearanceDraft) return;
+  const d = await api.get('/api/config/defaults?keys=' + encodeURIComponent(APPEARANCE_STUDIO_KEYS.join(',')));
+  if (!d || d.error) return toast('err', 'Estúdio de Aparência', (d || {}).error || 'Não foi possível ler o padrão.');
+  appearanceStudioUpdate(d, false);
+  toast('ok', 'Estúdio de Aparência', 'Padrão na prévia. Confirme para salvar.');
+}
+async function appearanceStudioCopy() {
+  const d = S._appearanceDraft; if (!d) return;
+  const data = { format: 'ludrix-appearance', version: 1, settings: Object.fromEntries(APPEARANCE_STUDIO_KEYS.map(k => [k, d[k]])) };
+  try { await navigator.clipboard.writeText(JSON.stringify(data, null, 2)); toast('ok', 'Estúdio de Aparência', 'Preset copiado.'); }
+  catch { toast('err', 'Estúdio de Aparência', 'Não consegui acessar a área de transferência.'); }
+}
+async function appearanceStudioPaste() {
+  let text = '';
+  try { text = await navigator.clipboard.readText(); }
+  catch { return toast('err', 'Estúdio de Aparência', 'Não consegui ler a área de transferência.'); }
+  if (text.length > 20000) return toast('err', 'Estúdio de Aparência', 'Conteúdo grande demais para ser um preset.');
+  let data = null; try { data = JSON.parse(text); } catch { }
+  if (!data || data.format !== 'ludrix-appearance' || data.version !== 1 || !data.settings || typeof data.settings !== 'object')
+    return toast('err', 'Estúdio de Aparência', 'A área de transferência não tem um preset do Ludrix.');
+  const patch = {};
+  for (const k of APPEARANCE_STUDIO_KEYS)
+    if (Object.prototype.hasOwnProperty.call(data.settings, k) && ['string', 'boolean', 'number'].includes(typeof data.settings[k])) patch[k] = data.settings[k];
+  if (!Object.keys(patch).length) return toast('err', 'Estúdio de Aparência', 'Nenhuma opção reconhecida no preset.');
+  appearanceStudioUpdate(patch, true);
+  toast('ok', 'Estúdio de Aparência', 'Preset colado. Confirme para salvar.');
+}
+function appearanceStudioRange(key, value, outputId) {
+  const number = Math.max(0, Math.min(100, Number(value) || 0));
+  appearanceStudioUpdate({ [key]: number }, true, false);
+  const out = document.getElementById(outputId); if (out) out.textContent = number + '%';
+}
+function appearanceStudioFace(id) {
+  const draft = S._appearanceDraft || {}, previous = faceInfo(draft.face || DEFAULT_FACE);
+  const patch = { face: id, nav_layout: '' };
+  if (String(draft.theme || '').startsWith('file:')) patch.theme = 'system';
+  if (draft.accent && draft.accent === previous.accent) patch.accent = '';
+  appearanceStudioUpdate(patch);
+}
+function appearanceStudioTheme(id) {
+  const draft = S._appearanceDraft || {}, previous = (S.themes || []).find(t => t.id === draft.theme);
+  const patch = { theme: id };
+  if (previous && previous.accent && draft.accent === previous.accent) patch.accent = '';
+  if (String(id).startsWith('file:') && !draft.theme_mode) patch.theme_mode = draft.theme === 'dark' || draft.theme === 'light' ? draft.theme : 'system';
+  appearanceStudioUpdate(patch);
+}
+async function appearanceStudioAccentMode(mode) {
+  const patch = { accent_mode: mode };
+  if (mode === 'system' && S.config.os === 'windows' && !S.sysAccent) {
+    const r = await api.post('/api/window', { cmd: 'sys_accent' });
+    S.sysAccent = (r && r.hex) || '';
+  }
+  if (mode === 'custom' && !S._appearanceDraft.accent) patch.accent = cssVar('--accent') || '#6b93d6';
+  appearanceStudioUpdate(patch);
+}
+function appearanceStudioPreview() {
+  if (!S._appearanceOriginal || !S._appearanceDraft) return;
+  S.config = { ...S._appearanceOriginal, ...S._appearanceDraft };
+  applyTheme(); applyMotion(); applyAnim(); applyScale(); applyChrome(); applyRailIcons(); applyClock();
+  if (typeof gameFocus === 'function') gameFocus(S._focusKey || S.stageKey || null);
+  if (['home', 'store'].includes(S.view)) renderLibrary();
+  const shot = $('#asPreviewShot'); if (shot) shot.src = appearanceStudioPreviewUrl(S._appearanceDraft);
+}
+function appearanceStudioRestore(config) {
+  S.config = config;
+  applyTheme(); applyMotion(); applyAnim(); applyScale(); applyChrome(); applyRailIcons(); applyClock();
+  if (typeof gameFocus === 'function') gameFocus(S._focusKey || S.stageKey || null);
+  if (['home', 'store'].includes(S.view)) renderLibrary();
+  if (S.view === 'settings') renderSettings();
+}
+function appearanceStudioClose(save = false) {
+  if (S._appearanceSaving) return;
+  const original = S._appearanceOriginal;
+  if (!original) { $('#appearanceStudio')?.remove(); return; }
+  S._appearanceOriginal = null; S._appearanceDraft = null;
+  document.removeEventListener('keydown', appearanceStudioKeydown);
+  const root = $('#appearanceStudio'); if (root) { root.classList.remove('on'); setTimeout(() => root.remove(), 220); }
+  appearanceStudioRestore(original);
+}
+async function appearanceStudioApply() {
+  if (!S._appearanceOriginal || !S._appearanceDraft || S._appearanceSaving) return;
+  const original = S._appearanceOriginal, draft = S._appearanceDraft, patch = {};
+  for (const key of APPEARANCE_STUDIO_KEYS)
+    if (JSON.stringify(original[key]) !== JSON.stringify(draft[key])) patch[key] = draft[key];
+  if (!Object.keys(patch).length) { appearanceStudioClose(false); return; }
+  S._appearanceSaving = true;
+  const button = $('#asApply'); if (button) { button.disabled = true; button.textContent = 'Salvando…'; }
+  const result = await api.post('/api/config', patch);
+  if (!result || result.error) { S._appearanceSaving = false; if (button) { button.disabled = false; button.innerHTML = `${I.check} Aplicar ao perfil`; } return toast('err', 'Estúdio de Aparência', (result || {}).error || 'Não foi possível salvar.'); }
+  S.config = result; S._appearanceOriginal = null; S._appearanceDraft = null; S._appearanceSaving = false;
+  document.removeEventListener('keydown', appearanceStudioKeydown);
+  const root = $('#appearanceStudio'); if (root) { root.classList.remove('on'); setTimeout(() => root.remove(), 220); }
+  appearanceStudioRestore(result);
+  toast('ok', 'Aparência salva', `Preset ${appearancePresetTitle(result.appearance_preset || 'custom')} aplicado.`);
 }
 function selHtml(opts, cur, on, cls) { return `<select class="sel ${cls || ''}" onchange="${on}">${opts.map(([v, l]) => `<option value="${esc(JSON.stringify(v))}" ${v === cur ? 'selected' : ''}>${esc(String(l))}</option>`).join('')}</select>`; }
 function cfgSel(key, opts, cur, after) { return selHtml(opts, cur, `setCfg({${key}:JSON.parse(this.value)})${after || ''}`); }
@@ -2297,10 +2496,32 @@ const CFMT = { n: v => v, pct: v => v + '%', px: v => v + 'px', deg: v => v + '�
 function setPath(path, v) { const o = {}; let cur = o; const parts = path.split('.'); parts.forEach((p, i) => { if (i === parts.length - 1) cur[p] = v; else cur = cur[p] = {}; }); return o; }
 function cssVar(n) { const v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return /^#[0-9a-f]{6}$/i.test(v) ? v : rgbToHex(v) || '#000000'; }
 function rgbToHex(v) { const m = v.match(/rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/); return m ? '#' + [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, '0')).join('') : ''; }
-function autoScale() { const r = Math.min(window.innerWidth / 1500, window.innerHeight / 860); const s = 1 + (r - 1) * 0.6; return Math.round(Math.min(1.35, Math.max(0.8, s)) * 20) / 20; }
+function autoScale() { const z = (S.config?.app_zoom || 100) / 100; const r = Math.min(window.innerWidth * z / 1500, window.innerHeight * z / 860); const s = 1 + (r - 1) * 0.6; return Math.round(Math.min(1.35, Math.max(0.8, s)) * 20) / 20; }
 function applyScale() { const s = (S.config.ui_scale || autoScale()) * (document.body.classList.contains('sofa') ? (S.config.sofa_zoom || 1.15) : 1); document.documentElement.style.setProperty('--scale', s); document.documentElement.style.fontSize = ((13 + (S.config.text_size || 0)) * s) + 'px'; document.body.classList.toggle('compact', (S.config.density || 'normal') === 'compact'); document.body.classList.toggle('noglass', S.config.glass === false); }
 let rzT = 0; window.addEventListener('resize', () => { if (S.config.ui_scale) return; cancelAnimationFrame(rzT); rzT = requestAnimationFrame(() => { const s = autoScale(); if (String(s) !== document.documentElement.style.getPropertyValue('--scale')) applyScale(); }); });
-async function setCfg(patch) { const r = await api.post('/api/config', patch); if (r && !r.error) { S.config = r; api.emit('config', patch); if ('language' in patch) { location.reload(); return r; } applyTheme(); applyAnim(); applyScale(); if ('rail_icons' in patch) applyRailIcons(); if ('game_backdrop' in patch || 'accent_from_cover' in patch || 'cover_slideshow' in patch || 'cover_slideshow_secs' in patch) gameFocus(S._focusKey || S.stageKey || null); if ('nav_hide_playing' in patch) applyPlaying(); if ('nav_hidden' in patch || 'nav_order' in patch) applyNavItems(); if ('nav_layout' in patch) { applyChrome(); renderView(); } if ('watch_dirs' in patch) api.post('/api/dirs/watch', {}); if ('card_hover' in patch || 'reduce_motion' in patch || 'detail_art' in patch || 'high_contrast' in patch || 'settings_adv' in patch) applyMotion(); if ('clock' in patch) applyClock(); if ('group_by' in patch && ['home', 'store'].includes(S.view)) renderLibrary(); if (S.view === 'settings') renderSettings(); if (['home', 'store'].includes(S.view) && ('card_size' in patch || 'face' in patch || 'theme' in patch || 'home_spot' in patch || 'view_mode' in patch)) renderLibrary(); } }
+async function setCfg(patch) {
+  if (!Object.prototype.hasOwnProperty.call(patch || {}, 'appearance_preset') && Object.keys(patch || {}).some(k => APPEARANCE_CONFIG_KEYS.has(k)))
+    patch = { ...patch, appearance_preset: 'custom' };
+  const r = await api.post('/api/config', patch);
+  if (r && !r.error) {
+    S.config = r; api.emit('config', patch);
+    if ('app_zoom' in patch) api.post('/api/window', { cmd: 'zoom', factor: (r.app_zoom || 100) / 100 }).catch(() => { });
+    if ('language' in patch) { location.reload(); return r; }
+    applyTheme(); applyAnim(); applyScale();
+    if ('rail_icons' in patch) applyRailIcons();
+    if ('game_backdrop' in patch || 'accent_from_cover' in patch || 'cover_accent_intensity' in patch || 'cover_accent_contrast' in patch || 'cover_slideshow' in patch || 'cover_slideshow_secs' in patch) gameFocus(S._focusKey || S.stageKey || null);
+    if ('nav_hide_playing' in patch) applyPlaying();
+    if ('nav_hidden' in patch || 'nav_order' in patch) applyNavItems();
+    if ('nav_layout' in patch) { applyChrome(); renderView(); }
+    if ('watch_dirs' in patch) api.post('/api/dirs/watch', {});
+    if ('card_hover' in patch || 'reduce_motion' in patch || 'detail_art' in patch || 'high_contrast' in patch || 'settings_adv' in patch) applyMotion();
+    if ('clock' in patch) applyClock();
+    if ('group_by' in patch && ['home', 'store'].includes(S.view)) renderLibrary();
+    if (S.view === 'settings') renderSettings();
+    if (['home', 'store'].includes(S.view) && ('card_size' in patch || 'face' in patch || 'theme' in patch || 'home_spot' in patch || 'view_mode' in patch)) renderLibrary();
+  }
+  return r;
+}
 async function setStartMenu(on) { const r = await api.post('/api/start_menu', { on }); if (r.error) { if (/versão instalada/.test(r.error)) { await setCfg({ start_menu: on }); return; } return toast('err', 'Menu Iniciar', r.error); } S.config.start_menu = on; renderSettings(true); toast('ok', on ? 'LudrixHub aparece no Menu Iniciar e na barra de tarefas com nome e ícone próprios' : 'Atalho do Menu Iniciar removido'); }
 async function setFileAssoc(on) { const r = await api.post('/api/file_assoc', { on }); if (r.error) { if (/versão instalada/.test(r.error)) { await setCfg({ file_assoc: on }); return; } return toast('err', 'Associação de arquivos', r.error); } S.config.file_assoc = on; renderSettings(true); toast('ok', on ? 'Arquivos .lxtheme e .lxup abrem no Ludrix' : 'Associação removida'); }
 async function setAutostart(on) { const r = await api.post('/api/autostart', { on }); if (r.error) return toast('err', r.error); S.config.autostart = !!r.enabled; renderSettings(); toast('ok', r.enabled ? 'O Ludrix vai abrir com o Windows' : 'Não abre mais com o Windows'); }
@@ -2469,7 +2690,7 @@ async function handleEvent(ev) {
   if (ev.type === 'after_queue') { afterQueueSync({ action: ev.action, at: ev.at }); return; }
   if (ev.type === 'done') {
     if (ev.kind === 'update') { toast('ok', 'Atualização baixada', 'Pronta para aplicar', [{ label: 'Ver', fn: () => { openSettings('system', 'Atualizações'); } }]); S.upd = null; if (S.view === 'settings' && S.tab.settings === 'system') loadUpdates(false); return; }
-    if (ev.kind === 'emulator') { toast('ok', 'Emulador instalado', ev.title); if (S.view === 'emulation') renderEmulation(); return; }
+    if (ev.kind === 'emulator') { toast(ev.warning ? 'warn' : 'ok', ev.warning ? 'Emulador instalado com aviso' : 'Emulador instalado', ev.warning || ev.title); if (S.view === 'emulation') renderEmulation(); return; }
     if (ev.kind === 'tool') { toast('ok', ev.key && ev.key.startsWith('mod:') ? 'Mod instalado' : 'Ferramenta instalada', ev.title); if (S.view === 'mods') renderMods(); return; }
     if (ev.kind === 'source') { toast('ok', 'Fonte criada', `${ev.count || 0} jogo(s)`); sourceMade(ev.out); return; }
     if (ev.kind === 'move') { toast('ok', 'Pasta movida', ev.title + (ev.dir ? ' → ' + ev.dir : '')); loadCatalog(false); if (S.view === 'central' && S.tab.central === 'disk') diskLoad(false); if (S.det && S.det.key === ev.key) { S.det = await api.get('/api/game/' + enc(ev.key)); renderDetail(); } return; }

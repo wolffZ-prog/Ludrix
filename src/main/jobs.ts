@@ -57,7 +57,7 @@ export class Jobs {
                 if (kind === 'install' && !(result || {}).external)
                     void this.be.osToast({ title: wasInstalled ? `${title} atualizado` : `${title} pronto`, body: wasInstalled ? 'A nova versão já está instalada.' : 'Download e instalação concluídos.', key, play: true });
                 else if (kind === 'emulator')
-                    void this.be.osToast({ title: `${title} pronto`, body: 'Emulador instalado.' });
+                    void this.be.osToast({ title: `${title} pronto`, body: (result || {}).warning || 'Emulador instalado.' });
             }
             catch (ex: any) {
                 if (ex instanceof CancelledError || ex?.name === 'CancelledError' || (cancel.aborted && /cancel/i.test(String(ex?.message || ex)))) {

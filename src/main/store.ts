@@ -73,6 +73,9 @@ const DEFAULT_CONFIG = {
     backdrop_blur: 10,
     backdrop_dim: 42,
     accent_from_cover: true,
+    cover_accent_intensity: 100,
+    cover_accent_contrast: true,
+    appearance_preset: 'custom',
     accent_mode: 'theme',
     theme_schedule: false,
     theme_light_from: '07:00',
@@ -86,7 +89,7 @@ const DEFAULT_CONFIG = {
     group_store: '',
     sort_store: 'fresh',
     launch_splash: 'short',
-    detail_art: 'off',
+    detail_art: 'auto',
     look: 0,
     card_hover: 'lift',
     reduce_motion: false,
@@ -175,6 +178,7 @@ const DEFAULT_CONFIG = {
     status_position: 'bottom',
     gamepad_enabled: true,
     sofa_zoom: 1.15,
+    app_zoom: 100,
     nav_layout: 'top',
     gamepad_wake: false,
     mods_dir: '',
@@ -231,8 +235,8 @@ function coerce(key, value, def) {
     return value;
 }
 const PROFILE_KEYS = new Set([
-    'theme', 'theme_mode', 'face', 'accent', 'accent_from_cover', 'accent_mode', 'theme_schedule', 'theme_light_from', 'theme_light_to',
-    'look', 'glass', 'glass_alpha', 'fx_type', 'fx_intensity', 'animations', 'reduce_motion', 'parallax', 'high_contrast', 'card_hover',
+    'theme', 'theme_mode', 'face', 'accent', 'accent_from_cover', 'cover_accent_intensity', 'cover_accent_contrast', 'appearance_preset', 'accent_mode', 'theme_schedule', 'theme_light_from', 'theme_light_to',
+    'look', 'glass', 'glass_alpha', 'fx_type', 'fx_intensity', 'animations', 'reduce_motion', 'parallax', 'high_contrast', 'card_hover', 'frameless', 'custom',
     'ui_scale', 'text_size', 'density', 'card_size', 'view_mode', 'list_cols', 'card_ribbons', 'card_playtime', 'card_origin', 'cover_slideshow', 'cover_slideshow_secs',
     'game_backdrop', 'backdrop_blur', 'backdrop_dim', 'detail_art', 'hero_enabled', 'home_spot', 'fav_first', 'store_hide_installed',
     'group_by', 'sort_by', 'group_store', 'sort_store', 'filter_panel', 'filter_presets', 'settings_adv',
@@ -317,8 +321,9 @@ class Store {
         [17, { face: 'padrao', nav_layout: '' }],
         [18, { face: 'arquivo', nav_layout: '' }],
         [19, {}],
+        [20, { detail_art: 'auto' }],
     ];
-    static OVERLAY_LOOK = 19;
+    static OVERLAY_LOOK = 20;
     writeOverlay() {
         if (!this.profiles.active)
             return;
@@ -532,6 +537,7 @@ class Store {
             [17, () => { this.config.face = 'padrao'; this.config.nav_layout = ''; }],
             [18, () => { this.config.face = 'arquivo'; this.config.nav_layout = ''; }],
             [19, () => { if (['padrao', 'vidro'].includes(String(this.config.face))) this.config.face = 'arquivo'; }],
+            [20, () => { this.config.detail_art = 'auto'; }],
         ];
         for (const [target, fn] of (steps as any)) {
             if (Number(this.config.look || 0) < target) {

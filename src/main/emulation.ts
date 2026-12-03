@@ -10,7 +10,7 @@ import * as archive from './archive';
 import * as downloader from './downloader';
 import * as emuguide from './emuguide';
 import { WebCache } from './webcache';
-import { prog } from './jobs';
+import { prog, CancelledError } from './jobs';
 import { normalizeTitle } from './titles';
 import { guessSystem } from './syshints';
 import { which } from './sessions';
@@ -20,6 +20,7 @@ export const ROM_TITLE_RE = /\s*[\(\[].*?[\)\]]/g;
 const now = () => Date.now() / 1000;
 const isDir = (p: string) => { try { return fs.statSync(p).isDirectory(); } catch { return false; } };
 const isFile = (p: string) => { try { return fs.statSync(p).isFile(); } catch { return false; } };
+const isPlainFile = (p: string) => { try { const s = fs.lstatSync(p); return s.isFile() && !s.isSymbolicLink(); } catch { return false; } };
 const exists = (p: string) => { try { fs.statSync(p); return true; } catch { return false; } };
 
 export const LINUX_BIN: Record<string, string[]> = {
@@ -863,7 +864,7 @@ export class EmulationManager {
         return out;
     }
 
-    async installEmulator(emuId: string, cb: (p: any) => void, cancel: any, keep = false): Promise<string> {
+    async installEmulator(emuId: string, cb: (p: any) => void, cancel: any, keep = false): Promise<{ dir: string; warning?: string }> {
         this.forgetExe();
         const cfg = this.presets.emulators[emuId];
         let dest = this.emuDir(emuId);
@@ -949,15 +950,17 @@ export class EmulationManager {
             else if (!exists(p))
                 fs.writeFileSync(p, '');
         }
-        if (emuId === 'retroarch')
-            await this.retroarchCores(dest, cb, cancel);
+        const coreWarnings = emuId === 'retroarch' ? await this.retroarchCores(dest, cb, cancel) : [];
         this.store.patchLib(`emu:${emuId}`, { dir: dest, title: cfg.title, kind: 'emulator', version, release_at: releaseAt,
             installed_at: this.store.lib(`emu:${emuId}`)?.installed_at || now() });
-        cb(prog('done', 1, `${cfg.title} ${version} instalado`));
-        return dest;
+        const warning = coreWarnings.length
+            ? `RetroArch foi instalado, mas ${coreWarnings.length} core(s) não baixaram: ${coreWarnings.slice(0, 5).join('; ')}${coreWarnings.length > 5 ? '; …' : ''}. Tente novamente em Emuladores ou confira a conexão.`
+            : '';
+        cb(prog('done', 1, warning || `${cfg.title} ${version} instalado`));
+        return { dir: dest, ...(warning ? { warning } : {}) };
     }
 
-    private async retroarchCores(dest: string, cb: (p: any) => void, cancel: any) {
+    private async retroarchCores(dest: string, cb: (p: any) => void, cancel: any): Promise<string[]> {
         const ra = this.presets.emulators.retroarch;
         const coresDir = path.join(dest, 'cores');
         fs.mkdirSync(coresDir, { recursive: true });
@@ -965,37 +968,157 @@ export class EmulationManager {
         const needed = new Set<string>();
         for (const [sid, sc] of Object.entries<any>(this.presets.systems))
             if (this.emulatorFor(sid) === 'retroarch' && (sc.core || cores[sid]))
-                needed.add(sc.core || cores[sid]);
+                needed.add(String(sc.core || cores[sid]));
+        const failures: string[] = [];
         for (const core of needed) {
-            if (cancel?.aborted)
-                return;
-            cb(prog('extract', -1, `Baixando core ${core}...`));
-            try {
-                const r = await this.session.request(String(ra.cores_url).replace('{core}', core), { timeout: 60_000 });
-                if (r.status >= 400)
-                    continue;
-                safeExtractAll(Buffer.from(await r.arrayBuffer()), coresDir);
+            cancel?.check?.();
+            if (!/^[a-z0-9_]{1,64}$/i.test(core)) {
+                failures.push(`${String(core).slice(0, 40)}: nome de core inválido`);
+                continue;
             }
-            catch { }
+            const target = path.join(coresDir, `${core}_libretro.${WIN ? 'dll' : 'so'}`);
+            if (isPlainFile(target))
+                continue;
+            cb(prog('extract', -1, `Baixando core ${core} (até 4 tentativas completas)...`));
+            try {
+                const data = await this.downloadCoreArchive(core, cancel, cb);
+                this.extractCoreArchive(data, coresDir, core);
+                cb(prog('extract', -1, `Core ${core} instalado e verificado`));
+            }
+            catch (e: any) {
+                cancel?.check?.();
+                const detail = String(e?.message || e).replace(/\s+/g, ' ').slice(0, 180);
+                failures.push(`${core}: ${detail}`);
+                log.warn('RetroArch core %s: %s', core, detail);
+            }
+        }
+        return failures;
+    }
+
+    private coreUrl(template: string, core: string): string {
+        if (!/^[a-z0-9_]{1,64}$/i.test(core))
+            throw new Error('nome de core inválido');
+        const url = String(template || '').replace('{core}', core);
+        let parsed: URL;
+        try { parsed = new URL(url); } catch { throw new Error('endereço do buildbot inválido'); }
+        if (parsed.protocol !== 'https:' || parsed.hostname.toLowerCase() !== 'buildbot.libretro.com' || parsed.username || parsed.password)
+            throw new Error('endereço do buildbot recusado (esperado HTTPS em buildbot.libretro.com)');
+        return parsed.toString();
+    }
+
+    private coreStatusError(core: string, status: number): string {
+        if (status === 404)
+            return `core ${core} não encontrado no buildbot (HTTP 404); confira se o nome ainda existe`;
+        if (status === 429)
+            return 'buildbot limitou os pedidos (HTTP 429); tente novamente em alguns minutos';
+        if (status >= 500)
+            return `buildbot temporariamente indisponível (HTTP ${status}); tente novamente mais tarde`;
+        return `buildbot respondeu HTTP ${status}`;
+    }
+
+    private async waitCoreRetry(ms: number, cancel?: any) {
+        const until = Date.now() + Math.max(0, Math.min(15_000, ms));
+        while (Date.now() < until) {
+            cancel?.check?.();
+            await new Promise((resolve) => setTimeout(resolve, Math.min(100, until - Date.now())));
+        }
+        cancel?.check?.();
+    }
+
+    private async downloadCoreArchive(core: string, cancel?: any, cb?: (p: any) => void): Promise<Buffer> {
+        const url = this.coreUrl(this.presets.emulators.retroarch.cores_url, core);
+        const attempts = 4;
+        let last = 'falha desconhecida';
+        for (let attempt = 1; attempt <= attempts; attempt++) {
+            cancel?.check?.();
+            const ctl = new AbortController();
+            const pollCancel = setInterval(() => { if (cancel?.aborted) ctl.abort(); }, 100);
+            let retryAfter = 0;
+            try {
+                const r = await this.session.request(url, { timeout: 30_000, retries: 0, maxBytes: 256 * 1024 * 1024, signal: ctl.signal });
+                if (!r.ok) {
+                    const rawRetry = String(r.headers?.get?.('retry-after') || '').trim();
+                    if (/^\d+(?:\.\d+)?$/.test(rawRetry)) retryAfter = Number(rawRetry) * 1000;
+                    else if (rawRetry) { const at = Date.parse(rawRetry); if (Number.isFinite(at)) retryAfter = Math.max(0, at - Date.now()); }
+                    try { await r.body?.cancel?.(); } catch { }
+                    const status = Number(r.status || 0);
+                    const error: any = new Error(this.coreStatusError(core, status));
+                    error.status = status;
+                    error.retryAfter = retryAfter;
+                    throw error;
+                }
+                const data = Buffer.from(await r.arrayBuffer());
+                if (!data.length)
+                    throw new Error('o servidor devolveu um arquivo vazio');
+                if (data.length < 4 || data[0] !== 0x50 || data[1] !== 0x4b)
+                    throw new Error('a resposta do buildbot não parece ser um ZIP');
+                return data;
+            }
+            catch (e: any) {
+                cancel?.check?.();
+                last = String(e?.message || e).replace(/\s+/g, ' ').slice(0, 180);
+                const status = Number(e?.status || 0);
+                const permanent = (status > 0 && status !== 408 && status !== 425 && status !== 429 && status < 500)
+                    || /Host bloqueado|Protocolo não permitido|endereço do buildbot recusado|nome de core inválido|Resposta grande demais|ZIP do core recusado/i.test(last);
+                if (permanent || attempt === attempts)
+                    throw new Error(`${last}${attempt > 1 ? ` (após ${attempt} tentativas)` : ''}`);
+                retryAfter = Math.max(retryAfter, Number(e?.retryAfter || 0));
+                const backoff = Math.min(15_000, retryAfter || (500 * 2 ** (attempt - 1) + Math.floor(Math.random() * 300)));
+                log.warn('RetroArch core %s: tentativa %d/%d falhou (%s); nova tentativa em %d ms', core, attempt, attempts, last, backoff);
+                cb?.(prog('extract', -1, `Core ${core}: tentativa ${attempt}/${attempts} falhou; tentando novamente…`));
+                await this.waitCoreRetry(backoff, cancel);
+            }
+            finally {
+                clearInterval(pollCancel);
+            }
+        }
+        throw new Error(`${last} (após ${attempts} tentativas)`);
+    }
+
+    private extractCoreArchive(data: Buffer, coresDir: string, core: string): string {
+        const target = path.join(coresDir, `${core}_libretro.${WIN ? 'dll' : 'so'}`);
+        fs.mkdirSync(coresDir, { recursive: true });
+        const stage = fs.mkdtempSync(path.join(coresDir, `.ludrix-${core}-`));
+        try {
+            safeExtractAll(data, stage);
+            const candidate = findFileByName(stage, path.basename(target));
+            if (!candidate || !isPlainFile(candidate))
+                throw new Error(`o ZIP não contém ${path.basename(target)}`);
+            if (fs.statSync(candidate).size < 1)
+                throw new Error(`o core ${path.basename(target)} está vazio`);
+            try {
+                fs.renameSync(candidate, target);
+            }
+            catch (e: any) {
+                if (!isPlainFile(target)) throw e;
+            }
+            if (!isPlainFile(target))
+                throw new Error(`não foi possível instalar ${path.basename(target)}`);
+            return target;
+        }
+        finally {
+            fs.rmSync(stage, { recursive: true, force: true });
         }
     }
 
-    async ensureCore(core: string): Promise<string | null> {
-        const dest = path.join(this.emuDir('retroarch'), 'cores', `${core}_libretro.${WIN ? 'dll' : 'so'}`);
-        if (exists(dest))
-            return dest;
+    async ensureCore(core: string, cancel?: any): Promise<{ path: string | null; error?: string }> {
+        if (!/^[a-z0-9_]{1,64}$/i.test(core || ''))
+            return { path: null, error: 'nome de core inválido' };
+        const coresDir = path.join(this.emuDir('retroarch'), 'cores');
+        const dest = path.join(coresDir, `${core}_libretro.${WIN ? 'dll' : 'so'}`);
+        if (isPlainFile(dest))
+            return { path: dest };
         try {
-            const url = String(this.presets.emulators.retroarch.cores_url).replace('{core}', core);
-            const r = await this.session.request(url, { timeout: 120_000 });
-            if (r.status >= 400)
-                return null;
-            fs.mkdirSync(path.dirname(dest), { recursive: true });
-            safeExtractAll(Buffer.from(await r.arrayBuffer()), path.dirname(dest));
+            cancel?.check?.();
+            const data = await this.downloadCoreArchive(core, cancel);
+            this.extractCoreArchive(data, coresDir, core);
         }
-        catch {
-            return null;
+        catch (e: any) {
+            if (e instanceof CancelledError || cancel?.aborted)
+                throw e instanceof CancelledError ? e : new CancelledError();
+            return { path: null, error: String(e?.message || e).replace(/\s+/g, ' ').slice(0, 220) };
         }
-        return exists(dest) ? dest : null;
+        return isPlainFile(dest) ? { path: dest } : { path: null, error: `o ZIP não trouxe ${path.basename(dest)}` };
     }
 
     removeEmulator(emuId: string) {
@@ -1004,7 +1127,7 @@ export class EmulationManager {
         this.store.removeLib(`emu:${emuId}`);
     }
 
-    async launchRom(romPath: string, sid: string, emuOverride: string | null = null, force = false): Promise<any> {
+    async launchRom(romPath: string, sid: string, emuOverride: string | null = null, force = false, cancel?: any): Promise<any> {
         const sc = this.presets.systems[sid];
         if (!sc)
             return { error: `Sistema desconhecido: ${sid}` };
@@ -1022,10 +1145,10 @@ export class EmulationManager {
         let args: string[];
         if (emuId === 'retroarch') {
             const coreName = sc.core || (this.presets.emulators.retroarch.cores || {})[sid];
-            const core = coreName ? await this.ensureCore(coreName) : null;
-            if (!core)
-                return { error: 'emu_missing', emulator: emuId, message: `Core do RetroArch pra ${sc.name} não encontrado.` };
-            args = ['-L', core, '-f', '{rom}'];
+            const result = coreName ? await this.ensureCore(coreName, cancel) : { path: null, error: 'este sistema não tem core configurado' };
+            if (!result.path)
+                return { error: 'emu_missing', emulator: emuId, message: `Não foi possível preparar o core do RetroArch para ${sc.name}: ${result.error || 'core não encontrado'}. Abra Emuladores e tente atualizar o RetroArch; confira também a conexão.` };
+            args = ['-L', result.path, '-f', '{rom}'];
         }
         else
             args = this.argsFor(emuId!, sid);
@@ -1087,17 +1210,70 @@ function isZip(file: string) {
     }
 }
 
+function findFileByName(root: string, name: string): string | null {
+    const pending = [root];
+    let seen = 0;
+    while (pending.length && seen < 2048) {
+        const dir = pending.pop()!;
+        let entries: fs.Dirent[];
+        try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { continue; }
+        for (const entry of entries) {
+            if (++seen > 2048) break;
+            const file = path.join(dir, entry.name);
+            if (entry.isSymbolicLink()) continue;
+            if (entry.isFile() && entry.name.toLowerCase() === name.toLowerCase()) return file;
+            if (entry.isDirectory()) pending.push(file);
+        }
+    }
+    return null;
+}
+
 function safeExtractAll(buf: Buffer, dest: string) {
+    const MAX_ENTRIES = 2048, MAX_FILE = 256 * 1024 * 1024, MAX_TOTAL = 512 * 1024 * 1024;
+    if (!Buffer.isBuffer(buf) || !buf.length || buf.length > MAX_FILE)
+        throw new Error('ZIP do core vazio ou acima do limite de 256 MB');
     const z = new AdmZip(buf);
-    const root = path.resolve(dest);
-    for (const e of z.getEntries()) {
+    const entries = z.getEntries();
+    if (entries.length > MAX_ENTRIES)
+        throw new Error(`ZIP do core tem itens demais (${entries.length}; limite ${MAX_ENTRIES})`);
+    fs.mkdirSync(dest, { recursive: true });
+    const root = fs.realpathSync(path.resolve(dest));
+    const seen = new Set<string>();
+    let total = 0;
+    for (const e of entries) {
+        const raw = String(e.entryName || '').replace(/\\/g, '/');
+        const parts = raw.split('/').filter(Boolean);
+        if (!raw || raw.includes('\0') || raw.startsWith('/') || /^[a-z]:/i.test(raw) || parts.some((x) => x === '.' || x === '..'))
+            throw new Error('ZIP do core recusado: contém caminho absoluto ou traversal');
         if (e.isDirectory)
             continue;
-        const target = path.resolve(dest, e.entryName);
+        const declared = Number(e.header?.size || 0);
+        if (declared < 0 || declared > MAX_FILE || total + declared > MAX_TOTAL)
+            throw new Error('ZIP do core recusado: tamanho descompactado acima do limite');
+        const target = path.resolve(root, ...parts);
         if (!target.startsWith(root + path.sep))
-            continue;
+            throw new Error('ZIP do core recusado: destino fora da pasta de cores');
+        const key = process.platform === 'win32' ? target.toLowerCase() : target;
+        if (seen.has(key))
+            throw new Error(`ZIP do core recusado: arquivo repetido (${path.basename(target)})`);
+        seen.add(key);
         fs.mkdirSync(path.dirname(target), { recursive: true });
-        fs.writeFileSync(target, e.getData());
+        const parent = fs.realpathSync(path.dirname(target));
+        if (parent !== root && !parent.startsWith(root + path.sep))
+            throw new Error('ZIP do core recusado: diretório de destino saiu da pasta de cores');
+        try {
+            if (fs.lstatSync(target).isSymbolicLink())
+                throw new Error(`ZIP do core recusado: destino simbólico (${path.basename(target)})`);
+        }
+        catch (e: any) {
+            if (e?.code !== 'ENOENT')
+                throw e;
+        }
+        const data = e.getData();
+        if (data.length > MAX_FILE || (declared && data.length !== declared) || total + data.length > MAX_TOTAL)
+            throw new Error('ZIP do core recusado: tamanho real não confere ou excede o limite');
+        total += data.length;
+        fs.writeFileSync(target, data, { flag: 'w' });
     }
 }
 

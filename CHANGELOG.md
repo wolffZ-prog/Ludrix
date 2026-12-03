@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.5.0 — 2026-12-03 (aparência, segurança e release)
+
+- **Estúdio de Aparência.** Pré-visualize faces, temas e presets sobre o app, ajuste o destaque da capa e confirme só quando estiver satisfeito; desfazer ou fechar sem salvar restaura o visual anterior. As escolhas ficam associadas ao perfil ativo.
+- **Presets visuais de um clique.** Perfis como Editorial, Grafite, Cinema e Alto contraste reaproveitam as opções existentes de tema, navegação, animação, legibilidade e arte dos detalhes.
+- **Galeria com prévias.** Faces e temas importados mostram imagens; pacotes `.lxtheme` usam a prévia incluída quando disponível, com fallback visual gerado pelo Ludrix.
+- **Cor dinâmica da capa sob controle.** Intensidade ajustável e correção de contraste para preservar leitura; “Auto” passa a ser o padrão da arte nos detalhes.
+- **RetroArch.** Download de cores com repetição em falhas transitórias, limite de tamanho, verificação dos arquivos extraídos e avisos específicos por core/HTTP.
+- **Backend local endurecido.** JSON inválido, corpo excessivo e tipos de entrada inesperados agora recebem erros HTTP claros; validações de personalização evitam estruturas perigosas e valores fora do esperado. Continua sendo apenas o servidor local existente.
+- **CI e releases.** Workflow separado roda `npm run check` em pushes e pull requests. Novo validador confere versão, feed, hashes, assinatura Ed25519 e estrutura de ZIP/pacotes; não publica automaticamente.
+- A cópia de trabalho não inclui `.git`; nenhuma tag ou histórico remoto foi alterado. O backup local do usuário é a referência para a versão 4.0.0.
+
 ## 4.4.3-hf1 — 2026-12-01 (correção rápida)
 
 - **Indicador de controle no lugar certo.** Na cara Padrão a barra de título fica dentro do cabeçalho, e o ícone verde de "controle conectado" (posicionado para a barra de título das outras caras) caía em cima do botão fechar e da busca. Agora fica na linha da busca, no canto que a coluna do carimbo deixa livre, no mesmo acabamento da busca.

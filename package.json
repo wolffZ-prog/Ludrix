@@ -1,6 +1,6 @@
 {
   "name": "ludrix",
-  "version": "4.4.3",
+  "version": "4.5.0",
   "productName": "LudrixHub",
   "description": "LudrixHub - launcher de jogos portátil",
   "main": "dist/main/boot.js",
@@ -10,14 +10,18 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "check": "node tools/check.js",
+    "validate:release": "node tools/validate-release.js",
     "start": "tsc -p tsconfig.json && electron .",
     "folder": "node tools/build.js folder",
     "release": "node tools/build.js all",
-    "dist:linux": "tsc -p tsconfig.json && electron-builder --linux --x64 --publish never"
+    "dist:linux": "tsc -p tsconfig.json && electron-builder --linux --x64 --publish never",
+    "test:e2e": "xvfb-run -a node tools/e2e/studio.js",
+    "test:unit": "node --test tools/test/retroarch.test.js"
   },
   "devDependencies": {
     "electron": "44.9.3",
     "electron-builder": "25.1.8",
+    "playwright-core": "^1.65.2",
     "rcedit": "^4.0.1",
     "rimraf": "6.0.1",
     "typescript": "5.7.2",

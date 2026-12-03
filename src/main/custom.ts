@@ -67,11 +67,19 @@ function gradientCss(g: any) {
     return `body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:${bg};opacity:${f2(g.opacity)}}`;
 }
 
-function merge(base: any, over: any): any {
+const BLOCKED_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
+function isRecord(value: any): value is Record<string, any> {
+    return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+function merge(base: any, over: any, depth = 0): any {
     const out = JSON.parse(JSON.stringify(base));
-    for (const [k, v] of Object.entries(over || {})) {
-        if (v && typeof v === 'object' && !Array.isArray(v) && out[k] && typeof out[k] === 'object' && !Array.isArray(out[k]))
-            out[k] = merge(out[k], v);
+    if (!isRecord(over) || depth > 8)
+        return out;
+    for (const [k, v] of Object.entries(over)) {
+        if (BLOCKED_KEYS.has(k))
+            continue;
+        if (isRecord(v) && isRecord(out[k]))
+            out[k] = merge(out[k], v, depth + 1);
         else
             out[k] = v;
     }
@@ -138,9 +146,18 @@ export class CustomUX {
 
     get(): any {
         const c = merge(DEFAULT, this.store.config.custom || {});
-        c.fx.icons = (c.fx.icons || []).filter((n: string) => fs.existsSync(path.join(FX_DIR, n)));
-        if (c.wallpaper && !fs.existsSync(path.join(DIR, c.wallpaper)))
+        if (!isRecord(c.fx))
+            c.fx = merge(DEFAULT.fx, {});
+        c.fx.icons = (Array.isArray(c.fx.icons) ? c.fx.icons : []).filter((n: any) => typeof n === 'string' && /^[a-z0-9][a-z0-9-]{0,40}-\d{1,6}\.png$/i.test(n) && this.file(`fx/${n}`)).slice(-24);
+        for (const k of ['splash', 'icon'])
+            if (typeof c[k] !== 'string' || !/^[a-z]+-\d{1,6}\.png$/.test(c[k]) || !this.file(c[k])) c[k] = '';
+        if (typeof c.wallpaper !== 'string' || !/^wallpaper-\d{1,6}\.jpg$/.test(c.wallpaper) || !this.file(c.wallpaper))
             c.wallpaper = '';
+        if (!isRecord(c.colors)) c.colors = {};
+        if (!isRecord(c.gradient)) c.gradient = merge(DEFAULT.gradient, {});
+        if (!isRecord(c.nav)) c.nav = merge(DEFAULT.nav, {});
+        if (!isRecord(c.window)) c.window = merge(DEFAULT.window, {});
+        if (!isRecord(c.cards)) c.cards = merge(DEFAULT.cards, {});
         return c;
     }
 
@@ -150,28 +167,30 @@ export class CustomUX {
                 patch = JSON.parse(patch);
             }
             catch {
-                patch = {};
+                return { error: 'As opções de personalização não são um JSON válido.' };
             }
         }
-        if (!patch || typeof patch !== 'object')
-            patch = {};
-        if (patch.patch && typeof patch.patch === 'object' && Object.keys(patch).length === 1)
+        if (!isRecord(patch))
+            return { error: 'As opções de personalização precisam ser um objeto.' };
+        if (isRecord(patch.patch) && Object.keys(patch).length === 1)
             patch = patch.patch;
         const cur = merge(DEFAULT, this.store.config.custom || {});
-        const n = merge(cur, patch || {});
+        const n = merge(cur, patch);
+        const colorInput = isRecord(n.colors) ? n.colors : {};
         const cols: Record<string, string> = {};
-        for (const [k, v] of Object.entries(n.colors || {}))
+        for (const [k, v] of Object.entries(colorInput))
             if (COLOR_KEYS.includes(k) && (v === '' || HEX.test(String(v))))
                 cols[k] = String(v);
         n.colors = Object.fromEntries(Object.entries(cols).filter(([, v]) => v));
         n.alpha = Math.trunc(clamp(n.alpha, 20, 100, 100));
         n.blur = Math.trunc(clamp(n.blur, 0, 30, 0));
         n.radius = Math.trunc(clamp(n.radius, -1, 24, -1));
-        n.font = (n.font in FONTS || FAMILY.test(String(n.font || ''))) ? n.font : 'system';
-        const gr = n.gradient && typeof n.gradient === 'object' ? n.gradient : {};
+        const font = String(n.font || 'system');
+        n.font = Object.prototype.hasOwnProperty.call(FONTS, font) || FAMILY.test(font) ? font : 'system';
+        const gr = isRecord(n.gradient) ? n.gradient : {};
         const gd = DEFAULT.gradient;
         n.gradient = {
-            preset: (gr.preset in GRADIENTS || gr.preset === 'off') ? gr.preset : 'off',
+            preset: gr.preset === 'off' || (typeof gr.preset === 'string' && Object.prototype.hasOwnProperty.call(GRADIENTS, gr.preset)) ? gr.preset : 'off',
             shape: GRAD_SHAPES.includes(gr.shape) ? gr.shape : 'mesh',
             c1: HEX.test(String(gr.c1 || '')) ? gr.c1 : gd.c1,
             c2: HEX.test(String(gr.c2 || '')) ? gr.c2 : gd.c2,
@@ -182,9 +201,12 @@ export class CustomUX {
             const v = String(n[k] || '');
             n[k] = /^[a-z]+-\d{1,6}\.png$/.test(v) ? v : '';
         }
+        const wallpaper = String(n.wallpaper || '');
+        n.wallpaper = /^wallpaper-\d{1,6}\.jpg$/.test(wallpaper) ? wallpaper : '';
         n.wallpaper_opacity = Math.trunc(clamp(n.wallpaper_opacity, 0, 100, 35));
         n.wallpaper_blur = Math.trunc(clamp(n.wallpaper_blur, 0, 40, 0));
         n.wallpaper_dim = Math.trunc(clamp(n.wallpaper_dim, 0, 90, 0));
+        n.fx = isRecord(n.fx) ? merge(DEFAULT.fx, n.fx) : merge(DEFAULT.fx, {});
         const fx = n.fx;
         fx.mode = ['theme', 'icons', 'off'].includes(fx.mode) ? fx.mode : 'theme';
         fx.count = Math.trunc(clamp(fx.count, 0, 24, 10));
@@ -192,15 +214,18 @@ export class CustomUX {
         fx.size = Math.trunc(clamp(fx.size, 16, 160, 56));
         fx.opacity = Math.trunc(clamp(fx.opacity, 5, 100, 45));
         fx.direction = ['up', 'down', 'left', 'right', 'drift'].includes(fx.direction) ? fx.direction : 'up';
-        fx.icons = (fx.icons || []).filter((x: any) => typeof x === 'string' && !x.includes('/') && !x.includes('\\'));
+        fx.icons = (Array.isArray(fx.icons) ? fx.icons : []).filter((x: any) => typeof x === 'string' && /^[a-z0-9][a-z0-9-]{0,40}-\d{1,6}\.png$/i.test(x)).slice(-24);
+        n.nav = isRecord(n.nav) ? merge(DEFAULT.nav, n.nav) : merge(DEFAULT.nav, {});
         const nav = n.nav;
         nav.style = ['auto', 'both', 'icons', 'text'].includes(nav.style) ? nav.style : 'auto';
         nav.shape = ['pill', 'round', 'flat', 'square'].includes(nav.shape) ? nav.shape : 'pill';
         nav.icon_size = Math.trunc(clamp(nav.icon_size, 0, 34, 0));
         nav.gap = Math.trunc(clamp(nav.gap, 0, 16, 0));
+        n.window = isRecord(n.window) ? merge(DEFAULT.window, n.window) : merge(DEFAULT.window, {});
         const win = n.window;
         delete win.titlebar;
         win.toolbar_style = ['auto', 'flat', 'outlined', 'filled'].includes(win.toolbar_style) ? win.toolbar_style : 'auto';
+        n.cards = isRecord(n.cards) ? merge(DEFAULT.cards, n.cards) : merge(DEFAULT.cards, {});
         const cards = n.cards;
         cards.shape = ['poster', 'square', 'wide', 'tall'].includes(cards.shape) ? cards.shape : 'poster';
         cards.labels = ['below', 'overlay', 'hover', 'none'].includes(cards.labels) ? cards.labels : 'below';
@@ -215,12 +240,17 @@ export class CustomUX {
     }
 
     file(rel: string): string | null {
-        const p = path.resolve(DIR, rel);
-        const base = path.resolve(DIR) + path.sep;
-        if (!p.startsWith(base))
+        if (typeof rel !== 'string' || !rel || rel.length > 240)
+            return null;
+        const base = path.resolve(DIR);
+        const p = path.resolve(base, rel);
+        if (!p.startsWith(base + path.sep))
             return null;
         try {
-            return fs.statSync(p).isFile() ? p : null;
+            const realBase = fs.realpathSync(base), real = fs.realpathSync(p), st = fs.lstatSync(p);
+            if (!st.isFile() || st.isSymbolicLink() || !real.startsWith(realBase + path.sep))
+                return null;
+            return p;
         }
         catch {
             return null;
@@ -228,6 +258,8 @@ export class CustomUX {
     }
 
     async pick(what: string) {
+        if (!['wallpaper', 'splash', 'icon', 'fx'].includes(what))
+            return { error: 'Tipo de imagem inválido.' };
         if (!this.pickFile)
             return { error: 'Diálogo nativo indisponível' };
         const src = await this.pickFile('', 'image');
@@ -244,14 +276,25 @@ export class CustomUX {
     }
 
     addFile(what: string, src: string) {
+        if (!['wallpaper', 'splash', 'icon', 'fx'].includes(what))
+            return { error: 'Tipo de imagem inválido.' };
+        if (typeof src !== 'string' || !src.trim() || src.length > 4096)
+            return { error: 'Caminho de arquivo inválido.' };
+        let st: fs.Stats;
+        try { st = fs.statSync(src); } catch { return { error: 'Arquivo não encontrado ou sem permissão de leitura.' }; }
+        if (!st.isFile())
+            return { error: 'O caminho escolhido não é um arquivo.' };
+        if (st.size > 32 * 1024 * 1024)
+            return { error: 'Imagem grande demais (máximo 32 MB).' };
         const { nativeImage } = require('electron');
-        if (!src || !fs.existsSync(src))
-            return { error: 'Arquivo não encontrado' };
-        let img = nativeImage.createFromPath(src);
+        let img: any;
+        try { img = nativeImage.createFromPath(src); } catch { return { error: 'Não foi possível decodificar essa imagem. Use PNG, JPG ou WEBP.' }; }
         if (!img || img.isEmpty())
             return { error: 'Não foi possível abrir essa imagem (use PNG, JPG ou WEBP)' };
         const stamp = String(Math.trunc(Date.now() / 1000)).slice(-6);
         const size = img.getSize();
+        if (!Number.isFinite(size.width) || !Number.isFinite(size.height) || size.width < 1 || size.height < 1 || size.width > 20000 || size.height > 20000 || size.width * size.height > 100_000_000)
+            return { error: 'Dimensões de imagem fora do limite (máximo 20.000 px por lado e 100 megapixels).' };
         const fit = (im: any, max: number) => {
             const s = im.getSize();
             if (Math.max(s.width, s.height) <= max)
@@ -305,10 +348,14 @@ export class CustomUX {
     }
 
     remove(what: string, name = '') {
+        if (!['wallpaper', 'splash', 'icon', 'fx'].includes(what))
+            return { error: 'Tipo de imagem inválido.' };
         const cur = this.get();
         if (what === 'fx') {
+            if (name && !/^[a-z0-9][a-z0-9-]{0,40}-\d{1,6}\.png$/i.test(name))
+                return { error: 'Nome de ícone inválido.' };
             const icons = cur.fx.icons.filter((n: string) => n !== name);
-            if (name && !name.includes('/') && !name.includes('\\'))
+            if (name)
                 unlink(path.join(FX_DIR, name));
             return this.set({ fx: { icons, mode: icons.length ? cur.fx.mode : 'theme' } });
         }

@@ -92,6 +92,7 @@ async function startServer(backend, getWindow) {
     });
     server.keepAliveTimeout = 30_000;
     server.headersTimeout = 35_000;
+    server.requestTimeout = 60_000;
     const preferred = 21000 + (parseInt(crypto.createHash('sha256').update(path.resolve(P.ROOT).toLowerCase()).digest('hex').slice(0, 6), 16) % 30000);
     return new Promise<any>((resolve, reject) => {
         let tried = false;
@@ -123,9 +124,9 @@ async function startServer(backend, getWindow) {
         server.listen(preferred, '127.0.0.1');
     });
 }
-function send(res, code, body, ctype, cache: boolean | string = false) {
+function send(res, code, body, ctype, cache: boolean | string = false, extraHeaders: Record<string, string> = {}) {
     let out = body;
-    const headers = {
+    const headers: Record<string, string> = {
         'Content-Type': ctype,
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'no-referrer',
@@ -133,6 +134,7 @@ function send(res, code, body, ctype, cache: boolean | string = false) {
     };
     if (typeof cache === 'string')
         headers['ETag'] = cache;
+    Object.assign(headers, extraHeaders);
     if (out.length > 4096 && /json|text|javascript|svg/.test(ctype) && String(res.req.headers['accept-encoding'] || '').includes('gzip')) {
         out = zlib.gzipSync(out, { level: 4 });
         headers['Content-Encoding'] = 'gzip';
@@ -149,7 +151,10 @@ function send(res, code, body, ctype, cache: boolean | string = false) {
         res.end();
 }
 function sendJson(res, data, code = 200) {
-    send(res, code, Buffer.from(JSON.stringify(data ?? null), 'utf8'), 'application/json; charset=utf-8');
+    const headers: Record<string, string> = {};
+    if (code >= 400 && typeof data?.error === 'string')
+        headers['X-Ludrix-Error'] = data.error.replace(/[^\x20-\x7e]/g, ' ').slice(0, 300);
+    send(res, code, Buffer.from(JSON.stringify(data ?? null), 'utf8'), 'application/json; charset=utf-8', false, headers);
 }
 async function sendFile(res, file, cache: boolean | 'etag' = false) {
     if (!file)
@@ -176,31 +181,68 @@ async function sendFile(res, file, cache: boolean | 'etag' = false) {
             send(res, 404, Buffer.alloc(0), 'text/plain');
     }
 }
-function readBody(req) {
-    return new Promise<any>((resolve) => {
-        const chunks = [];
-        let size = 0;
-        req.on('data', (c) => {
-            size += c.length;
+class RequestInputError extends Error {
+    statusCode: number;
+    constructor(message: string, statusCode: number) {
+        super(message);
+        this.name = 'RequestInputError';
+        this.statusCode = statusCode;
+    }
+}
+function readBody(req): Promise<Record<string, any>> {
+    return new Promise((resolve, reject) => {
+        const chunks: Buffer[] = [];
+        let size = 0, settled = false;
+        const contentType = String(req.headers['content-type'] || '').split(';', 1)[0].trim().toLowerCase();
+        const finish = (fn: (v: any) => void, value: any) => {
+            if (settled)
+                return;
+            settled = true;
+            fn(value);
+        };
+        const refuse = (message: string, status: number) => {
+            finish(reject, new RequestInputError(message, status));
+            req.resume(); // drena o restante sem manter um corpo abusivo em memória
+        };
+        const declared = Number(req.headers['content-length'] || 0);
+        if (Number.isFinite(declared) && declared > MAX_BODY) {
+            refuse(`Corpo da requisição grande demais (limite ${Math.round(MAX_BODY / 1048576)} MB).`, 413);
+            return;
+        }
+        if (declared > 0 && contentType !== 'application/json') {
+            refuse('Envie o corpo da requisição como application/json.', 415);
+            return;
+        }
+        req.on('data', (chunk: Buffer) => {
+            if (settled)
+                return;
+            size += chunk.length;
             if (size > MAX_BODY) {
-                req.destroy();
-                resolve({});
+                refuse(`Corpo da requisição grande demais (limite ${Math.round(MAX_BODY / 1048576)} MB).`, 413);
                 return;
             }
-            chunks.push(c);
+            chunks.push(chunk);
         });
         req.on('end', () => {
-            const raw = Buffer.concat(chunks).toString('utf8');
-            if (!raw.trim())
-                return resolve({});
+            if (settled)
+                return;
+            if (!size)
+                return finish(resolve, {});
+            if (contentType !== 'application/json')
+                return finish(reject, new RequestInputError('Envie o corpo da requisição como application/json.', 415));
+            let value: any;
             try {
-                resolve(JSON.parse(raw));
+                value = JSON.parse(Buffer.concat(chunks, size).toString('utf8'));
             }
             catch {
-                resolve({});
+                return finish(reject, new RequestInputError('JSON inválido no corpo da requisição.', 400));
             }
+            if (!value || typeof value !== 'object' || Array.isArray(value))
+                return finish(reject, new RequestInputError('O corpo precisa ser um objeto JSON.', 400));
+            finish(resolve, value);
         });
-        req.on('error', () => resolve({}));
+        req.on('aborted', () => finish(reject, new RequestInputError('A requisição foi interrompida antes de terminar.', 400)));
+        req.on('error', () => finish(reject, new RequestInputError('Não foi possível ler o corpo da requisição.', 400)));
     });
 }
 function allowed(req, p) {
@@ -241,7 +283,7 @@ async function handle(req, res, be, getWindow) {
         p = decodeURIComponent(url.pathname);
     }
     catch {
-        return sendJson(res, { error: 'bad request' }, 400);
+        return sendJson(res, { error: 'URL da requisição inválida.' }, 400);
     }
     const q = url.searchParams;
     if (p.startsWith('/api/'))
@@ -261,8 +303,13 @@ async function handle(req, res, be, getWindow) {
             log.debug('%s %s: requisição interrompida pelo cliente', req.method, p);
         else
             log.error('%s %s: %s', req.method, p, e);
+        if (aborted)
+            return;
+        const status = Math.max(400, Math.min(599, Number(e?.statusCode || 500)));
+        const message = String(e?.message || 'Erro interno no servidor local.').slice(0, 500);
         try {
-            sendJson(res, { error: String(e) }, 500);
+            if (!res.headersSent && !res.destroyed)
+                sendJson(res, { error: message }, status);
         }
         catch {
         }
@@ -587,6 +634,31 @@ export function sysAccent(): string {
         return '';
     }
 }
+/** Aplica o zoom e cresce a janela na mesma proporção: a área útil em px do layout fica igual à do padrão. */
+function applyZoom(win, f) {
+    let prev = 1;
+    try { prev = win.webContents.getZoomFactor() || 1; } catch { }
+    win.webContents.setZoomFactor(f);
+    try {
+        if (win.isMaximized() || win.isFullScreen() || Math.abs(f - prev) < 0.001)
+            return;
+        const electron = require('electron');
+        const [w, h] = win.getSize();
+        const [x, y] = win.getPosition();
+        // tamanho "de 100%": guardado enquanto a janela não foi redimensionada pelo usuário
+        let st = win.__ludrixZoom;
+        if (!st || st.set.w !== w || st.set.h !== h)
+            st = { base: { w: w / prev, h: h / prev } };
+        const wa = electron.screen.getDisplayMatching(win.getBounds()).workArea;
+        const nw = Math.min(Math.round(st.base.w * f), wa.width);
+        const nh = Math.min(Math.round(st.base.h * f), wa.height);
+        const nx = Math.max(wa.x, Math.min(x, wa.x + wa.width - nw));
+        const ny = Math.max(wa.y, Math.min(y, wa.y + wa.height - nh));
+        win.setBounds({ x: nx, y: ny, width: nw, height: nh });
+        win.__ludrixZoom = { base: st.base, set: { w: nw, h: nh } };
+    }
+    catch { }
+}
 async function windowCmd(b, getWindow, be) {
     const win = getWindow();
     const cmd = String(b?.cmd || '');
@@ -645,6 +717,12 @@ async function windowCmd(b, getWindow, be) {
         case 'resize_end':
             stopResize();
             return { ok: true };
+        case 'zoom': {
+            // zoom da janela inteira (texto, botões, capas e layout juntos)
+            const f = Math.min(1.5, Math.max(0.8, Number(b.factor) || 1));
+            applyZoom(win, f);
+            return { ok: true, factor: f };
+        }
         default:
             return { error: 'indisponível', native: true };
     }
@@ -740,4 +818,4 @@ function stopResize() {
     }
 }
 
-export { localPort, ctypeOf, startServer, send, sendJson, sendFile, util, TOKEN };
+export { localPort, ctypeOf, startServer, send, sendJson, sendFile, util, TOKEN, applyZoom };

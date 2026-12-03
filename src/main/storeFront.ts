@@ -523,13 +523,13 @@ class StoreFront {
         const cfg = this.emu.presets.emulators[id];
         if (!cfg)
             return { error: 'Emulador desconhecido' };
-        return this.be.jobs.run(`emu:${id}`, cfg.title, 'emulator', async (cb, cancel) => ({ dir: await this.emu.installEmulator(id, cb, cancel) }), { m: 'install_emulator', a: [id] });
+        return this.be.jobs.run(`emu:${id}`, cfg.title, 'emulator', async (cb, cancel) => this.emu.installEmulator(id, cb, cancel), { m: 'install_emulator', a: [id] });
     }
     updateEmulator(id: string) {
         const cfg = this.emu.presets.emulators[id];
         if (!cfg)
             return { error: 'Emulador desconhecido' };
-        return this.be.jobs.run(`emu:${id}`, `${cfg.title} (atualização)`, 'emulator', async (cb, cancel) => ({ dir: await this.emu.installEmulator(id, cb, cancel, true) }), { m: 'update_emulator', a: [id] });
+        return this.be.jobs.run(`emu:${id}`, `${cfg.title} (atualização)`, 'emulator', async (cb, cancel) => this.emu.installEmulator(id, cb, cancel, true), { m: 'update_emulator', a: [id] });
     }
     async checkEmulatorUpdates() {
         return { updates: await this.emu.checkUpdates(true) };

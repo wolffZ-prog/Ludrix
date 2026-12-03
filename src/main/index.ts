@@ -214,6 +214,11 @@ function createWindow(url, recreate = false) {
     });
     win.webContents.on('did-fail-load', (_e, code, desc) => log.error('falha ao carregar a interface: %s %s', code, desc));
     win.webContents.on('did-finish-load', () => {
+        try {
+            const z = Math.min(150, Math.max(80, Number(backend?.store?.config?.app_zoom) || 100)) / 100;
+            serverMod.applyZoom(win, z);
+        }
+        catch (e) { log.warn('zoom inicial: %s', e); }
         if (pendingJs.length) {
             const codes = pendingJs.splice(0);
             setTimeout(() => { for (const c of codes) win?.webContents.executeJavaScript(c, true).catch((e) => log.warn('bandeja js: %s', e)); }, 900);
@@ -221,8 +226,7 @@ function createWindow(url, recreate = false) {
         win?.webContents.executeJavaScript(`
       window.addEventListener('mouseup', function () {
         try {
-          var t = document.querySelector('meta[name="ludrix-token"]');
-          fetch('/api/window', { method:'POST', headers: {'Content-Type':'application/json','X-Ludrix-Token': (t && t.content) || ''}, body: JSON.stringify({cmd:'resize_end'}) });
+          fetch('/api/window', { method:'POST', headers: {'Content-Type':'application/json','X-Ludrix-Token': ${JSON.stringify(serverMod.TOKEN)}}, body: JSON.stringify({cmd:'resize_end'}) });
         } catch (e) {}
       }, true);
     `).catch(() => undefined);

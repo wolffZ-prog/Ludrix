@@ -152,7 +152,7 @@ async function electronDistFor(arch) {
     const dir = path.join(CACHE, `electron-${ver}-win32-${arch}`);
     if (fs.existsSync(path.join(dir, 'electron.exe')))
         return dir;
-    const { downloadArtifact } = require(path.join(ROOT, 'node_modules', '@electron', 'get'));
+    const { downloadArtifact } = require('@electron/get');
     log(`baixando Electron ${ver} win32-${arch}…`);
     const zip = await downloadArtifact({ version: ver, platform: 'win32', arch, artifactName: 'electron' });
     rmrf(dir);
@@ -539,6 +539,13 @@ function cmdBump(v, kind) {
         const j = JSON.parse(fs.readFileSync(p, 'utf8'));
         j.version = v;
         fs.writeFileSync(p, JSON.stringify(j, null, f === 'package.json' ? 2 : 0) + '\n');
+    }
+    const lockPath = path.join(ROOT, 'package-lock.json');
+    if (fs.existsSync(lockPath)) {
+        const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+        lock.version = v;
+        if (lock.packages && lock.packages['']) lock.packages[''].version = v;
+        fs.writeFileSync(lockPath, JSON.stringify(lock, null, 2) + '\n');
     }
     const rc = path.join(ROOT, 'tools', 'native', 'launcher.rc');
     if (fs.existsSync(rc))
