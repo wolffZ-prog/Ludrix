@@ -1483,8 +1483,11 @@ async function play(key, after, emulator, _unused, force) {
   if (!after && mode === 'ask') return askAfter(key);
   S._after = after;
   busyCursor(true); const busyT = setTimeout(() => busyCursor(false), 8000);
+  const slowT = setTimeout(() => { toast('', 'Preparando o jogo…', 'Se o núcleo do emulador estiver baixando, dá para cancelar.', [{ label: 'Cancelar', fn: () => api.post('/api/op/cancel', { key }) }]); const el = [...document.querySelectorAll('.toast.act')].pop(); if (el) el.dataset.play = key; }, 1500);
   const r = await api.post('/api/play', { key, after: after || undefined, emulator: emulator || undefined, force: force || undefined }).catch(() => ({ error: 'offline' }));
-  clearTimeout(busyT); if (r.ok) { setTimeout(() => busyCursor(false), 2500); launchShow(key); } else busyCursor(false);
+  clearTimeout(busyT); clearTimeout(slowT); document.querySelectorAll('.toast[data-play]').forEach(el => { if (el.dataset.play === key) el.remove(); });
+  if (r.cancelled) { busyCursor(false); return toast('', 'Abertura cancelada', 'O jogo não foi aberto.'); }
+  if (r.ok) { setTimeout(() => busyCursor(false), 2500); launchShow(key); } else busyCursor(false);
   if (r.missing) return missingDialog(key, r);
   if (r.running) return toast('warn', 'Já está aberto', (S.byKey[key] || {}).title || '', [{ label: 'Encerrar o jogo', fn: () => stopGame(key) }, { label: 'OK', fn: () => {} }]);
   if (r.need_mc_launcher) return mcNeedLauncher(r); if (r.mc_missing === 'bedrock') return mcNeedBedrock(r);
@@ -2232,7 +2235,7 @@ const APPEARANCE_PRESETS = [
   { id: 'contrast', name: 'Alto contraste', desc: 'Mais leitura, menos transparência e movimento reduzido.', patch: { appearance_preset: 'contrast', face: 'grafite', theme: 'system', theme_mode: 'system', nav_layout: 'side', animations: 'off', reduce_motion: true, high_contrast: true, parallax: false, detail_art: 'off', glass: false, glass_alpha: 22, accent_from_cover: false, cover_accent_intensity: 0, cover_accent_contrast: true, home_spot: false, view_mode: 'list', hero_enabled: false } },
 ];
 const APPEARANCE_STUDIO_KEYS = ['theme', 'theme_mode', 'face', 'accent', 'accent_mode', 'nav_layout', 'animations', 'reduce_motion', 'high_contrast', 'parallax', 'detail_art', 'glass', 'glass_alpha', 'accent_from_cover', 'cover_accent_intensity', 'cover_accent_contrast', 'home_spot', 'view_mode', 'hero_enabled', 'cover_slideshow', 'appearance_preset'];
-const APPEARANCE_CONFIG_KEYS = new Set([...APPEARANCE_STUDIO_KEYS, 'frameless', 'status_position', 'clock', 'layout', 'nav', 'nav_hidden', 'nav_order', 'rail_icons', 'ui_scale', 'text_size', 'card_size', 'density', 'acrylic', 'fx_type', 'fx_intensity', 'card_hover', 'cover_slideshow_secs', 'detail_art']);
+const APPEARANCE_CONFIG_KEYS = new Set([...APPEARANCE_STUDIO_KEYS, 'fx_scanlines', 'fx_grain', 'card_radius', 'card_tilt', 'focus_ring', 'frameless', 'status_position', 'clock', 'layout', 'nav', 'nav_hidden', 'nav_order', 'rail_icons', 'ui_scale', 'card_size', 'density', 'acrylic', 'fx_type', 'fx_intensity', 'card_hover', 'cover_slideshow_secs', 'detail_art']);
 function appearancePresetTitle(id) { return (APPEARANCE_PRESETS.find(p => p.id === id) || {}).name || 'Personalizado'; }
 function appearanceStudioPreviewUrl(c) {
   const theme = String(c.theme || 'system');
@@ -2497,7 +2500,7 @@ function setPath(path, v) { const o = {}; let cur = o; const parts = path.split(
 function cssVar(n) { const v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return /^#[0-9a-f]{6}$/i.test(v) ? v : rgbToHex(v) || '#000000'; }
 function rgbToHex(v) { const m = v.match(/rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/); return m ? '#' + [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, '0')).join('') : ''; }
 function autoScale() { const z = (S.config?.app_zoom || 100) / 100; const r = Math.min(window.innerWidth * z / 1500, window.innerHeight * z / 860); const s = 1 + (r - 1) * 0.6; return Math.round(Math.min(1.35, Math.max(0.8, s)) * 20) / 20; }
-function applyScale() { const s = (S.config.ui_scale || autoScale()) * (document.body.classList.contains('sofa') ? (S.config.sofa_zoom || 1.15) : 1); document.documentElement.style.setProperty('--scale', s); document.documentElement.style.fontSize = ((13 + (S.config.text_size || 0)) * s) + 'px'; document.body.classList.toggle('compact', (S.config.density || 'normal') === 'compact'); document.body.classList.toggle('noglass', S.config.glass === false); }
+function applyScale() { const s = (S.config.ui_scale || autoScale()) * (document.body.classList.contains('sofa') ? (S.config.sofa_zoom || 1.15) : 1); document.documentElement.style.setProperty('--scale', s); document.documentElement.style.fontSize = (13 * s) + 'px'; document.body.classList.toggle('compact', (S.config.density || 'normal') === 'compact'); document.body.classList.toggle('noglass', S.config.glass === false); }
 let rzT = 0; window.addEventListener('resize', () => { if (S.config.ui_scale) return; cancelAnimationFrame(rzT); rzT = requestAnimationFrame(() => { const s = autoScale(); if (String(s) !== document.documentElement.style.getPropertyValue('--scale')) applyScale(); }); });
 async function setCfg(patch) {
   if (!Object.prototype.hasOwnProperty.call(patch || {}, 'appearance_preset') && Object.keys(patch || {}).some(k => APPEARANCE_CONFIG_KEYS.has(k)))
@@ -2505,6 +2508,7 @@ async function setCfg(patch) {
   const r = await api.post('/api/config', patch);
   if (r && !r.error) {
     S.config = r; api.emit('config', patch);
+    applyVisualFx();
     if ('app_zoom' in patch) api.post('/api/window', { cmd: 'zoom', factor: (r.app_zoom || 100) / 100 }).catch(() => { });
     if ('language' in patch) { location.reload(); return r; }
     applyTheme(); applyAnim(); applyScale();
@@ -3928,7 +3932,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
 });
 
-applyAnim(); profileGate().then(() => { loadCatalog(false); poll(); });
+applyAnim(); applyVisualFx(); profileGate().then(() => { loadCatalog(false); poll(); });
 
 const GB = n => n ? (n / 2 ** 30).toFixed(n > 2 ** 30 * 100 ? 0 : 1) + ' GB' : '—';
 const MB = n => !n ? '—' : n >= 2 ** 30 ? (n / 2 ** 30).toFixed(1) + ' GB' : Math.round(n / 2 ** 20) + ' MB';
@@ -4475,3 +4479,63 @@ function baseChrome() {
   if (st) { st.before(bot); bot.appendChild(st); } else rail.appendChild(bot);
 }
 baseChrome();
+
+/* Atalhos: Ctrl +/−/0 mudam "Tamanho de tudo"; Shift+R sorteia um jogo instalado. */
+const ZOOM_STEPS = [80, 90, 100, 115, 130, 150];
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  if (!['+', '=', '-', '_', '0'].includes(e.key)) return;
+  e.preventDefault();
+  const cur = Number(S.config.app_zoom) || 100;
+  let next = cur;
+  if (e.key === '0') next = 100;
+  else if (e.key === '+' || e.key === '=') next = ZOOM_STEPS.find(z => z > cur) || cur;
+  else next = [...ZOOM_STEPS].reverse().find(z => z < cur) || cur;
+  if (next !== cur) setCfg({ app_zoom: next }).then(() => toast('', 'Tamanho de tudo', next + '%'));
+});
+function sortearJogo() {
+  const pool = (S.games || []).filter(g => g.installed && !g.hidden && g.kind !== 'emulator');
+  if (!pool.length) return toast('', 'Nada para sortear', 'Instale ou adicione um jogo primeiro.');
+  let g = pool[Math.floor(Math.random() * pool.length)];
+  if (pool.length > 1 && g.key === S._lastSorteio) g = pool[(pool.indexOf(g) + 1) % pool.length];
+  S._lastSorteio = g.key;
+  toast('', 'Sorteado', g.title);
+  openGame(g.key);
+}
+document.addEventListener('keydown', e => {
+  if (!e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || (e.key || '').toLowerCase() !== 'r') return;
+  const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+  if ($('#modal').classList.contains('on') || ($('#welcome') && $('#welcome').classList.contains('on'))) return;
+  const st = $('#appearanceStudio'); if (st && getComputedStyle(st).display !== 'none') return;
+  e.preventDefault(); sortearJogo();
+});
+
+/* Efeitos visuais (4.5.1): linhas de varredura, grão, raio dos cantos, inclinação e anel de foco. */
+function applyVisualFx() {
+  const CARD_RADIUS_PX = { reto: '3px', suave: '8px', redondo: '16px', bem_redondo: '22px' };
+  const c = S.config || {}, b = document.body, root = document.documentElement;
+  b.classList.toggle('fx-scan', Boolean(c.fx_scanlines));
+  b.classList.toggle('fx-tilt', Boolean(c.card_tilt) && !c.reduce_motion);
+  b.classList.toggle('focus-strong', c.focus_ring === 'forte');
+  let scan = $('#fxscan'); if (!scan) { scan = document.createElement('div'); scan.id = 'fxscan'; document.body.appendChild(scan); }
+  let grain = $('#fxgrain'); if (!grain) { grain = document.createElement('div'); grain.id = 'fxgrain'; document.body.appendChild(grain); }
+  const level = Math.max(0, Math.min(2, Number(c.fx_grain) || 0));
+  grain.dataset.level = String(level);
+  const r = CARD_RADIUS_PX[c.card_radius];
+  if (r) root.style.setProperty('--r', r); else root.style.removeProperty('--r');
+}
+/* Cartões de jogo inclinam levemente com o mouse (só com a opção ligada e movimento permitido). */
+let _tiltEl = null;
+document.addEventListener('pointermove', e => {
+  if (!document.body.classList.contains('fx-tilt') || e.pointerType !== 'mouse') return;
+  const el = e.target.closest && e.target.closest('.card[data-key]');
+  if (_tiltEl && _tiltEl !== el) { _tiltEl.style.transform = ''; _tiltEl = null; }
+  if (!el) return;
+  const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+  const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+  el.style.transform = `perspective(700px) rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg)`;
+  _tiltEl = el;
+}, { passive: true });
+document.addEventListener('pointerout', e => {
+  if (_tiltEl && (!e.relatedTarget || !_tiltEl.contains(e.relatedTarget))) { _tiltEl.style.transform = ''; _tiltEl = null; }
+});

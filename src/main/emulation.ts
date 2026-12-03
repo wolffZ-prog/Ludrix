@@ -107,6 +107,23 @@ function rmrf(p: string) {
 }
 
 export class EmulationManager {
+    /** Operações canceláveis pela tela (abrir jogo, exportar para a Steam), por chave. */
+    private ops = new Map<string, { aborted: boolean; pause: boolean; check(): void }>();
+    beginOp(key: string) {
+        const op = { aborted: false, pause: false, check() { if (this.aborted) throw new CancelledError(); } };
+        this.ops.set(key, op);
+        return op;
+    }
+    endOp(key: string, op?: any) {
+        if (!op || this.ops.get(key) === op)
+            this.ops.delete(key);
+    }
+    cancelOp(key: string) {
+        const op = this.ops.get(key);
+        if (op)
+            op.aborted = true;
+        return Boolean(op);
+    }
     presets: any;
     SCAN_TTL = 900;
     private upd: any[] = [];

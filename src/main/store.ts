@@ -174,6 +174,11 @@ const DEFAULT_CONFIG = {
     animations: 'light',
     fx_type: 'controls',
     fx_intensity: 10,
+    fx_scanlines: false,
+    fx_grain: 0,
+    card_radius: 'padrao',
+    card_tilt: false,
+    focus_ring: 'padrao',
     rail_icons: 'solid',
     status_position: 'bottom',
     gamepad_enabled: true,
@@ -236,7 +241,7 @@ function coerce(key, value, def) {
 }
 const PROFILE_KEYS = new Set([
     'theme', 'theme_mode', 'face', 'accent', 'accent_from_cover', 'cover_accent_intensity', 'cover_accent_contrast', 'appearance_preset', 'accent_mode', 'theme_schedule', 'theme_light_from', 'theme_light_to',
-    'look', 'glass', 'glass_alpha', 'fx_type', 'fx_intensity', 'animations', 'reduce_motion', 'parallax', 'high_contrast', 'card_hover', 'frameless', 'custom',
+    'look', 'glass', 'glass_alpha', 'fx_type', 'fx_intensity', 'fx_scanlines', 'fx_grain', 'card_radius', 'card_tilt', 'focus_ring', 'animations', 'reduce_motion', 'parallax', 'high_contrast', 'card_hover', 'frameless', 'custom',
     'ui_scale', 'text_size', 'density', 'card_size', 'view_mode', 'list_cols', 'card_ribbons', 'card_playtime', 'card_origin', 'cover_slideshow', 'cover_slideshow_secs',
     'game_backdrop', 'backdrop_blur', 'backdrop_dim', 'detail_art', 'hero_enabled', 'home_spot', 'fav_first', 'store_hide_installed',
     'group_by', 'sort_by', 'group_store', 'sort_store', 'filter_panel', 'filter_presets', 'settings_adv',

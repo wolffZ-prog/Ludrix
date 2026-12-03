@@ -21,7 +21,7 @@ import { safeFolderName, freeBytes } from './installer';
 import { CentralFront, expandVars, bedrockInstalled, BEDROCK_AUMID, BEDROCK_STORE, JAVA_STORE } from './central';
 import * as themes from './themes';
 import * as sys from './system';
-import { Jobs, prog } from './jobs';
+import { Jobs, prog, CancelledError } from './jobs';
 import { CustomUX } from './custom';
 import { DEFAULT_CONFIG } from './store';
 import * as dialogs from './dialogs';
@@ -914,6 +914,20 @@ class Backend {
         return { ok: true, ...this.autostart() };
     }
     async play(key: string, after: string | null = null, emulator: string | null = null, _optimize: boolean | null = null, force = false): Promise<any> {
+        const op = this.emu.beginOp(key);
+        try {
+            return await this.playGame(key, after, emulator, _optimize, force, op);
+        }
+        catch (e: any) {
+            if (op.aborted || e instanceof CancelledError || e?.name === 'CancelledError')
+                return { ok: false, cancelled: true, key, message: 'Abertura cancelada.' };
+            throw e;
+        }
+        finally {
+            this.emu.endOp(key, op);
+        }
+    }
+    private async playGame(key: string, after: string | null = null, emulator: string | null = null, _optimize: boolean | null = null, force = false, op: any = null): Promise<any> {
         if (this.sessions.has(key))
             return { error: 'Este jogo já está aberto', running: true, key };
         this.sessions.nextAfter = ['none', 'minimize', 'close'].includes(String(after)) ? String(after) : null;
@@ -928,7 +942,7 @@ class Backend {
                 const em = this.pickEmulator(key, r.system, emulator);
                 if (em && typeof em === 'object')
                     return em;
-                const lr = await this.emu.launchRom(r.path, r.system, em as string | null, force);
+                const lr = await this.emu.launchRom(r.path, r.system, em as string | null, force, op);
                 if (lr.error)
                     return lr;
                 const res: any = await this.launch(key, [...lr.cmd, ...this.splitArgs(this.gameArgs(key))], lr.cwd, r.title);
@@ -955,7 +969,7 @@ class Backend {
             const em = this.pickEmulator(key, info.system, emulator);
             if (em && typeof em === 'object')
                 return em;
-            const lr = await this.emu.launchRom(info.exe, info.system, em as string | null, force);
+            const lr = await this.emu.launchRom(info.exe, info.system, em as string | null, force, op);
             if (lr.error)
                 return lr;
             const res: any = await this.launch(key, [...lr.cmd, ...this.splitArgs(this.gameArgs(key))], lr.cwd, info.title || key);

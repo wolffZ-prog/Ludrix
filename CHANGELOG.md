@@ -1,5 +1,20 @@
 # Changelog
 
+## 4.5.1 — 2026-12-03 (correções e zoom)
+
+- **Linhas de varredura.** Textura de monitor antigo por cima da tela, opcional (Ajustes › Efeitos). Só visual: não bloqueia cliques.
+- **Grão de filme.** Ruído fino sobre o app em dois níveis: leve e forte.
+- **Cantos dos cartões.** Escolha entre reto, suave, padrão, redondo e bem redondo para cartões e painéis.
+- **Cartões inclinam com o mouse.** Os cartões de jogo viram levemente em 3D ao passar o mouse. Desliga com "Reduzir movimento".
+- **Anel de foco forte.** Contorno de teclado mais visível, para quem navega sem mouse.
+- **Build mais rápido.** O CI guarda em cache o Electron e o electron-builder, e a instalação usa cache local do npm.
+
+- **Tamanho de tudo (zoom do app).** Em Ajustes › Escala, 90% a 150%: letras, botões, capas e layout crescem juntos, e a janela cresce junto para o conteúdo não ficar apertado. Ctrl + / Ctrl − / Ctrl 0 fazem o mesmo.
+- **Sortear um jogo.** Shift+R abre um jogo instalado escolhido ao acaso (sem abrir o jogo). Quando não há nada instalado, avisa.
+- **Abertura cancelável.** Se o núcleo do RetroArch estiver baixando na hora de abrir um jogo, aparece o botão Cancelar; o mesmo vale para a exportação para a Steam.
+- **Atalhos de zoom corrigidos.** O menu padrão do Electron fazia Ctrl − mudar o zoom sem passar pelo ajuste do app; agora só o "Tamanho de tudo" controla o zoom.
+- Removido o controle "Tamanho do texto": ele só mudava a letra base e não resolvia o tamanho dos botões. "Tamanho de tudo" substitui.
+
 ## 4.5.0 — 2026-12-03 (aparência, segurança e release)
 
 - **Estúdio de Aparência.** Pré-visualize faces, temas e presets sobre o app, ajuste o destaque da capa e confirme só quando estiver satisfeito; desfazer ou fechar sem salvar restaura o visual anterior. As escolhas ficam associadas ao perfil ativo.

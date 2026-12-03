@@ -106,6 +106,8 @@ async function routePost2(res, p, b, be, getWindow, port) {
     }
     if (p === '/api/queue' || p === '/api/queue/action')
         return server.sendJson(res, await front.queueAction(String(b?.action || ''), b?.key)), true;
+    if (p === '/api/op/cancel')
+        return server.sendJson(res, { ok: be.emu.cancelOp(String(b?.key || '')) }), true;
     if (p === '/api/cancel')
         return server.sendJson(res, be.jobs.cancel(String(b?.key || ''), Boolean(b?.pause))), true;
     if (p === '/api/emulator/install')

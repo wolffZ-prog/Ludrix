@@ -30,9 +30,18 @@ jobs:
       - name: Validar metadados de release (antes do build)
         if: steps.v.outputs.kind != 'hotfix'
         run: node tools/validate-release.js --source-only
+      - name: Cache do Electron e do electron-builder
+        if: steps.v.outputs.kind != 'hotfix'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/electron
+            ~/.cache/electron-builder
+          key: electron-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: electron-${{ runner.os }}-
       - name: Dependências
         if: steps.v.outputs.kind != 'hotfix'
-        run: npm ci --no-audit --no-fund
+        run: npm ci --no-audit --no-fund --prefer-offline
       - name: Checagens e testes
         if: steps.v.outputs.kind != 'hotfix'
         run: |

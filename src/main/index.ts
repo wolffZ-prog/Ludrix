@@ -586,7 +586,16 @@ function hardenWebContents() {
     electron.session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(ALLOWED.has(permission)));
     electron.session.defaultSession.setPermissionCheckHandler((_wc, permission) => ALLOWED.has(permission));
 }
+/** Menu padrão do Electron traz Ctrl +/−/0 (zoom nativo), que brigava com o "Tamanho de tudo".
+ *  Sem os papéis de zoom, os atalhos chegam à tela e o próprio app ajusta app_zoom. */
+function installAppMenu() {
+    electron.Menu.setApplicationMenu(electron.Menu.buildFromTemplate([
+        { role: 'editMenu' },
+        { label: 'Exibir', submenu: [{ role: 'reload' }, { role: 'forceReload' }, { role: 'toggleDevTools' }, { type: 'separator' }, { role: 'togglefullscreen' }] },
+    ]));
+}
 async function main() {
+    installAppMenu();
     const mig = migrateData44();
     P.ensureDirs();
     log.initLog();

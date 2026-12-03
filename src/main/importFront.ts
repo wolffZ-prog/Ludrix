@@ -9,6 +9,7 @@ import * as steamexport from './steamexport';
 import { findExecutables } from './installer';
 import { STATUSES } from './metahub';
 import { decodeHtmlEntities } from './http';
+import { CancelledError } from './jobs';
 
 const normcase = scanner.normcase;
 const isDir = (p: string) => {
@@ -773,6 +774,20 @@ export class ImportFront {
     }
 
     async exportSteam(user: string | null = null, keys: string[] | null = null): Promise<any> {
+        const op = this.emu.beginOp('steam:export');
+        try {
+            return await this.exportSteamRun(user, keys, op);
+        }
+        catch (e: any) {
+            if (op.aborted || e instanceof CancelledError || e?.name === 'CancelledError')
+                return { error: 'Exportação para a Steam cancelada.', cancelled: true };
+            throw e;
+        }
+        finally {
+            this.emu.endOp('steam:export', op);
+        }
+    }
+    private async exportSteamRun(user: string | null = null, keys: string[] | null = null, op: any = null): Promise<any> {
         const root = steamexport.steamRoot();
         if (!root)
             return { error: 'Steam não encontrada neste PC.' };
@@ -802,7 +817,7 @@ export class ImportFront {
             const item: any = { title: g.title, last_played: Math.trunc(Number(g.last_played || 0)) };
             const sysid = g.system || info.system || 'pc';
             if (key.startsWith('rom:') || sysid !== 'pc') {
-                const r = await this.emu.launchRom(exe, sysid);
+                const r = await this.emu.launchRom(exe, sysid, null, false, op);
                 if (!r || !r.cmd)
                     continue;
                 const cmd: string[] = r.cmd;
