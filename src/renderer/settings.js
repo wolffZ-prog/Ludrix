@@ -73,7 +73,6 @@ async function renderSettings(fresh) {
     tema: () => themesHtml(c),
     janela: () => sec('janela', 'Janela', [`
     ${S.config.os === 'windows' ? sw('frameless', 'Janela sem moldura do Windows', 'A barra de título segue o tema, com os botões de minimizar, maximizar e fechar desenhados pelo launcher. Vale após reabrir.') : ''}
-    <div class="frow"><div class="l"><b>Barra de navegação</b><span>Onde ficam Biblioteca, Store, Emuladores… "Só ícones" libera espaço em janela pequena; "solta" separa a barra do conteúdo, com botões quadrados</span></div>${cfgSel('nav_layout', [['', 'Como o tema define'], ['side', 'Lateral com nomes'], ['rail', 'Lateral só ícones'], ['sfloat', 'Lateral solta, com nomes'], ['float', 'Lateral solta, em quadrados'], ['top', 'No alto'], ['bottom', 'Embaixo']], c.nav_layout || '')}</div>
     <div class="frow"><div class="l"><b>Relógio na barra de status</b><span>Útil com a janela sem moldura ou em tela cheia, quando a barra do Windows some</span></div>${cfgSel('clock', [['off', 'Desligado'], ['time', 'Hora'], ['datetime', 'Dia e hora']], c.clock || 'off')}</div>
     `], { adv: [`
 `] }),
@@ -254,7 +253,7 @@ function toggleAdv() {
 }
 const TAB_KEYS = {
   general: ['start_menu', 'file_assoc', 'win_notify', 'tray_enabled', 'tray_sleep', 'close_action', 'hotkey_enabled', 'popups', 'notify_sound', 'ui_sounds', 'ui_sounds_level', 'keymap'],
-  appearance: ['appearance_preset', 'fx_scanlines', 'fx_grain', 'card_radius', 'card_tilt', 'focus_ring', 'accent_from_cover', 'cover_accent_intensity', 'cover_accent_contrast', 'sofa_zoom', 'app_zoom', 'theme', 'theme_mode', 'face', 'accent', 'glass_alpha', 'theme_schedule', 'theme_light_from', 'theme_light_to', 'frameless', 'status_position', 'nav_layout', 'clock', 'layout', 'nav', 'nav_hidden', 'nav_order', 'rail_icons', 'ui_scale', 'card_size', 'density', 'acrylic', 'animations', 'fx_type', 'fx_intensity', 'glass', 'card_hover', 'reduce_motion', 'parallax', 'high_contrast'], 
+  appearance: ['appearance_preset', 'fx_scanlines', 'fx_grain', 'card_radius', 'card_tilt', 'focus_ring', 'accent_from_cover', 'cover_accent_intensity', 'cover_accent_contrast', 'sofa_zoom', 'app_zoom', 'theme', 'theme_mode', 'face', 'accent', 'glass_alpha', 'theme_schedule', 'theme_light_from', 'theme_light_to', 'frameless', 'status_position', 'clock', 'layout', 'nav', 'nav_hidden', 'nav_order', 'rail_icons', 'ui_scale', 'card_size', 'density', 'acrylic', 'animations', 'fx_type', 'fx_intensity', 'glass', 'card_hover', 'reduce_motion', 'parallax', 'high_contrast'], 
   library: ['home_spot', 'fav_first', 'game_backdrop', 'backdrop_blur', 'backdrop_dim', 'cover_slideshow', 'cover_slideshow_secs', 'view_mode', 'group_by', 'card_ribbons', 'card_origin', 'card_playtime', 'detail_art', 'auto_metadata', 'web_covers', 'auto_rename', 'watch_dirs', 'auto_scan_dirs'],
   play: ['discord_enabled', 'after_launch', 'launch_splash', 'pause_downloads_playing', 'nav_hide_playing', 'crash_watch', 'crash_mute', 'save_auto_backup', 'emu_no_ask', 'gamepad_enabled', 'gamepad_speed', 'gamepad_wake'],
   store: ['hero_enabled', 'store_hide_installed', 'store_auto_refresh', 'store_notify_new', 'taskbar_progress', 'keep_archive', 'concurrent_downloads', 'dl_max_down', 'dl_schedule', 'dl_from', 'dl_to', 'shortcut_ask', 'repack_auto_open', 'torrent_max_down', 'torrent_max_up', 'torrent_seed_after'],

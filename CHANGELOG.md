@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.5.2 — 2026-12-03 (ícone roxo)
+
+- **Ícone em degradê roxo.** O ícone do app e o do modo console ganharam fundo roxo, e os .ico do Windows foram refeitos com os mesmos tamanhos.
+- Tradução do rótulo "Forte" (anel de foco e grão) no inglês.
+- Removida a opção "Barra de navegação" de Aparência › Janela. Os presets Cinema, Grafite e Alto contraste não aplicam mais o layout da barra.
+
 ## 4.5.1 — 2026-12-03 (correções e zoom)
 
 - **Linhas de varredura.** Textura de monitor antigo por cima da tela, opcional (Ajustes › Efeitos). Só visual: não bloqueia cliques.

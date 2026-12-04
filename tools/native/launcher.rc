@@ -10,9 +10,9 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "WOLFFZ"
       VALUE "FileDescription", "DESCRIPTION"
-      VALUE "FileVersion", "4.5.1"
+      VALUE "FileVersion", "4.5.2"
       VALUE "ProductName", "LudrixHub"
-      VALUE "ProductVersion", "4.5.1"
+      VALUE "ProductVersion", "4.5.2"
       VALUE "OriginalFilename", "ORIGNAME"
       VALUE "LegalCopyright", "MIT"
     END

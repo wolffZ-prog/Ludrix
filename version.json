@@ -1,9 +1,9 @@
 {
-  "version": "4.5.1",
+  "version": "4.5.2",
   "channel": "stable",
   "date": "2026-12-03",
   "name": "LudrixHub",
-  "changelog": "Estúdio de Aparência e presets por perfil; previews visuais de faces e temas; cor dinâmica da capa ajustável; download do RetroArch mais confiável; backend local reforçado e validação de pacotes de release.",
+  "changelog": "Ícone em degradê roxo no app e no modo console; removida a opção Barra de navegação de Aparência.",
   "patch_min": "4.0.19",
   "release": "full"
 }
