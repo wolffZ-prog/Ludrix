@@ -1,0 +1,15 @@
+html body.bs.face.face[data-face=carimbo]{--f-brand:"CARIMBO"}
+/* CARIMBO POSTAL — papel de carta com grão. Cartões são selos com picote; carimbo de correio no canto. */
+html body.bs.face.face[data-face=carimbo]{--r:2px;background:var(--noise) 0 0/180px 180px,var(--bg)}
+html body.bs.face.face[data-face=carimbo] #app,html body.bs.face.face[data-face=carimbo] main{background:transparent}
+html body.bs.face.face[data-face=carimbo]::before{content:'';position:fixed;right:-70px;bottom:-70px;width:360px;height:360px;background:var(--postmark) center/contain no-repeat;transform:rotate(-14deg);pointer-events:none;z-index:-1}
+html body.bs.face.face[data-face=carimbo] .rail{background:var(--bg2);border-right:1px dashed var(--line2)}
+html body.bs.face.face[data-face=carimbo] .h1 h2{font-weight:800;letter-spacing:2.5px;text-transform:uppercase;font-size:20px}
+html body.bs.face.face[data-face=carimbo] .card{border-radius:0;background:var(--card);
+  -webkit-mask:radial-gradient(circle 5px at 6px 0,#0000 98%,#000) 0 0/12px 100% repeat-x,radial-gradient(circle 5px at 6px 100%,#0000 98%,#000) 0 0/12px 100% repeat-x,radial-gradient(circle 5px at 0 6px,#0000 98%,#000) 0 0/100% 12px repeat-y,radial-gradient(circle 5px at 100% 6px,#0000 98%,#000) 0 0/100% 12px repeat-y;
+  -webkit-mask-composite:source-in;mask-composite:intersect;
+  mask:radial-gradient(circle 5px at 6px 0,#0000 98%,#000) 0 0/12px 100% repeat-x,radial-gradient(circle 5px at 6px 100%,#0000 98%,#000) 0 0/12px 100% repeat-x,radial-gradient(circle 5px at 0 6px,#0000 98%,#000) 0 0/100% 12px repeat-y,radial-gradient(circle 5px at 100% 6px,#0000 98%,#000) 0 0/100% 12px repeat-y;
+  mask-composite:intersect}
+html body.bs.face.face[data-face=carimbo] .card:hover{background:var(--card2)}
+html body.bs.face.face[data-face=carimbo] .btn{border-radius:2px;border:1.5px double var(--line2);text-transform:uppercase;letter-spacing:1.4px;font-size:12px}
+html body.bs.face.face[data-face=carimbo] .btn.p{background:var(--accent);color:var(--bg)}

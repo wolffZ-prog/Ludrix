@@ -1,0 +1,97 @@
+/* ===================================================================================
+   MOLDURA LUDRIX — geometria compartilhada pelas faces de pele.
+   Mesma estrutura da janela principal atual: rail lateral expandido com lista e
+   rodapé, cabeçalho em duas linhas (marca · aba · busca · controles), área de conteúdo
+   com painéis, e barra de status embaixo. Este arquivo define só posição e tamanho.
+   Cor, fonte, fundo e peças decorativas ficam no face.css de cada face.
+   =================================================================================== */
+html body.bs.face.face[data-face]{--sidew:228px;--hdr:116px;--tbh:32px;--gap:20px;position:relative;isolation:isolate}
+html body.bs.face.face[data-face] #app{display:grid;grid-template-columns:var(--sidew) minmax(0,1fr);grid-template-rows:var(--tb,0px) var(--hdr) minmax(0,1fr) 28px;height:100%}
+html body.bs.face.face[data-face] main{display:contents}
+html body.bs.face.face[data-face] .rail{grid-row:3;grid-column:1;width:auto;min-height:0;margin:0;padding:14px 14px 16px;align-items:stretch;gap:0;overflow:hidden;border-radius:0;box-shadow:none}
+html body.bs.face.face[data-face] .rail .brandrow{display:none}
+html body.bs.face.face[data-face] .rail .rgs,html body.bs.face.face[data-face] .rail .rg{display:flex;flex-direction:column;width:100%;align-items:stretch;gap:0;padding:0;border:0;flex:none}
+html body.bs.face.face[data-face] .rail .rsep{display:none}
+html body.bs.face.face[data-face] .rail{align-items:stretch!important;box-sizing:border-box;padding:14px 14px 16px;justify-content:flex-start}
+html body.bs.face.face[data-face] .rail .rgs,html body.bs.face.face[data-face] .rail .rg,html body.bs.face.face[data-face] .rail .rbot,html body.bs.face.face[data-face] .rail .rb{box-sizing:border-box;min-width:0;max-width:100%}
+html body.bs.face.face[data-face] .rail .rg .rb{width:100%!important;align-self:stretch!important;justify-content:flex-start!important;text-align:left}
+html body.bs.face.face[data-face] .rail .rb{position:relative;width:100%;height:38px;flex-direction:row;justify-content:flex-start;gap:10px;padding:0 12px;margin:0;border:0}
+html body.bs.face.face[data-face] .rail .rb>svg{display:none}
+html body.bs.face.face[data-face] .rail .rb>span{display:inline!important;opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html body.bs.face.face[data-face] .rail .rb .n{margin-left:auto;padding:0;border:0;min-width:0;height:auto;line-height:1}
+html body.bs.face.face[data-face] .rail .rb .dot{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+html body.bs.face.face[data-face] .rail .rx{width:100%;margin:20px 0 0;padding:0;border:0;flex:0 1 auto;min-height:0;overflow:hidden auto;gap:0;align-items:stretch;display:flex;flex-direction:column;scrollbar-width:none}
+html body.bs.face.face[data-face] .rail .rx::-webkit-scrollbar{display:none}
+html body.bs.face.face[data-face] .rail .rxh{padding:0 12px 10px;margin:0;border:0}
+html body.bs.face.face[data-face] .rail .rb.sm{height:32px;padding:0 10px}
+html body.bs.face.face[data-face] .rail .rb.sm i.sw{width:14px;height:14px;flex:none;display:grid;place-items:center}
+html body.bs.face.face[data-face] .rail .sp{flex:1;min-height:10px}
+html body.bs.face.face[data-face] .rail .rbot{width:100%;margin:0;padding:12px 0 0;border:0;gap:0;align-items:stretch;display:flex;flex-direction:column}
+html body.bs.face.face[data-face] .rail .rbot .bell,html body.bs.face.face[data-face] .rail .rbot .rb{position:relative;width:100%;height:34px;padding:0 10px;justify-content:flex-start;gap:10px}
+html body.bs.face.face[data-face] .rail .rbot .bell svg,html body.bs.face.face[data-face] .rail .rbot .rb svg{display:block;width:13px;height:13px;flex:none}
+html body.bs.face.face[data-face] .rail .rbot .bell .hl,html body.bs.face.face[data-face] .rail .rbot .rb span{display:inline!important;opacity:1;white-space:nowrap}
+html body.bs.face.face[data-face] .rail .rbot #bellN{position:absolute;right:10px;top:50%;transform:translateY(-50%);left:auto;min-width:0;height:auto;padding:0;border:0}
+html body.bs.face.face[data-face] .rail .rbot .pavbtn{order:9;height:46px;margin-top:6px;padding-top:8px}
+html body.bs.face.face[data-face] .rail .rbot .pav{width:26px;height:26px;display:grid;place-items:center;flex:none;margin:0}
+
+html body.bs.face.face[data-face] header.top{grid-row:2;grid-column:1/3;height:var(--hdr);min-height:var(--hdr);flex:none;display:grid!important;flex-wrap:nowrap;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:var(--tbh) 52px 26px;align-items:start;gap:0 22px;padding:0 20px!important;margin:0;background:transparent!important;border:0;box-shadow:none;backdrop-filter:none;position:relative;z-index:6}
+html body.bs.face.face[data-face] header.top .brandbtn{grid-row:2;grid-column:1;display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;height:auto;padding:0;border:0;background:transparent;box-shadow:none}
+html body.bs.face.face[data-face] header.top .brandbtn>*{display:none}
+html body.bs.face.face[data-face] header.top .brandbtn::before{content:var(--f-brand,"Ludrix");font:600 20px/1 var(--font-disp,system-ui),sans-serif;letter-spacing:.2px;color:var(--text)}
+html body.bs.face.face[data-face] header.top .crumb{grid-row:2;grid-column:2;align-self:center;display:flex!important;align-items:center;gap:8px;min-width:0}
+html body.bs.face.face[data-face] header.top .search{grid-row:2;grid-column:3;align-self:center;flex:none;width:220px;min-width:0;margin:0!important;height:30px}
+html body.bs.face.face[data-face] header.top .chips{grid-row:3;grid-column:2/4;align-self:center;justify-self:end;display:flex!important;gap:3px;margin:0;min-width:0;overflow:hidden}
+html body.bs.face.face[data-face] header.top .chips:empty{display:none!important}
+html body.bs.face.face[data-face] header.top .sp,html body.bs.face.face[data-face] header.top .seg{display:none}
+html body.bs.face.face[data-face] header.top .bell{grid-row:2;align-self:center;width:30px;height:30px}
+html body.bs.face.face[data-face] header.top .wctl,html body.bs.face.face[data-face].frameless header.top .wctl{grid-row:1;grid-column:1/5;justify-self:end;display:flex;align-items:stretch;gap:0;margin:0 -20px 0 0!important;position:static;height:var(--tbh);align-self:start}
+html body.bs.face.face[data-face] header.top .wctl button{width:46px;height:var(--tbh);border-radius:0!important}
+html body.bs.face.face[data-face] header.top .wctl button svg{width:10px;height:10px;display:block}
+html body.bs.face.face[data-face] header.top .wctl #wmax svg.r{display:none}
+html body.bs.face.face[data-face].maxed header.top .wctl #wmax svg.m{display:none}
+html body.bs.face.face[data-face].maxed header.top .wctl #wmax svg.r{display:block}
+html body.bs.face.face[data-face] .gpind{top:calc(var(--tbh) + 11px);right:20px;width:30px;height:30px}
+html body.bs.face.face[data-face] .bellpop,html body.bs.face.face[data-face] .helppop{position:fixed}
+html body.bs.face.face[data-face] .bellpop{top:calc(var(--hdr) + 4px);right:28px}
+html body.bs.face.face[data-face] footer.status{grid-row:4;grid-column:1/3}
+
+html body.bs.face.face[data-face] .view{grid-row:3;grid-column:2;min-height:0;padding:var(--gap) 20px 0 var(--gap);margin:0;display:flex;flex-direction:column;gap:var(--gap);overflow-y:auto;overflow-x:hidden;scrollbar-gutter:auto;contain:layout}
+html body.bs.face.face[data-face] #view>*{max-width:1900px}
+html body.bs.face.face[data-face] #view>#homeTop{margin:0;flex:none}
+html body.bs.face.face[data-face] .libpanel,html body.bs.face.face[data-face] .vpanel{position:relative;flex:none;min-height:calc(100vh - var(--tb,0px) - var(--hdr) - 70px)}
+html body.bs.face.face[data-face] #view:has(#homeTop .nowg) .libpanel{min-height:calc(100vh - var(--tb,0px) - var(--hdr) - 280px)}
+html body.bs.face.face[data-face] .libwrap:has(.libpanel){flex:1;min-height:0;align-items:stretch;gap:0 12px}
+html body.bs.face.face[data-face] .libwrap .libmain{display:flex;flex-direction:column;min-height:0}
+html body.bs.face.face[data-face] .libwrap .gpanel,html body.bs.face.face[data-face] .libwrap .fpanel{position:sticky;top:0;height:auto;max-height:calc(100vh - var(--tb,0px) - var(--hdr) - 40px);align-self:flex-start;padding:16px}
+html body.bs.face.face[data-face] .vhead{position:sticky;top:0;z-index:5;display:flex;flex-direction:column;gap:14px;margin:0 -20px 24px;padding:20px 20px 18px}
+html body.bs.face.face[data-face] .vbody{flex:1;min-height:0}
+html body.bs.face.face[data-face] .h1{display:flex;align-items:center;gap:16px;margin:0;min-height:34px;padding:0;position:static;background:transparent;border:0;backdrop-filter:none}
+html body.bs.face.face[data-face] .h1 .qchips{order:-1;margin-left:auto;gap:6px;padding:0}
+html body.bs.face.face[data-face] .h1 .sp{display:none}
+html body.bs.face.face[data-face] .h1 .acts{margin-left:auto}
+html body.bs.face.face[data-face] .tabs{display:flex;gap:3px;margin:0;padding:0;border:0;flex-wrap:wrap}
+html body.bs.face.face[data-face] .azbar{margin:0 0 10px;gap:0}
+html body.bs.face.face[data-face] .nowg{flex:none;height:auto;min-height:186px;margin:0;padding:22px 26px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"cov t acts next";gap:0 22px;align-items:center}
+html body.bs.face.face[data-face] .nowg .nt{grid-area:t;min-width:0;align-self:center;display:flex;flex-direction:column;gap:9px}
+html body.bs.face.face[data-face] .nowg .nacts{grid-area:acts;display:flex;flex-direction:row-reverse;gap:6px;align-self:end}
+html body.bs.face.face[data-face] .nowg .nnext,html body.bs.face.face[data-face] .nowg>span{grid-area:next;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+html body.bs.face.face[data-face] .strips.vrow{display:block;margin:0 0 22px;flex:none;gap:0}
+html body.bs.face.face[data-face] .vrow .rh{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:0}
+html body.bs.face.face[data-face] .vrow .rh a{margin-left:auto}
+html body.bs.face.face[data-face] .vrow .sr{display:flex;flex-wrap:nowrap;gap:12px;overflow:hidden;padding:0}
+html body.bs.face.face[data-face] .vrow .si{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:12px}
+html body.bs.face.face[data-face] .vrow .si img{width:34px;height:46px;object-fit:cover;flex:none}
+html body.bs.face.face[data-face] .vrow .si>div,html body.bs.face.face[data-face] .vrow .si .t{min-width:0;flex:1}
+html body.bs.face.face[data-face] .vrow .si:nth-child(n+5){display:none}
+@media (min-width:1500px){html body.bs.face.face[data-face] .vrow .si:nth-child(n+5){display:flex}}
+html body.bs.face.face[data-face] .grid{gap:18px 14px}
+html body.bs.face.face[data-face] .card{padding:6px;transition:border-color .18s,background .18s,transform .18s cubic-bezier(.2,.8,.2,1)}
+html body.bs.face.face[data-face] .card h4{text-align:left}
+html body.bs.face.face[data-face] .vbody .gh{display:flex;align-items:center;gap:12px;margin:30px 0 16px;padding:0;border:0}
+html body.bs.face.face[data-face] .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+html body.bs.face.face[data-face] .steps>div{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;padding:12px 14px}
+html body.bs.face.face[data-face] .steps>div>i{grid-row:1/3}
+html body.bs.face.face[data-face] .steps>div>b,html body.bs.face.face[data-face] .steps>div>span,html body.bs.face.face[data-face] .steps>div>p,html body.bs.face.face[data-face] .steps>div>div{grid-column:2}
+html body.bs.face.face[data-face] .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+html body.bs.face.face[data-face] .vtile{display:flex;flex-direction:column;gap:12px;padding:14px 14px 12px}
+html body.bs.face.face[data-face] .vtile .vt-top{display:flex;align-items:center;gap:12px;min-width:0}

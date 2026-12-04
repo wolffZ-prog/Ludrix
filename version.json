@@ -1,9 +1,9 @@
 {
-  "version": "4.5.5",
+  "version": "4.5.6",
   "channel": "stable",
   "date": "2026-12-03",
   "name": "LudrixHub",
-  "changelog": "Jogo fechado não fica mais como Jogando agora; Ajustes ocupa a moldura com o menu recolhido; Cores de fundo sai de Aparência e vai para o Estúdio; Estúdio com Apagar todos os temas.",
+  "changelog": "Jogo fechado não fica mais como Jogando agora (regra do mesmo executável); Ajustes ocupa a moldura com o menu recolhido; Estúdio redesenhado com Cores de fundo; Temas instalados saem de Aparência; janela inicial maior.",
   "patch_min": "4.0.19",
   "release": "full"
 }

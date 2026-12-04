@@ -2242,3 +2242,50 @@ html body.setfull[data-nav=bottom]>#app>.rail{transform:translateY(120%)!importa
 .as-choices{padding:2px}
 html body.bs[data-face] .thcard{margin:0;padding:10px 12px}
 html body.bs[data-face] .thlist{gap:10px;padding:2px}
+
+/* ---- botão de voltar em Ajustes e transições (somem com Animações desligadas ou Reduzir movimento) ---- */
+#view .h1.seth .setback,html body .h1.seth>.setback{order:-10!important}
+.setback{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:none;align-self:center;margin-right:6px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--text);cursor:pointer;-webkit-app-region:no-drag;transition:background .18s,border-color .18s,transform .15s}
+.setback svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.setback:hover{background:var(--card2)}
+.setback:active{transform:scale(.93)}
+.setback:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@keyframes lxViewIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+html:not([data-anim="off"]) #view>*{animation:lxViewIn .34s cubic-bezier(.2,.7,.2,1) both}
+html:not([data-anim="off"]) #app{transition:grid-template-columns .3s ease}
+html:not([data-anim="off"]) .btn{transition:background .2s,border-color .2s,color .2s,box-shadow .2s,transform .15s}
+html:not([data-anim="off"]) .btn:active{transform:scale(.97)}
+html:not([data-anim="off"]) .frow{transition:background .2s,border-color .2s}
+html:not([data-anim="off"]) .setwrap .frow:hover{background:color-mix(in srgb,var(--text) 3%,transparent);border-radius:10px}
+html:not([data-anim="off"]) .stabs button,html:not([data-anim="off"]) .stoc a{transition:background .2s,color .2s,transform .2s}
+html:not([data-anim="off"]) .stabs button:active{transform:scale(.98)}
+html:not([data-anim="off"]) .as-choice,html:not([data-anim="off"]) .as-preset,html:not([data-anim="off"]) .thcard{transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}
+html:not([data-anim="off"]) .as-choice:hover,html:not([data-anim="off"]) .as-preset:hover,html:not([data-anim="off"]) .thcard:hover{transform:translateY(-2px)}
+html:not([data-anim="off"]) .as-choice:active,html:not([data-anim="off"]) .as-preset:active,html:not([data-anim="off"]) .thcard:active{transform:scale(.98)}
+
+
+/* Estúdio de Aparência 4.5.6: cabeçalhos curtos, seletor segmentado, cores de fundo e destaque */
+.astudio .as-head-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin:0 0 14px}
+.astudio .as-head-row h3{margin:0;font-size:18px}
+.astudio .as-hint{color:var(--muted);font-size:13px}
+.astudio .as-toolbar-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.astudio .as-seg{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line2);border-radius:999px;background:var(--card)}
+.astudio .as-seg button{border:0;background:transparent;color:var(--muted);padding:7px 15px;border-radius:999px;cursor:pointer;font:inherit;font-size:13px;transition:background .18s,color .18s}
+.astudio .as-seg button:hover{color:var(--text)}
+.astudio .as-seg button.on{background:var(--accent);color:var(--bg)}
+.astudio .as-seg button:focus-visible,.astudio .as-swatch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.astudio .as-tile{margin-top:18px;padding:18px;border:1px solid var(--line2);border-radius:16px;background:var(--card)}
+.astudio .as-tile h4{margin:0 0 4px;font-size:15px}
+.astudio .as-tile>p{margin:0 0 14px;color:var(--muted);font-size:13px}
+.astudio .as-swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px}
+.astudio .as-swatch{display:grid;gap:6px;padding:6px;border:1px solid var(--line2);border-radius:14px;background:var(--bg2);color:var(--text);cursor:pointer;text-align:left;font:inherit;font-size:12px;transition:transform .15s,border-color .18s}
+.astudio .as-swatch:hover{transform:translateY(-2px);border-color:var(--accent)}
+.astudio .as-swatch i{display:block;height:48px;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.25)}
+.astudio .as-swatch span{padding:0 4px 2px}
+.astudio .as-swatch.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.astudio .as-colors{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px}
+.astudio .as-presets{gap:14px}
+.astudio .as-choices{gap:14px}
+.astudio .as-navbtn{transition:background .18s,color .18s,transform .15s}
+.astudio .as-navbtn:active{transform:scale(.98)}
+html[data-anim="off"] .astudio .as-navbtn,html[data-anim="off"] .astudio .as-swatch{transition:none}

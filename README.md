@@ -19,9 +19,9 @@
 
 <p align="center">
   <a href="#download">Download</a> ·
-  <a href="#como-o-ludrix-está-hoje">Como está hoje</a> ·
+  <a href="#o-que-o-ludrix-faz">O que faz</a> ·
+  <a href="#aparência-e-estúdio">Aparência</a> ·
   <a href="#capturas">Capturas</a> ·
-  <a href="#temas">Temas</a> ·
   <a href="#fontes-de-jogos">Fontes</a> ·
   <a href="#compilar">Compilar</a> ·
   <a href="docs/">Documentação</a> ·
@@ -29,7 +29,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/01-biblioteca.jpg" width="900" alt="Biblioteca">
+  <img src="docs/img/capturas/biblioteca.jpg" width="900" alt="Biblioteca do LudrixHub">
 </p>
 
 ---
@@ -48,26 +48,23 @@
 
 Requisitos: Windows 10 ou 11, 64 bits. Sem conta, login, WebView2 ou instalação — o runtime vem dentro da pasta.
 
-## Como o Ludrix está hoje
+## O que o Ludrix faz
 
-A série 4.0 trocou o motor antigo (Python) por Electron + TypeScript, mantendo a mesma pasta de dados. A versão atual é a **4.0.20**, e o estado do projeto é este:
-
-- **Uma biblioteca só.** Jogos de PC, ROMs e jogos rápidos (Flash/HTML5) aparecem juntos, em grade alfabética com divisórias por letra, capas, categorias e filtros combináveis. Abas no alto (Biblioteca, Store, Emuladores…), busca ao lado, filtros em uma linha e cada capa com sistema, ano e última vez jogada. Um clique na capa abre o painel lateral com Jogar, tempo, pasta e gêneros; duplo clique abre os detalhes.
+- **Uma biblioteca só.** Jogos de PC, ROMs e jogos rápidos (Flash/HTML5) aparecem juntos, em grade alfabética com divisórias por letra, capas, categorias e filtros combináveis. Abas no alto (Biblioteca, Store, Emuladores…), busca ao lado e cada capa com sistema, ano e última vez jogada. Um clique na capa abre o painel lateral com Jogar, tempo, pasta e gêneros; duplo clique abre os detalhes.
 - **Store alimentada por fontes.** Nenhum catálogo vem embutido. A Store só mostra o que as listas `.json`, páginas, coleções do archive.org, repositórios do GitHub ou pastas locais adicionadas pelo usuário oferecem. Download direto, hospedeiros e torrent (sem DHT, UPnP ou NAT-PMP).
-- **Emuladores prontos.** 25 sistemas e 45 emuladores catalogados, instalados do site oficial com um clique e guardados dentro da pasta do Ludrix. As ROMs entram na Biblioteca com capa e são abertas pelo emulador escolhido para aquele sistema.
-- **Uma cara embutida, a Padrão, e 30 caras como pacotes.** O Ludrix vem só com a **Padrão** (escuro e claro): fundo grafite com uma parede iridescente desfocada, painéis de vidro fumê (ou leitoso, no claro), cabeçalho editorial, lateral numerada e rótulos monoespaçados — mais a "Grafite (Legacy)" para quem prefere a antiga. As outras 30 caras (Apex, Sampler, Fatias, Circuito P&B, Hex Azul, Rádio Militar, Pegboard Vidro, Metal Verde…) não ficam dentro do programa: cada uma é um pacote `.lxtheme` assinado, com o seu próprio front end (lateral, barra em painel, dock de pads, fatias…), escuro e claro, que você importa em Ajustes › Aparência › Temas instalados (ou soltando o arquivo na janela). Os pacotes são distribuídos à parte, no `Ludrix-Temas-<versão>.zip` — não fazem parte do código-fonte. Temas externos `.lxtheme` de terceiros continuam funcionando por cima da Padrão.
-- **Movimento leve.** As animações são curtas e independentes das configurações de animação do Windows; "Reduzir movimento" desliga tudo. Trocar de página é instantâneo, sem piscar nem deslocar o conteúdo.
-- **Perfis locais.** Cada pessoa com seu tema, aparência, exibição e preferências; a biblioteca, capas, saves e downloads são os mesmos para todos. Sem senha: ao abrir, o Ludrix pergunta quem vai jogar (opcional) e a troca fica no avatar da barra. Foto opcional (PNG até 64×64); perfis podem ser apagados a qualquer momento.
+- **Emuladores prontos.** Sistemas e emuladores catalogados, instalados do site oficial com um clique e guardados dentro da pasta do Ludrix. As ROMs entram na Biblioteca com capa e são abertas pelo emulador escolhido para aquele sistema.
+- **Sessão de jogo confiável.** "Jogando agora" aparece enquanto o jogo roda e some quando ele fecha. Serviços e ferramentas de outros programas na pasta do jogo não prendem a sessão.
+- **Movimento com controle.** Telas, botões e cartões têm transições curtas. Em **Aparência › Efeitos** você escolhe Completas, Leves ou Desligadas; "Reduzir movimento" desliga tudo.
+- **Perfis locais.** Cada pessoa com seu tema, aparência e preferências; a biblioteca, capas, saves e downloads são os mesmos para todos. Sem senha: ao abrir, o Ludrix pergunta quem vai jogar (opcional) e a troca fica no avatar da barra.
 - **Barra de navegação a gosto.** No alto (padrão), lateral só ícones, lateral com nomes, embaixo, ou **solta**: separada do conteúdo, com cantos arredondados.
+- **Ajustes em tela cheia.** Ao abrir Ajustes, o menu lateral recolhe e a página ocupa a moldura inteira. Seta no canto superior esquerdo (ou Esc) volta para a tela de onde você entrou.
 - **Rápido em HDD.** A biblioteca abre de um cache frio enquanto o disco acorda; a verificação de integridade roda depois, sem segurar a tela. Um script opcional (`Ludrix-HDD.ps1`) ajusta o Windows para HDs mecânicos sem tocar nos dados.
-- **Previsível.** Jogos, emuladores e downloads ficam na pasta do programa; ajustes, biblioteca, saves copiados, temas e backups ficam em `%APPDATA%\.ludrixdata` (ou em `data/` dentro da pasta, se existir um `portable.txt` — pendrive, HD externo). Nada no registro, nada roda depois de Sair, e cada atualização substitui o programa inteiro mantendo só os dados do usuário. **Backup em um clique**: Ajustes › Sistema › Backup gera um zip com tudo que é seu, na pasta que você escolher, e restaura de volta.
+- **Previsível.** Jogos, emuladores e downloads ficam na pasta do programa; ajustes, biblioteca, saves copiados, temas e backups ficam em `%APPDATA%\.ludrixdata` (ou em `data/` dentro da pasta, se existir um `portable.txt` — pendrive, HD externo). Nada no registro, nada roda depois de Sair. **Backup em um clique**: Ajustes › Sistema › Backup gera um zip com tudo que é seu e restaura de volta.
 - **Em português do Brasil e inglês**, com tudo que é adicionado chegando nos dois idiomas ao mesmo tempo.
 
-## O que ele faz
-
-**Biblioteca**
+**Biblioteca, em detalhe**
 - Importa de Playnite, Steam, Epic, GOG, Ubisoft Connect, EA app, Battle.net, Amazon Games, itch.io, Heroic, ES-DE, LaunchBox, Pegasus e atalhos do Windows. Nomes digitados pelo usuário nunca são alterados.
-- Capas, arte de fundo, descrição, ano, desenvolvedora, screenshots e requisitos buscados automaticamente (Steam, GOG, Wikipedia, Wikidata — sem chave de API), com lista de candidatos para escolher o jogo certo. Tudo editável; a imagem escolhida substitui a anterior.
+- Capas, arte de fundo, descrição, ano, desenvolvedora, screenshots e requisitos buscados automaticamente (Steam, GOG, Wikipedia, Wikidata — sem chave de API), com lista de candidatos para escolher o jogo certo. Tudo editável.
 - Status (planejo, jogando, zerado, 100 %, em espera, abandonado), nota de 1 a 10, favoritos, etiquetas (`tag:` na busca), coleções e grupos. Busca com prefixos: `dev:`, `ano:`, `gen:`, `sis:`, `origem:`, `tag:`.
 - Botão direito em qualquer jogo: jogar, abrir pasta, trocar capa, mods, saves, atalho na área de trabalho, verificar arquivos, mover pasta do jogo, Requisitos × PC.
 - Duplicatas detectadas e nunca mostradas duas vezes. Backup automático de saves. Exportar/importar a biblioteca inteira em um arquivo; exportar para a Steam.
@@ -76,10 +73,6 @@ A série 4.0 trocou o motor antigo (Python) por Electron + TypeScript, mantendo 
 **Store por fontes**
 - Fontes aceitas em **Store → Fontes**: lista `.json` (`ludrix-pack/1`), página de site, coleção ou item do archive.org, repositório do GitHub, pasta local, listas no formato Hydra.
 - Downloads em etapas, pausa, agendamento, fila com histórico. Extrai `.zip`/`.7z`/`.rar`, roda instaladores, monta imagens de disco e pergunta antes de criar atalhos.
-- Recompilações e ports nativos (N64, Xbox 360, PS1…) vêm direto do GitHub, sempre na versão mais recente. Lista pronta: [`Recomps.json`](docs/FONTES.md#recomps).
-
-**Emuladores**
-- PCSX2, DuckStation, PPSSPP, Dolphin, melonDS, Xenia, mGBA, Snes9x, Rosalie's Mupen GUI, Eden e outros. Vários emuladores por sistema, BIOS detectada, varredura rasa de pastas de ROMs (nunca trava a interface).
 
 **Central**
 - Dependências que quase todo jogo exige (Visual C++, DirectX, .NET, PhysX…): detecta o que falta e instala em lote. Minecraft: detecta o launcher oficial e as alternativas. Espaço em disco por pasta.
@@ -88,43 +81,49 @@ A série 4.0 trocou o motor antigo (Python) por Electron + TypeScript, mantendo 
 - Executável separado (`LudrixConsole.exe`) para TV e controle: capas grandes, navegação por analógico/D-pad, mesmas abas do launcher.
 
 **Sistema**
-- Bandeja do sistema no estilo Playnite, iniciar com o Windows (opcional), instância única por pasta, memória do tamanho e posição da janela, zip de diagnóstico, vigilância de travamentos.
+- Bandeja do sistema, iniciar com o Windows (opcional), instância única por pasta, memória do tamanho e posição da janela, zip de diagnóstico.
 - Atualizações assinadas (Ed25519). Pacote sem assinatura válida não é aplicado. Se uma atualização não abrir duas vezes seguidas, o Ludrix volta sozinho para a versão anterior.
+
+## Aparência e Estúdio
+
+Tudo que muda o visual fica no **Estúdio de Aparência** (Ajustes › Aparência › Abrir estúdio). Ele tem quatro seções, e nada é salvo até você confirmar em **Aplicar ao perfil** — exceto as cores de fundo, que salvam na hora.
+
+- **Presets:** oito combinações prontas, cada uma com face, modo, vidro, movimento e leitura. A prévia mostra o resultado antes de aplicar.
+- **Faces e fundo:** oito faces embutidas, todas sobre a mesma moldura do Ludrix (menu lateral, cabeçalho e cartões). Cada face tem paleta, fundo e peças próprias. Abaixo, as **cores de fundo**: degradês atrás da moldura, com opção de duas cores próprias.
+- **Temas:** os temas instalados e importados (`.lxtheme`), com importação e **Apagar todos**.
+- **Destaque:** cor da capa em foco, intensidade, contraste, arte no topo dos detalhes, alto contraste e reduzir movimento.
+
+As oito faces embutidas:
+
+| Face | Ideia |
+|---|---|
+| **Padrão** | Editorial: fundo iridescente desfocado, linhas finas e vidro. |
+| **Grafite** | Cinza sólido, sem brilho. |
+| **Azulejo** | Parede de azulejo português, com rosetas e rejunte. |
+| **Carimbo Postal** | Papel de carta, cartões em forma de selo e carimbo no canto. |
+| **Caderno de Campo** | Papel quadriculado, margem vermelha e cartões com fita adesiva. |
+| **Fita Dupla** | Caixa de cassete, etiquetas de papel e parafusos nos cantos. |
+| **Pixel Vitrine** | Tramas de pixel e cartões com cantos em degraus. |
+| **Planetário** | Céu noturno, uma órbita fina atrás da tela e cartões que brilham. |
+
+<p align="center">
+  <img src="docs/img/capturas/faces-escuro.jpg" width="900" alt="As oito faces no escuro">
+</p>
 
 ## Capturas
 
-<table>
-  <tr>
-    <td><img src="docs/screenshots/02-detalhes.jpg" alt="Detalhes do jogo"><br><sub>Detalhes: descrição, metadados, screenshots, requisitos</sub></td>
-    <td><img src="docs/screenshots/03-perfis.jpg" alt="Perfis"><br><sub>Perfis locais: quem vai jogar, sem senha</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/04-claro.jpg" alt="Tema claro"><br><sub>Arquivo claro: o mesmo vidro, leitoso sobre a parede</sub></td>
-    <td><img src="docs/screenshots/05-store.jpg" alt="Store"><br><sub>Store: vazia até que uma fonte seja adicionada</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/06-emuladores.jpg" alt="Emuladores"><br><sub>Emuladores: instala, aponta ROMs, escolhe o núcleo</sub></td>
-    <td><img src="docs/screenshots/07-central.jpg" alt="Central"><br><sub>Central: dependências, Minecraft, espaço em disco</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/09-menu.jpg" alt="Menu de contexto"><br><sub>Menu do botão direito: no Windows é o menu nativo; aqui, a versão interna</sub></td>
-    <td><img src="docs/screenshots/08-ajustes.jpg" alt="Ajustes"><br><sub>Ajustes: abas em duas colunas, efeito imediato</sub></td>
-  </tr>
-</table>
-
-## Temas
-
-O Ludrix vem com duas caras embutidas — **Padrão** (escuro e claro) e **Grafite (Legacy)**. Todo o resto é tema importado, de dois tipos:
-
-- **Pacote de cara** (`.lxtheme` com `theme.json{"face": "<cara>"}` + `face.css` + `dark.css` + `light.css` + `preview.png`): um front end completo, com a própria disposição (lateral, barra em painel, dock, fatias…), escuro e claro. As **30 caras oficiais** saem assim, uma por arquivo ou todas em `Ludrix-Caras-30.lxtheme`, assinadas, no `Ludrix-Temas-<versão>.zip` (separado do programa).
-- **Tema de cores** (`theme.json` com `vars`, destaque, layout da barra, ícones e, se quiser, `extra.css`, papéis de parede e fontes): o formato clássico, por cima da Padrão. Formato completo em [docs/TEMAS.md](docs/TEMAS.md).
-
-Importa-se em **Ajustes › Aparência › Temas instalados › Importar** (ou soltando o arquivo na janela); tema do sistema e agenda claro/escuro também estão lá.
+<p align="center">
+  <img src="docs/img/capturas/estudio-presets.jpg" width="900" alt="Estúdio de Aparência, seção Presets">
+</p>
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/temas/todas-escuro.jpg" alt="As 31 caras no escuro"><br><sub>Padrão + 30 pacotes, escuro</sub></td>
-    <td><img src="docs/screenshots/temas/todas-claro.jpg" alt="As 31 caras no claro"><br><sub>As mesmas, claro</sub></td>
+    <td><img src="docs/img/capturas/estudio-faces-fundo.jpg" alt="Estúdio, faces e cores de fundo"><br><sub>Estúdio: faces e cores de fundo, salvas na hora</sub></td>
+    <td><img src="docs/img/capturas/ajustes.jpg" alt="Ajustes em tela cheia"><br><sub>Ajustes em tela cheia, com a seta para voltar no canto</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/capturas/faces-claro.jpg" alt="As oito faces no claro"><br><sub>As oito faces no claro</sub></td>
+    <td><img src="docs/img/capturas/biblioteca.jpg" alt="Biblioteca"><br><sub>Biblioteca, com capas e filtros em uma linha</sub></td>
   </tr>
 </table>
 
@@ -143,6 +142,15 @@ A Store só mostra o que as fontes trazem. Tipos aceitos em **Store → Fontes**
 
 Pacotes prontos acompanham as releases: `Colecoes.zip` com **PC Collections**, **ROMs Collection** e **Recomps** (recompilações/ports com build Windows, baseado no [Recompendium](https://github.com/Nio03/unricopie)).
 
+## Temas importados
+
+Além das oito faces, o Ludrix aceita temas de terceiros em dois formatos:
+
+- **Pacote de cara** (`.lxtheme` com `theme.json` + `face.css` + `dark.css` + `light.css` + `preview.png`): um front end completo, com a própria disposição, escuro e claro.
+- **Tema de cores** (`theme.json` com `vars`, destaque, layout da barra, ícones e, se quiser, `extra.css`, papéis de parede e fontes): o formato clássico, por cima da Padrão. Formato completo em [docs/TEMAS.md](docs/TEMAS.md).
+
+Importa-se em **Estúdio de Aparência › Temas** (ou soltando o arquivo na janela).
+
 ## Compilar
 
 ```bat
@@ -152,7 +160,7 @@ build.bat                     :: instala o Node se faltar, baixa as dependência
 node tools\build.js all       :: pasta + zip + patch + full + src + feed (assinados, se a chave existir)
 ```
 
-Precisa de Windows e Node.js 20+ (`build.bat` instala pelo winget se não tiver). `node tools\check.js` roda tsc, confere sintaxe do renderer, JSONs, tradução, rotas e chaves de configuração — é o portão antes de qualquer release. Detalhes em [docs/COMPILAR.md](docs/COMPILAR.md).
+Precisa de Windows e Node.js 20+ (`build.bat` instala pelo winget se não tiver). `node tools\check.js` roda tsc, confere sintaxe do renderer, JSONs, tradução, rotas e chaves de configuração — é o portão antes de qualquer release. `npm run test:unit` roda os testes (RetroArch, operações e sessões de jogo). Detalhes em [docs/COMPILAR.md](docs/COMPILAR.md).
 
 Estrutura:
 
@@ -162,8 +170,9 @@ src/main/assets/ catálogos (emuladores, dependências, categorias), ícones, ex
 src/renderer/    interface (HTML/CSS/JS), aparências (themes/), modo console, traduções
 tools/build.js   build, empacotamento, assinatura, feed de atualização, publicação
 tools/check.js   verificações de integridade do código
+tools/test/      testes unitários
 tools/native/    Ludrix.exe, LudrixConsole.exe e ludrix-gamepad.exe (C, mingw)
-docs/            documentação e capturas
+docs/            documentação e imagens
 ```
 
 ## Atualizações

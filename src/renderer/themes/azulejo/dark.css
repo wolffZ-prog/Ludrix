@@ -1,0 +1,28 @@
+:root{
+  --bg:#0c1f3d;
+  --bg2:#112a4f;
+  --panel:#112a4f;
+  --card:#173562;
+  --card2:#1e4272;
+  --line:rgba(255,236,190,.14);
+  --line2:rgba(255,236,190,.3);
+  --text:#f4ead6;
+  --muted:#b9c6dc;
+  --muted2:#7f93b5;
+  --green:#7bd39a;
+  --green2:#7bd39a;
+  --red:#ff8a7a;
+  --amber:#f2b230;
+  --shadow:none;
+  --glow1:transparent;
+  --glow2:transparent;
+  --glow3:transparent;
+  --ph-from:#1e4272;
+  --ph-to:#173562;
+  --img-fade:rgba(12,31,61,.94);
+  --logo-bg:#112a4f;
+  --mono:#f4ead6;
+  --mono2:#b9c6dc;
+  --tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='rgba(242,178,48,.16)' stroke-width='1.6'%3E%3Ccircle cx='32' cy='32' r='15'/%3E%3Cpath d='M32 16 48 32 32 48 16 32Z'/%3E%3Ccircle cx='0' cy='0' r='11'/%3E%3Ccircle cx='64' cy='0' r='11'/%3E%3Ccircle cx='0' cy='64' r='11'/%3E%3Ccircle cx='64' cy='64' r='11'/%3E%3C/g%3E%3C/svg%3E");
+  color-scheme:dark;
+}

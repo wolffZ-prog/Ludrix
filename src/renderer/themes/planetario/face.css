@@ -1,0 +1,12 @@
+html body.bs.face.face[data-face=planetario]{--f-brand:"Ludrix · Órbita"}
+/* PLANETÁRIO — céu noturno com estrelas, órbita fina atrás da tela e cartões que brilham ao passar o mouse. */
+html body.bs.face.face[data-face=planetario]{--r:18px;background:var(--nebula),var(--stars) 0 0/260px 260px,var(--bg)}
+html body.bs.face.face[data-face=planetario] #app,html body.bs.face.face[data-face=planetario] main{background:transparent}
+html body.bs.face.face[data-face=planetario]::before{content:'';position:fixed;left:50%;top:50%;width:980px;height:980px;margin:-490px 0 0 -490px;border-radius:50%;border:1px solid var(--orbit);box-shadow:0 0 0 140px transparent,0 0 0 141px var(--orbit);pointer-events:none;z-index:-1}
+html body.bs.face.face[data-face=planetario] .rail{background:color-mix(in srgb,var(--bg2) 80%,transparent);border-right:1px solid var(--line)}
+html body.bs.face.face[data-face=planetario] .h1 h2{font-weight:300;letter-spacing:.5px}
+html body.bs.face.face[data-face=planetario] .card{border-radius:18px;background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--line)}
+html body.bs.face.face[data-face=planetario] .card:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 26px -8px var(--accent)}
+html body.bs.face.face[data-face=planetario] .btn{border-radius:999px}
+html body.bs.face.face[data-face=planetario] .btn.p{box-shadow:0 0 18px -6px var(--accent)}
+html body.bs.face.face[data-face=planetario] .sec{border-radius:18px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 88%,transparent)}

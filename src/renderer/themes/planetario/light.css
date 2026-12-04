@@ -1,0 +1,30 @@
+:root{
+  --bg:#e9eefb;
+  --bg2:#dfe7f8;
+  --panel:#dfe7f8;
+  --card:#ffffff;
+  --card2:#f3f6fe;
+  --line:rgba(30,50,110,.16);
+  --line2:rgba(30,50,110,.3);
+  --text:#15214a;
+  --muted:#4b5a8a;
+  --muted2:#7786ad;
+  --green:#1d8f63;
+  --green2:#1d8f63;
+  --red:#c23a5c;
+  --amber:#b87e0b;
+  --shadow:none;
+  --glow1:transparent;
+  --glow2:transparent;
+  --glow3:transparent;
+  --ph-from:#f3f6fe;
+  --ph-to:#ffffff;
+  --img-fade:rgba(0,0,0,.5);
+  --logo-bg:#dfe7f8;
+  --mono:#15214a;
+  --mono2:#4b5a8a;
+  --stars:radial-gradient(1px 1px at 20px 30px,#7384b5,transparent),radial-gradient(1px 1px at 120px 180px,#4b5a8a,transparent),radial-gradient(1.5px 1.5px at 200px 90px,#7384b5,transparent),radial-gradient(1px 1px at 60px 220px,#b87e0b,transparent),radial-gradient(1px 1px at 240px 240px,#4b5a8a,transparent);
+  --orbit:rgba(30,50,110,.12);
+  --nebula:radial-gradient(ellipse 60% 40% at 80% 0%,rgba(120,150,255,.22),transparent 70%);
+  color-scheme:light;
+}

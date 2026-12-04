@@ -1,5 +1,17 @@
 # Changelog
 
+## 4.5.6 — 2026-12-03 (Estúdio refeito e Ajustes)
+
+- **Voltar de Ajustes:** seta no canto superior esquerdo da página de Ajustes, e a tecla Esc. Volta para a tela de onde você entrou (Biblioteca, Loja etc.).
+- **Animações:** nova opção em Aparência › Efeitos (Completas, Leves, Desligadas). Telas entram com um leve deslize, botões e cartões de face têm transição. "Reduzir movimento" continua desligando tudo.
+- **Grafite sobre a moldura atual.** A face deixou o layout antigo e usa o mesmo rail e cabeçalho das outras.
+- **"Jogando agora" com regra fixa:** depois que o processo principal sai, a sessão continua só enquanto o mesmo executável do jogo estiver rodando e tiver nascido na sessão. Serviços e ferramentas de outro executável na pasta do jogo não mantêm mais a sessão aberta. Testes cobrem helper órfão em jogo com mais de 20 s e serviço permanente na pasta.
+- **Correção do CI:** os textos novos de presets e do Estúdio têm tradução em inglês (npm run check passa).
+- **Cores de fundo saem de Ajustes › Personalizar** e ficam só no Estúdio (aba Faces e fundo).
+- **README refeito (pt-BR e inglês):** descrições atuais, Estúdio, oito faces e presets. As capturas agora ficam em `docs/img/capturas/`, que vai no zip, para as imagens aparecerem no GitHub depois da importação.
+- **Estúdio redesenhado:** seções Presets, Faces e fundo, Temas e Destaque, com cabeçalhos curtos, seletor segmentado e menos texto. **Cores de fundo** voltam ao Estúdio (aba Faces e fundo) e salvam na hora, sem precisar de Aplicar.
+- **Estúdio de Aparência refeito.** Seis faces novas sobre a moldura atual do Ludrix (Azulejo, Carimbo Postal, Caderno de Campo, Fita Dupla, Pixel Vitrine e Planetário), com paleta, fundo e peças próprias. As 34 faces antigas foram removidas.
+
 ## 4.5.5 — 2026-12-03 (Estúdio de Aparência e Ajustes)
 
 - **Jogo fechado não fica mais como "Jogando agora".** Se o processo principal saía mas um helper com o mesmo executável continuava, o Ludrix readotava o helper e mantinha a sessão aberta. Agora a sessão só termina quando nada do jogo sobra.

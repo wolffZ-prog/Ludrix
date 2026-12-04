@@ -191,6 +191,9 @@ export class SessionManager {
         this.finish(sess);
     }
 
+    // Regra: depois que o processo principal sai, a sessão continua só enquanto o MESMO executável
+    // do jogo (helper relançado pelo próprio jogo) estiver vivo e tiver nascido nesta sessão.
+    // Outros processos da pasta (serviços, ferramentas, atualizadores) não mantêm "Jogando agora".
     private async gameStillRunning(sess: Session): Promise<boolean> {
         if (procs.alive(sess.pid))
             return true;
@@ -198,10 +201,7 @@ export class SessionManager {
         const exe = String(info.exe || '');
         if (!exe || exe.includes('://') || !path.isAbsolute(exe))
             return false;
-        const dir = path.dirname(path.normalize(exe));
-        if (path.parse(dir).root === dir)
-            return false;
-        const prefix = procs.normExe(dir) + path.sep;
+        const same = procs.normExe(path.normalize(exe));
         const others = new Set<number>();
         for (const s of this.active.values()) {
             if (s !== sess) {
@@ -214,7 +214,7 @@ export class SessionManager {
                 continue;
             if (p.created < sess.started - 1)
                 continue;
-            if (procs.normExe(p.exe).startsWith(prefix))
+            if (procs.normExe(p.exe) === same)
                 return true;
         }
         return false;

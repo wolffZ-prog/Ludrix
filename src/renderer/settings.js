@@ -90,6 +90,7 @@ async function renderSettings(fresh) {
     `], { p: 'Ajusta o tamanho de textos, botões e capas para qualquer tela, de um notebook 1366×768 a uma TV 4K. <b>Auto</b> acompanha o tamanho da janela.' }),
     efeitos: () => sec('efeitos', 'Efeitos', [`
     ${sw('fx_scanlines', 'Linhas de varredura', 'Textura de monitor antigo por cima da tela. É só visual: não atrapalha cliques nem leitura')}
+    <div class="frow"><div class="l"><b>Animações</b><span>Transições entre telas, painéis e botões. Completas: todas. Leves: só as essenciais. Desligadas: nada se move. "Reduzir movimento" no Estúdio também desliga tudo</span></div>${cfgSel('animations', [['full', 'Completas'], ['light', 'Leves'], ['off', 'Desligadas']], c.animations || 'light')}</div>
     <div class="frow"><div class="l"><b>Grão de filme</b><span>Textura fina de ruído sobre o app. Leve quase não aparece; forte dá um ar de filme</span></div>${cfgSel('fx_grain', [[0, 'Desligado'], [1, 'Leve'], [2, 'Forte']], c.fx_grain || 0)}</div>
     <div class="frow"><div class="l"><b>Anel de foco</b><span>Contorno de quem está selecionado com o teclado. O forte fica mais fácil de ver</span></div>${cfgSel('focus_ring', [['padrao', 'Padrão'], ['forte', 'Forte']], c.focus_ring || 'padrao')}</div>
     ${c.os === 'windows' ? `<div class="frow"><div class="l"><b>Vidro fumê${restartTag('acrylic')}</b><span>O que está atrás da janela aparece borrado, como vidro fumê (acrílico do Windows 11). Pesa na placa de vídeo ao rolar a biblioteca; em Windows 10 ou com alto contraste fica opaco</span></div><button class="sw ${c.acrylic ? 'on' : ''}" onclick="setCfg({acrylic:!S.config.acrylic})"></button></div>
@@ -234,7 +235,7 @@ async function renderSettings(fresh) {
     return;
   }
   S._setBodyHtml = body;
-  $('#view').innerHTML = `<div class="h1 seth"><h2>Ajustes</h2><span title="${esc(c.root)}">${esc(c.root)}</span></div>
+  $('#view').innerHTML = `<div class="h1 seth"><button class="setback" onclick="settingsBack()" title="Voltar (Esc)" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><h2>Ajustes</h2><span title="${esc(c.root)}">${esc(c.root)}</span></div>
     ${restartBanner()}<div class="setwrap">${asideHtml}
     <div class="settings" id="setBody" data-tab="${tab}">${body}</div></div>`;
   settingsToc();

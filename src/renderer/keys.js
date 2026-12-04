@@ -42,6 +42,7 @@ document.addEventListener('keydown', e => {
     else if ($('#detail').classList.contains('on')) closeDetail();
     else if (S.sel.size) msClear();
     else if (S.panelKey && $('#gpanel')) panelClose();
+    else if (S.view === 'settings') settingsBack();
     else closeDetail();
   }
   const combo = keyCombo(e);

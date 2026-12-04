@@ -1,0 +1,11 @@
+html body.bs.face.face[data-face=pixel]{--f-brand:"LUDRIX"}
+/* PIXEL VITRINE — fundo com tramas de pixel; cartões com cantos em degraus; tudo quadrado. */
+html body.bs.face.face[data-face=pixel]{--r:0px;background:var(--dither),var(--bg)}
+html body.bs.face.face[data-face=pixel] #app,html body.bs.face.face[data-face=pixel] main{background:transparent}
+html body.bs.face.face[data-face=pixel] .rail{background:var(--bg2);border-right:4px solid var(--line2)}
+html body.bs.face.face[data-face=pixel] .h1 h2{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:18px}
+html body.bs.face.face[data-face=pixel] .card{border-radius:0;background:var(--line2);padding:4px;clip-path:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px),0 4px,4px 4px)}
+html body.bs.face.face[data-face=pixel] .card:hover{transform:translate(-2px,-2px);background:var(--accent)}
+html body.bs.face.face[data-face=pixel] .btn{border-radius:0;font-weight:800;letter-spacing:1px;border:2px solid var(--line2)}
+html body.bs.face.face[data-face=pixel] .btn.p{background:var(--accent);color:var(--bg)}
+html body.bs.face.face[data-face=pixel] .sec{border-radius:0;border:4px solid var(--line2);background:var(--card)}
