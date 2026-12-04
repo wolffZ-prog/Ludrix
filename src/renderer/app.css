@@ -1433,7 +1433,7 @@ body.hc .rail .rb.on{outline:2px solid var(--accent);outline-offset:-2px}
 body.hc :focus-visible{outline:3px solid var(--accent)!important;outline-offset:2px}
 body.hc .sw{border:1px solid var(--line2)!important}
 .setwrap{display:grid;grid-template-columns:210px minmax(0,1fr);gap:20px;align-items:start}
-.setnav{position:sticky;top:0;display:flex;flex-direction:column;gap:14px;padding:2px 0 8px;max-height:calc(100vh - 140px);overflow-y:auto;scrollbar-width:none}
+.setnav{position:static;display:flex;flex-direction:column;gap:14px;padding:2px 0 8px;overflow:visible}
 .setnav::-webkit-scrollbar{display:none}
 .stabs{display:flex;flex-direction:column;gap:2px}
 .stabs button{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted);text-align:left;width:100%}
@@ -2227,3 +2227,18 @@ body.fx-tilt .card[data-key]{transition:transform .16s ease;will-change:transfor
 
 /* Estúdio: descrições curtas nos cartões (2 linhas) */
 .as-choice small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Ajustes ocupa a moldura inteira: o menu lateral recolhe para a esquerda (janela ou maximizada) */
+html body.setfull{--rail:0px;--navh:0px;--toph:0px}
+html body.setfull:not([data-layout=top]):not([data-nav=bottom])>#app{grid-template-columns:0 minmax(0,1fr)!important}
+html body.setfull:not([data-layout=top]):not([data-nav=bottom])>#app>.rail{transform:translateX(-105%)!important;opacity:0;pointer-events:none!important}
+html body.setfull[data-layout=top]>#app>.rail{transform:translateY(-120%)!important;opacity:0;pointer-events:none!important}
+html body.setfull[data-nav=bottom]>#app>.rail{transform:translateY(120%)!important;opacity:0;pointer-events:none!important}
+
+/* cards de face e predefinições: recorte e respiro, nada escapa da moldura */
+.as-choice,.as-preset,.thcard{min-width:0;overflow:hidden}
+.as-choice>span,.as-preset>span{min-width:0}
+.as-preset>img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:0}
+.as-choices{padding:2px}
+html body.bs[data-face] .thcard{margin:0;padding:10px 12px}
+html body.bs[data-face] .thlist{gap:10px;padding:2px}

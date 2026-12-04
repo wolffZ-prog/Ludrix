@@ -1,7 +1,15 @@
 # Changelog
 
-## 4.5.4 — 2026-12-03 (Estúdio de Aparência)
+## 4.5.5 — 2026-12-03 (Estúdio de Aparência e Ajustes)
 
+- **Jogo fechado não fica mais como "Jogando agora".** Se o processo principal saía mas um helper com o mesmo executável continuava, o Ludrix readotava o helper e mantinha a sessão aberta. Agora a sessão só termina quando nada do jogo sobra.
+- **Ajustes ocupa a moldura inteira.** Ao abrir Ajustes, o menu lateral recolhe para a esquerda (janela ou maximizado) e volta ao sair.
+- **Abas de Ajustes rolam com a página** (não ficam fixas na lateral).
+- **"Cores de fundo" sai de Aparência** e fica no Estúdio, na aba Faces.
+- **Estúdio, aba Temas:** botão "Apagar todos" para remover os temas importados.
+- **Faces e predefinições com recorte:** os cartões do Estúdio não saem mais da moldura.
+- **Janela inicial maior:** a primeira abertura usa a área útil da tela (antes era limitada a 1380×880). Janela salva antes continua com o tamanho que você deixou.
+- **Opções de cartões no lugar certo:** "Cantos dos cartões", "Cartões inclinam com o mouse" e "Densidade" saem de Efeitos e Escala e ficam em Biblioteca › Cartões e listas.
 - **Estúdio ocupa a janela inteira**, no tamanho da moldura do app, com textos mais curtos.
 - **Temas instalados saem de Aparência.** Tudo fica no Estúdio, que agora também tem o botão Importar .lxtheme.
 - **36 faces** no Estúdio (eram 2 na lista). As novas: Lousa, Cereja, Oceano e Concreto, além das que já estavam no gerador.

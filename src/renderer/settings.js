@@ -87,12 +87,10 @@ async function renderSettings(fresh) {
     <div class="frow"><div class="l"><b>Tamanho de tudo</b><span>Aumenta letras, botões, capas e layout juntos. Também funciona com Ctrl + / Ctrl − / Ctrl 0</span></div>${cfgSel('app_zoom', [[90, '90%'], [100, '100%'], [115, '115%'], [130, '130%'], [150, '150%']], c.app_zoom || 100)}</div>
     <div class="frow"><div class="l"><b>Zoom</b><span id="uiScaleLbl">${c.ui_scale ? Math.round(c.ui_scale * 100) + '%' : 'Auto (' + Math.round(autoScale() * 100) + '%)'}</span></div>
       ${cfgSel('ui_scale', [[0, 'Automático'], ...[0.8, 0.9, 1, 1.1, 1.25, 1.5].map(v => [v, Math.round(v * 100) + '%'])], c.ui_scale || 0)}</div>
-    <div class="frow"><div class="l"><b>Densidade</b><span>Compacto aproxima os cartões e reduz espaçamentos; útil em telas pequenas</span></div>${cfgSel('density', [['normal', 'Normal'], ['compact', 'Compacto']], c.density || 'normal')}</div>`], { p: 'Ajusta o tamanho de textos, botões e capas para qualquer tela, de um notebook 1366×768 a uma TV 4K. <b>Auto</b> acompanha o tamanho da janela.' }),
+    `], { p: 'Ajusta o tamanho de textos, botões e capas para qualquer tela, de um notebook 1366×768 a uma TV 4K. <b>Auto</b> acompanha o tamanho da janela.' }),
     efeitos: () => sec('efeitos', 'Efeitos', [`
     ${sw('fx_scanlines', 'Linhas de varredura', 'Textura de monitor antigo por cima da tela. É só visual: não atrapalha cliques nem leitura')}
     <div class="frow"><div class="l"><b>Grão de filme</b><span>Textura fina de ruído sobre o app. Leve quase não aparece; forte dá um ar de filme</span></div>${cfgSel('fx_grain', [[0, 'Desligado'], [1, 'Leve'], [2, 'Forte']], c.fx_grain || 0)}</div>
-    <div class="frow"><div class="l"><b>Cantos dos cartões</b><span>Raio dos cantos de cartões e painéis</span></div>${cfgSel('card_radius', [['padrao', 'Padrão'], ['reto', 'Reto'], ['suave', 'Suave'], ['redondo', 'Redondo'], ['bem_redondo', 'Bem redondo']], c.card_radius || 'padrao')}</div>
-    ${sw('card_tilt', 'Cartões inclinam com o mouse', 'Os cartões de jogo viram levemente em 3D quando o mouse passa por cima. Não funciona com Reduzir movimento')}
     <div class="frow"><div class="l"><b>Anel de foco</b><span>Contorno de quem está selecionado com o teclado. O forte fica mais fácil de ver</span></div>${cfgSel('focus_ring', [['padrao', 'Padrão'], ['forte', 'Forte']], c.focus_ring || 'padrao')}</div>
     ${c.os === 'windows' ? `<div class="frow"><div class="l"><b>Vidro fumê${restartTag('acrylic')}</b><span>O que está atrás da janela aparece borrado, como vidro fumê (acrílico do Windows 11). Pesa na placa de vídeo ao rolar a biblioteca; em Windows 10 ou com alto contraste fica opaco</span></div><button class="sw ${c.acrylic ? 'on' : ''}" onclick="setCfg({acrylic:!S.config.acrylic})"></button></div>
     ${c.acrylic && c.face === 'grafite' ? `<div class="frow"><div class="l"><b>Transparência do vidro</b><span>Quanto do fundo aparece. Acima de 50% os cartões e painéis ficam mais sólidos para o texto continuar legível</span></div><label class="zoom"><input type="range" min="0" max="70" step="2" value="${c.glass_alpha ?? 34}" oninput="S.config.glass_alpha=+this.value;applyGlass();this.nextElementSibling.textContent=this.value+'%'" onchange="setCfg({glass_alpha:+this.value})"><span class="mut" style="min-width:34px;text-align:right">${c.glass_alpha ?? 34}%</span></label></div>` : ''}` : ''}
@@ -113,6 +111,9 @@ async function renderSettings(fresh) {
     ${sw('card_origin', 'Origem embaixo da capa', 'Selo pequeno com de onde o jogo veio: Steam, Epic, GOG, ROM, Manual…')}
     ${sw('card_playtime', 'Sistema, ano e última vez jogada embaixo da capa', 'Duas linhas sob o título: sistema com ano ou gênero, e tempo jogado ou quando foi a última vez; sem isso aparece só o gênero ou a plataforma')}
     <div class="frow"><div class="l"><b>Arte no topo dos detalhes</b><span>Faixa com a arte de fundo do jogo acima do título. Desligada, a página de detalhes começa direto na capa e nos botões</span></div>${cfgSel('detail_art', [['off', 'Desligada'], ['auto', 'Desfocada'], ['sharp', 'Nítida']], c.detail_art || 'auto')}</div>
+    <div class="frow"><div class="l"><b>Cantos dos cartões</b><span>Raio dos cantos de cartões e painéis</span></div>${cfgSel('card_radius', [['padrao', 'Padrão'], ['reto', 'Reto'], ['suave', 'Suave'], ['redondo', 'Redondo'], ['bem_redondo', 'Bem redondo']], c.card_radius || 'padrao')}</div>
+    ${sw('card_tilt', 'Cartões inclinam com o mouse', 'Os cartões de jogo viram levemente em 3D quando o mouse passa por cima. Não funciona com Reduzir movimento')}
+    <div class="frow"><div class="l"><b>Densidade</b><span>Compacto aproxima os cartões e reduz espaçamentos; útil em telas pequenas</span></div>${cfgSel('density', [['normal', 'Normal'], ['compact', 'Compacto']], c.density || 'normal')}</div>
 `]),
     capas: () => sec('capas', 'Capas e informações', [`
     ${sw('auto_metadata', 'Buscar capas e metadados automaticamente', 'Procura capa, descrição, ano e gêneros na Steam, GOG e Wikipedia. Para consoles, usa as capas oficiais de cada sistema e a imagem de fundo do jogo. Roda em segundo plano e não repete buscas')}
@@ -380,7 +381,7 @@ function themeDeleteAll() {
   modal({ title: `Apagar os ${ids.length} temas importados?`, text: 'As pastas deles em themes serão removidas. Os temas Escuro e Claro continuam. É possível importar de novo depois.', ok: 'Apagar todos', danger: true, onOk: async () => {
     for (const id of ids) await api.post('/api/theme/delete', { id });
     if (ids.includes(S.config.theme)) { S.config.theme = 'dark'; await setCfg({ theme: 'dark' }); }
-    S.themes = await api.get('/api/themes/full'); reloadTheme(true); renderSettings(true); toast('ok', 'Temas apagados', pl(ids.length, 'tema', 'temas'));
+    S.themes = await api.get('/api/themes/full'); reloadTheme(true); renderSettings(true); if (S._appearanceDraft) { if (String(S._appearanceDraft.theme || '').startsWith('file:')) S._appearanceDraft.theme = 'system'; appearanceStudioRender(); } toast('ok', 'Temas apagados', pl(ids.length, 'tema', 'temas'));
   } });
 }
 function themeDelete(id, name) { modal({ title: `Apagar o estilo "${name}"?`, text: 'A pasta dele em themes será removida. É possível importar de novo depois.', ok: 'Apagar', danger: true, onOk: async () => { await api.post('/api/theme/delete', { id }); if (S.config.theme === id) S.config.theme = 'system'; reloadTheme(true); renderSettings(true); } }); }

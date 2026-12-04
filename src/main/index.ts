@@ -130,8 +130,9 @@ function createWindow(url, recreate = false) {
     store.setRuntimeAcrylic(acrylic);
     const startHidden = !recreate && process.argv.includes('--minimized') && backend?.store.config.tray_enabled !== false;
     const area = electron.screen.getPrimaryDisplay().workAreaSize;
-    const width = Math.min(1380, Math.max(640, area.width - 60));
-    const height = Math.min(880, Math.max(480, area.height - 110));
+    // tamanho inicial: a área útil da tela (já sem barra de tarefas), com uma margem pequena
+    const width = Math.max(640, area.width - 24);
+    const height = Math.max(480, area.height - 24);
     const saved = savedWindow();
     const dark = String(backend?.store.config.theme || 'dark') !== 'light';
     win = new electron.BrowserWindow({

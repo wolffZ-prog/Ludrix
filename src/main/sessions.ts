@@ -178,7 +178,46 @@ export class SessionManager {
                 }
             }
         }
+        // O processo principal saiu, mas o jogo pode seguir em um helper com o mesmo executável.
+        // A sessão só termina quando nada desse jogo sobra; senão o watcher externo readotava o helper
+        // e o Ludrix continuava mostrando "Jogando agora" depois de fechar o jogo.
+        let idle = 0;
+        while (await this.gameStillRunning(sess)) {
+            if (sess.killed && ++idle > 5)
+                break;
+            await sleep(2000);
+            this.tick(key);
+        }
         this.finish(sess);
+    }
+
+    private async gameStillRunning(sess: Session): Promise<boolean> {
+        if (procs.alive(sess.pid))
+            return true;
+        const info = this.store.lib(sess.key) || {};
+        const exe = String(info.exe || '');
+        if (!exe || exe.includes('://') || !path.isAbsolute(exe))
+            return false;
+        const dir = path.dirname(path.normalize(exe));
+        if (path.parse(dir).root === dir)
+            return false;
+        const prefix = procs.normExe(dir) + path.sep;
+        const others = new Set<number>();
+        for (const s of this.active.values()) {
+            if (s !== sess) {
+                others.add(s.pid);
+                others.add(s.rootPid);
+            }
+        }
+        for (const p of await procs.list()) {
+            if (!p.exe || others.has(p.pid) || p.pid === process.pid)
+                continue;
+            if (p.created < sess.started - 1)
+                continue;
+            if (procs.normExe(p.exe).startsWith(prefix))
+                return true;
+        }
+        return false;
     }
 
     private async findChild(sess: Session): Promise<number | null> {
