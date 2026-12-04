@@ -1,5 +1,18 @@
 # Changelog
 
+## 4.5.7 — 2026-12-03 (regras do Estúdio)
+
+- **Estúdio com regras claras.** Cada controle tem um lugar só:
+  - **Modo** (Sistema, Escuro, Claro) fica no topo, sempre visível. Trocar de modo nunca troca face nem tema.
+  - **Base** é uma só: face embutida ou tema importado. Escolher uma desliga a outra, e o cartão ativo mostra o selo ATIVA. Antes, a escolha apagava o tema em silêncio.
+  - **Cores** (destaque, cor da capa e fundo) não somem ao trocar de base nem ao aplicar um preset. Minha cor fica salva.
+  - **Efeitos** guardam a escolha de animações. "Reduzir movimento" é um interruptor por cima e não apaga a escolha.
+  - **Presets** trocam base, modo e efeitos. Cor personalizada e tema importado ficam.
+  - **Prévia** mostra o resumo: Base · Modo · Destaque.
+- **Duplo clique em .lxtheme com confirmação.** Antes, o tema entrava sem aviso. Agora o Ludrix pergunta **"Instalar tema?"** (com nome, autor, tipo e assinatura). Depois de instalar, pergunta: **Aplicar agora**, **Reiniciar e aplicar** ou **Depois** (fica em Estúdio › Base). Reiniciar não reabre o arquivo.
+- **Trocar de face não muda a barra de navegação** nem zera a cor de destaque.
+- **Temas importados** ficam na seção Base, com Importar e Apagar todos.
+
 ## 4.5.6 — 2026-12-03 (Estúdio refeito e Ajustes)
 
 - **Voltar de Ajustes:** seta no canto superior esquerdo da página de Ajustes, e a tecla Esc. Volta para a tela de onde você entrou (Biblioteca, Loja etc.).

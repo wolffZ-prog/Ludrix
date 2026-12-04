@@ -791,6 +791,19 @@ function handleUrlArg(u: string) {
     }
     notifyMod.handleUrl(u);
 }
+/** Aplica um tema importado: grava a base no config e, se pedido, reinicia o Ludrix (sem reabrir o arquivo). */
+function applyInstalledTheme(id: string, restart: boolean) {
+    const cur = String(backend?.store.config.theme || '');
+    const mode = cur === 'dark' || cur === 'light' ? cur : 'system';
+    backend?.store.setConfig({ theme: id, theme_mode: mode });
+    if (restart) {
+        electron.app.relaunch({ args: process.argv.slice(1).filter((a) => !fileArgRe.test(a)) });
+        log.flushSync();
+        electron.app.exit(0);
+        return;
+    }
+    win?.webContents.reload();
+}
 async function handleFileArg(file) {
     if (!file || !fs.existsSync(file))
         return;
@@ -810,11 +823,33 @@ async function handleFileArg(file) {
         }
         else if (ext === '.lxtheme') {
             const themes = await import('./themes');
+            const peek: any = themes.themePeek(file);
+            if (peek.error)
+                return electron.dialog.showErrorBox('Tema', String(peek.error));
+            const isEn = backend?.store.config.language === 'en';
+            const box = (o: any) => (win && !win.isDestroyed() ? electron.dialog.showMessageBox(win, o) : electron.dialog.showMessageBox(o));
+            const lines: string[] = [];
+            if (peek.author)
+                lines.push(`${isEn ? 'Author' : 'Autor'}: ${peek.author}`);
+            lines.push(peek.face ? (isEn ? 'Type: full face package' : 'Tipo: pacote de cara completa') : (isEn ? 'Type: color theme' : 'Tipo: tema de cores'));
+            lines.push(peek.official ? (isEn ? 'Signed by LudrixHub' : 'Assinado pelo LudrixHub') : (isEn ? 'Not officially signed' : 'Sem assinatura oficial'));
+            if (peek.count > 1)
+                lines.push(isEn ? `${peek.count} themes in this file` : `${peek.count} temas neste arquivo`);
+            const ask = await box({ type: 'question', title: isEn ? 'Install theme' : 'Instalar tema', message: isEn ? `Install the theme "${peek.name}"?` : `Instalar o tema "${peek.name}"?`, detail: lines.join('\n'), buttons: [isEn ? 'Install' : 'Instalar', isEn ? 'Cancel' : 'Cancelar'], defaultId: 0, cancelId: 1, noLink: true });
+            if (ask.response !== 0)
+                return;
             const r: any = themes.themeImportOne(file);
             if (r.error)
-                electron.dialog.showErrorBox('Tema', String(r.error));
-            else
-                win?.webContents.reload();
+                return electron.dialog.showErrorBox('Tema', String(r.error));
+            win?.webContents.reload();
+            const firstId: string = r.themes?.[0]?.id || '';
+            if (!firstId)
+                return;
+            const done = await box({ type: 'question', title: isEn ? 'Theme installed' : 'Tema instalado', message: isEn ? `"${r.name}" is installed.` : `"${r.name}" está instalado.`, detail: isEn ? 'Apply it now, restart and apply, or later in Studio › Base.' : 'Aplicar agora, reiniciar e aplicar, ou depois, em Estúdio de Aparência › Base.', buttons: [isEn ? 'Apply now' : 'Aplicar agora', isEn ? 'Restart and apply' : 'Reiniciar e aplicar', isEn ? 'Later' : 'Depois'], defaultId: 0, cancelId: 2, noLink: true });
+            if (done.response === 0)
+                applyInstalledTheme(firstId, false);
+            else if (done.response === 1)
+                applyInstalledTheme(firstId, true);
         }
     }
     catch (e) {

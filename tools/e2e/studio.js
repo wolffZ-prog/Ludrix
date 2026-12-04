@@ -74,7 +74,7 @@ async function main() {
     check('menu lateral não contém conteúdo', layout.navCards === 0, `${layout.navCards} elementos no menu`);
     check('conteúdo começa depois do menu', layout.contentLeft >= layout.navRight - 1, `content ${layout.contentLeft} / nav ${layout.navRight}`);
 
-    for (const sec of ['faces', 'themes', 'accent']) {
+    for (const sec of ['faces', 'accent', 'effects']) {
       await page.evaluate((s) => appearanceStudioSection(s), sec);
       await sleep(300);
       await page.screenshot({ path: path.join(SHOTS, `02-${sec}.png`) });
@@ -91,6 +91,25 @@ async function main() {
     const liveDuringPreview = await page.evaluate(() => S.config.appearance_preset);
     check('prévia aplica ao vivo', liveDuringPreview === pick, `config=${liveDuringPreview}`);
 
+    // regras do Estúdio (só no rascunho, sem gravar)
+    await page.evaluate(() => { appearanceStudioUpdate({ face: 'pixel', theme: 'dark', nav_layout: 'rail', accent_mode: 'custom', accent: '#336699', animations: 'full' }, true, false); });
+    await page.evaluate(() => appearanceStudioMode('light'));
+    const modeRule = await page.evaluate(() => ({ theme: S._appearanceDraft.theme, face: S._appearanceDraft.face }));
+    check('modo não troca a face', modeRule.face === 'pixel' && modeRule.theme === 'light', JSON.stringify(modeRule));
+    await page.evaluate(() => appearanceStudioFace('azulejo'));
+    const faceRule = await page.evaluate(() => ({ face: S._appearanceDraft.face, theme: S._appearanceDraft.theme, nav: S._appearanceDraft.nav_layout }));
+    check('trocar face mantém o modo', faceRule.face === 'azulejo' && faceRule.theme === 'light', JSON.stringify(faceRule));
+    check('trocar face não mexe na barra de navegação', faceRule.nav === 'rail', `nav=${faceRule.nav}`);
+    await page.evaluate(() => appearanceStudioPreset('fita-gravada'));
+    const presetRule = await page.evaluate(() => ({ accent: S._appearanceDraft.accent, mode: S._appearanceDraft.accent_mode }));
+    check('preset mantém a cor personalizada', presetRule.accent === '#336699' && presetRule.mode === 'custom', JSON.stringify(presetRule));
+    await page.evaluate(() => appearanceStudioUpdate({ reduce_motion: true }, true, false));
+    const motionOn = await page.evaluate(() => ({ anim: S._appearanceDraft.animations, reduce: S._appearanceDraft.reduce_motion }));
+    await page.evaluate(() => appearanceStudioUpdate({ reduce_motion: false }, true, false));
+    const motionOff = await page.evaluate(() => S._appearanceDraft.animations);
+    check('reduzir movimento não apaga a escolha de animações', motionOn.anim === 'full' && motionOn.reduce === true && motionOff === 'full', JSON.stringify(motionOn) + ' / ' + motionOff);
+    const status = await page.evaluate(() => (document.querySelector('#asCaption') || {}).textContent || '');
+    check('prévia mostra base, modo e destaque', /Base: .* · Modo: .* · Destaque: /.test(status), status);
     // restaurar padrão: volta ao padrão do app (só no rascunho)
     await page.evaluate(() => appearanceStudioUpdate({ cover_accent_intensity: 10 }, true, false));
     await page.evaluate(() => appearanceStudioReset());

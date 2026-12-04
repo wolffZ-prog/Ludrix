@@ -2246,7 +2246,7 @@ function appearanceStudio() {
   const root = document.createElement('div');
   root.id = 'appearanceStudio'; root.className = 'astudio';
   root.innerHTML = `<div class="asveil" onclick="appearanceStudioClose(false)"></div><section class="as-window" role="dialog" aria-modal="true" aria-labelledby="asTitle" tabindex="-1">
-    <header class="as-head"><div class="as-brand"><span class="as-spark">${I.spark}</span><div><h2 id="asTitle">Estúdio de Aparência</h2><small>${savedTo} · prévia temporária</small></div></div><button class="ib as-close" onclick="appearanceStudioClose(false)" aria-label="Fechar">${I.x}</button></header>
+    <header class="as-head"><div class="as-brand"><span class="as-spark">${I.spark}</span><div><h2 id="asTitle">Estúdio de Aparência</h2><small>${savedTo} · prévia temporária</small></div></div><div class="as-modebar" id="asMode"></div><button class="ib as-close" onclick="appearanceStudioClose(false)" aria-label="Fechar">${I.x}</button></header>
     <div class="as-body"><nav class="as-nav" id="asNav"></nav><div class="as-content" id="asContent"></div><aside class="as-preview"><div class="as-prev-head"><div><b>Prévia visual</b><small>O app ao fundo também muda temporariamente</small></div><span class="as-live-dot">AO VIVO</span></div><div class="as-shot"><img id="asPreviewShot" alt="Prévia da aparência" onerror="this.classList.add('bad')"><div class="as-shot-fallback">${I.image}<span>Prévia indisponível</span></div></div><div class="as-mini"><div class="as-mini-top"><span class="as-mini-mark">LX</span><b>LudrixHub</b><span class="as-mini-current">BIBLIOTECA</span><i></i><i></i></div><div class="as-mini-hero"><span class="as-mini-copy"><small>AGORA NA SUA BIBLIOTECA</small><b>Uma coleção<br>do seu jeito</b><button>Continuar jogando</button></span><span class="as-mini-cover"></span></div><div class="as-mini-cards"><i></i><i></i><i></i><i></i></div></div><small class="as-caption" id="asCaption"></small></aside></div>
     <footer class="as-foot"><button class="btn s sm" onclick="appearanceStudioClose(false)">Descartar</button><span class="as-save-note">Nada será salvo até confirmar.</span><span class="sp"></span><button class="btn s sm" onclick="appearanceStudioReset()">Restaurar padrão</button><button class="btn s sm" onclick="appearanceStudioCopy()">Copiar</button><button class="btn s sm" onclick="appearanceStudioPaste()">Colar</button><button class="btn p" id="asApply" onclick="appearanceStudioApply()">${I.check} Aplicar ao perfil</button></footer>
   </section>`;
@@ -2266,7 +2266,7 @@ function appearanceStudioKeydown(e) {
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }
 function appearanceStudioSection(id) {
-  if (!['presets', 'faces', 'themes', 'accent'].includes(id)) return;
+  if (!['presets', 'faces', 'accent', 'effects'].includes(id)) return;
   S._appearanceSection = id; appearanceStudioRender();
 }
 function appearanceStudioHead(title, hint) { return `<div class="as-head-row"><h3>${title}</h3><span class="as-hint">${hint}</span></div>`; }
@@ -2278,41 +2278,55 @@ function appearanceStudioSwatchCss(id, gr) {
   return `background:linear-gradient(135deg,${cols[0]} 0%,${cols[1]} 55%,${cols[2]} 100%)`;
 }
 async function appearanceStudioGradient(id) {
-  const r = await cset({ gradient: { preset: id } });
-  if (S._appearanceSection === 'faces' && $('#appearanceStudio')) appearanceStudioRender();
-  return r;
+  await cset({ gradient: { preset: id } });
+  if (S._appearanceSection === 'accent' && $('#appearanceStudio')) appearanceStudioRender();
 }
 async function appearanceStudioGradientColor(key, value) {
   await cset({ gradient: { [key]: value } });
-  if (S._appearanceSection === 'faces' && $('#appearanceStudio')) appearanceStudioRender();
+  if (S._appearanceSection === 'accent' && $('#appearanceStudio')) appearanceStudioRender();
+}
+function appearanceStudioModeOf(d) {
+  const m = String(d.theme || '').startsWith('file:') ? d.theme_mode : d.theme;
+  return ['dark', 'light', 'system'].includes(m) ? m : 'system';
+}
+function appearanceStudioStatus(d) {
+  const file = String(d.theme || '').startsWith('file:');
+  const base = file ? ((S.themes || []).find(t => t.id === d.theme) || {}).name || 'Tema importado' : faceInfo(d.face || DEFAULT_FACE).name || 'Padrão';
+  const mode = { system: 'Sistema', dark: 'Escuro', light: 'Claro' }[appearanceStudioModeOf(d)];
+  const acc = d.accent_mode === 'custom' ? 'Minha cor' : d.accent_mode === 'system' ? 'Do Windows' : 'Automática';
+  return `Base: ${base} · Modo: ${mode} · Destaque: ${acc}${d.accent_from_cover ? ' + capa' : ''}`;
 }
 function appearanceStudioRender() {
   const root = $('#appearanceStudio'), draft = S._appearanceDraft;
   if (!root || !draft) return;
-  const sections = [['presets', 'Presets', I.spark], ['faces', 'Faces e fundo', I.layout], ['themes', 'Temas', I.image], ['accent', 'Destaque', I.sliders]];
+  const sections = [['presets', 'Presets', I.spark], ['faces', 'Base', I.layout], ['accent', 'Cores', I.image], ['effects', 'Efeitos', I.sliders]];
   $('#asNav').innerHTML = sections.map(([id, title, icon]) => `<button class="as-navbtn ${S._appearanceSection === id ? 'on' : ''}" aria-pressed="${S._appearanceSection === id}" onclick="appearanceStudioSection('${id}')"><span>${icon}</span>${title}</button>`).join('') + `<div class="as-nav-profile">${I.user}<span>${esc(appearancePresetTitle(draft.appearance_preset || 'custom'))}<small>${(PROF.list || []).find(p => p.id === PROF.active) ? 'perfil ativo' : 'preferências locais'}</small></span></div>`;
+  const modeBar = $('#asMode'); if (modeBar) modeBar.innerHTML = appearanceStudioSeg([['system', 'Sistema'], ['dark', 'Escuro'], ['light', 'Claro']], appearanceStudioModeOf(draft), 'appearanceStudioMode');
   const cur = S._appearanceSection;
+  const file = String(draft.theme || '').startsWith('file:');
   if (cur === 'presets') {
-    $('#asContent').innerHTML = appearanceStudioHead('Presets', 'Um clique muda tudo. Ajuste depois.') + `<div class="as-presets">${APPEARANCE_PRESETS.map(p => `<button class="as-preset ${draft.appearance_preset === p.id ? 'on' : ''}" aria-pressed="${draft.appearance_preset === p.id}" onclick="appearanceStudioPreset('${p.id}')"><img src="${appearanceStudioPreviewUrl({ ...draft, ...p.patch })}" alt="Prévia ${esc(p.name)}" loading="lazy" onerror="this.classList.add('bad')"><span class="as-preset-name"><b>${esc(p.name)}</b>${draft.appearance_preset === p.id ? '<em>EM USO</em>' : ''}</span><small>${esc(p.desc)}</small></button>`).join('')}</div>`;
+    $('#asContent').innerHTML = appearanceStudioHead('Presets', 'Um clique muda base, modo e efeitos. Cor e temas importados ficam.') + `<div class="as-presets">${APPEARANCE_PRESETS.map(p => `<button class="as-preset ${draft.appearance_preset === p.id ? 'on' : ''}" aria-pressed="${draft.appearance_preset === p.id}" onclick="appearanceStudioPreset('${p.id}')"><img src="${appearanceStudioPreviewUrl({ ...draft, ...p.patch })}" alt="Prévia ${esc(p.name)}" loading="lazy" onerror="this.classList.add('bad')"><span class="as-preset-name"><b>${esc(p.name)}</b>${draft.appearance_preset === p.id ? '<em>EM USO</em>' : ''}</span><small>${esc(p.desc)}</small></button>`).join('')}</div>`;
   } else if (cur === 'faces') {
     const faces = S.faces || [];
+    const imported = (S.themes || []).filter(t => t.id && t.id.startsWith('file:'));
+    $('#asContent').innerHTML = appearanceStudioHead('Base', 'Uma por vez: face embutida ou tema importado.') + `<div class="as-sub"><b>Faces</b></div><div class="as-choices">${faces.map(f => { const on = !file && draft.face === f.id; return `<button class="as-choice ${on ? 'on' : ''}" aria-pressed="${on}" title="${esc(f.description || '')}" onclick="appearanceStudioFace(${jsq(f.id)})"><img src="${appearanceStudioPreviewUrl({ ...draft, face: f.id, theme: appearanceStudioModeOf(draft) })}" alt="Prévia ${esc(f.name)}" loading="lazy" onerror="this.classList.add('bad')"><span><b>${esc(f.name)}</b><small>${esc(f.description || '')}</small></span>${on ? '<em class="as-badge">ATIVA</em>' : ''}</button>`; }).join('')}</div>${faces.length ? '' : '<p class="as-empty">As faces ainda estão carregando. Feche e reabra o Estúdio em instantes.</p>'}<div class="as-sub"><b>Temas importados</b><div class="as-toolbar-row"><button class="btn s sm" onclick="themeImport()">${I.plus || ''} Importar .lxtheme</button>${imported.length ? `<button class="btn s sm" onclick="themeDeleteAll()">${I.trash || ''} Apagar todos <small>(${imported.length})</small></button>` : ''}</div></div><div class="as-choices as-theme-choices">${imported.map(t => { const on = draft.theme === t.id; return `<button class="as-choice ${on ? 'on' : ''}" aria-pressed="${on}" onclick="appearanceStudioTheme(${jsq(t.id)})"><img src="/api/theme/${enc(t.id)}/preview" alt="Prévia ${esc(t.name)}" loading="lazy" onerror="this.classList.add('bad')"><span><b>${esc(t.name)}</b><small>${esc([t.face ? 'Escuro e claro' : t.scheme === 'light' ? 'Claro' : 'Escuro', t.author, t.official ? 'oficial' : ''].filter(Boolean).join(' · '))}</small></span>${on ? '<em class="as-badge">ATIVO</em>' : ''}</button>`; }).join('')}</div>${imported.length ? '' : '<p class="as-empty">Nenhum tema importado ainda.</p>'}`;
+  } else if (cur === 'accent') {
+    const intensity = Math.max(0, Math.min(100, Number(draft.cover_accent_intensity ?? 100)));
     const gr = (S.custom && S.custom.gradient) || {}, grCur = gr.preset || 'off';
     const swatches = GRAD_PRESETS.map(([id, label]) => `<button class="as-swatch ${grCur === id ? 'on' : ''}" aria-pressed="${grCur === id}" title="${esc(label)}" onclick="appearanceStudioGradient('${id}')"><i style="${appearanceStudioSwatchCss(id, gr)}"></i><span>${esc(label)}</span></button>`).join('');
     const customColors = grCur === 'custom' ? `<div class="as-colors"><label class="as-color"><input type="color" value="${gr.c1 || '#6d28d9'}" onchange="appearanceStudioGradientColor('c1',this.value)"><span>Cor 1</span></label><label class="as-color"><input type="color" value="${gr.c2 || '#0ea5e9'}" onchange="appearanceStudioGradientColor('c2',this.value)"><span>Cor 2</span></label></div>` : '';
-    $('#asContent').innerHTML = appearanceStudioHead('Faces e fundo', 'A face fica sobre a moldura do Ludrix.') + `<div class="as-toolbar-row">${appearanceStudioSeg([['system', 'Sistema'], ['dark', 'Escuro'], ['light', 'Claro']], draft.theme || 'system', 'appearanceStudioTheme')}</div><div class="as-choices">${faces.map(f => `<button class="as-choice ${draft.face === f.id ? 'on' : ''}" aria-pressed="${draft.face === f.id}" title="${esc(f.description || '')}" onclick="appearanceStudioFace(${jsq(f.id)})"><img src="${appearanceStudioPreviewUrl({ ...draft, face: f.id, theme: 'system' })}" alt="Prévia ${esc(f.name)}" loading="lazy" onerror="this.classList.add('bad')"><span><b>${esc(f.name)}</b><small>${esc(f.description || '')}</small></span></button>`).join('')}</div>${faces.length ? '' : '<p class="as-empty">As faces ainda estão carregando. Feche e reabra o Estúdio em instantes.</p>'}<div class="as-tile"><h4>Cores de fundo</h4><p>Degradê atrás da moldura. Salva na hora, sem precisar de Aplicar.</p><div class="as-swatches">${swatches}</div>${customColors}</div>`;
-  } else if (cur === 'themes') {
-    const imported = (S.themes || []).filter(t => t.id && t.id.startsWith('file:'));
-    $('#asContent').innerHTML = appearanceStudioHead('Temas', 'Temas instalados e importados.') + `<div class="as-toolbar-row"><button class="btn s sm" onclick="themeImport()">${I.plus || ''} Importar .lxtheme</button>${imported.length ? `<button class="btn s sm" onclick="themeDeleteAll()">${I.trash || ''} Apagar todos <small>(${imported.length})</small></button>` : ''}</div>${appearanceStudioSeg([['system', 'Sistema'], ['dark', 'Escuro'], ['light', 'Claro']], draft.theme || 'system', 'appearanceStudioTheme')}<div class="as-choices as-theme-choices">${imported.map(t => `<button class="as-choice ${draft.theme === t.id ? 'on' : ''}" onclick="appearanceStudioTheme(${jsq(t.id)})"><img src="/api/theme/${enc(t.id)}/preview" alt="Prévia ${esc(t.name)}" loading="lazy" onerror="this.classList.add('bad')"><span><b>${esc(t.name)}</b><small>${esc([t.face ? 'Escuro e claro' : t.scheme === 'light' ? 'Claro' : 'Escuro', t.author, t.official ? 'oficial' : ''].filter(Boolean).join(' · '))}</small></span></button>`).join('')}</div>${imported.length ? '' : '<p class="as-empty">Nenhum tema importado ainda.</p>'}`;
+    const modes = [['theme', 'Automática'], ...(S.config.os === 'windows' ? [['system', 'Do Windows']] : []), ['custom', 'Minha cor']];
+    $('#asContent').innerHTML = appearanceStudioHead('Cores', 'Não muda quando você troca de base.') + `<div class="as-tile"><h4>Destaque</h4><p>Automática segue a face ou o tema. Minha cor fica salva mesmo trocando de base.</p>${appearanceStudioSeg(modes, draft.accent_mode || 'theme', 'appearanceStudioAccentMode')}${draft.accent_mode === 'custom' ? `<div class="as-colors"><label class="as-color"><input type="color" value="${esc(draft.accent || cssVar('--accent'))}" oninput="appearanceStudioUpdate({accent:this.value},true,false)"><span>${esc(draft.accent || cssVar('--accent'))}</span></label></div>` : ''}</div><div class="as-tile"><h4>Cor da capa</h4><p>Usa a cor do jogo em foco por cima do destaque.</p><div class="as-setting"><span><b>Cor acompanha a capa</b><small>Vale com um jogo em foco.</small></span><button class="sw ${draft.accent_from_cover ? 'on' : ''}" onclick="appearanceStudioUpdate({accent_from_cover:${!draft.accent_from_cover}})"></button></div>${draft.accent_from_cover ? `<div class="as-setting as-range"><span><b>Intensidade</b><small>0% usa só o destaque; 100% a cor da capa.</small></span><label><input type="range" min="0" max="100" step="5" value="${intensity}" oninput="appearanceStudioRange('cover_accent_intensity',this.value,'asIntensity')"><output id="asIntensity">${intensity}%</output></label></div><div class="as-setting"><span><b>Corrigir contraste</b><small>Protege a leitura dos controles.</small></span><button class="sw ${draft.cover_accent_contrast !== false ? 'on' : ''}" onclick="appearanceStudioUpdate({cover_accent_contrast:${draft.cover_accent_contrast === false}})"></button></div>` : ''}</div><div class="as-tile"><h4>Cores de fundo</h4><p>Degradê atrás da moldura. Salva na hora, independente da base.</p><div class="as-swatches">${swatches}</div>${customColors}</div>`;
   } else {
-    const intensity = Math.max(0, Math.min(100, Number(draft.cover_accent_intensity ?? 100)));
-    const modes = [['theme', 'Do tema'], ...(S.config.os === 'windows' ? [['system', 'Do Windows']] : []), ['custom', 'Minha cor']];
-    $('#asContent').innerHTML = appearanceStudioHead('Destaque', 'Cor da capa, leitura e movimento. Aplica ao vivo.') + `<div class="as-setting"><span><b>Cor acompanha a capa</b><small>Usa a cor do jogo em foco.</small></span><button class="sw ${draft.accent_from_cover ? 'on' : ''}" onclick="appearanceStudioUpdate({accent_from_cover:${!draft.accent_from_cover}})"></button></div>${draft.accent_from_cover ? `<div class="as-setting as-range"><span><b>Intensidade</b><small>0% usa a cor do tema; 100% a cor da capa.</small></span><label><input type="range" min="0" max="100" step="5" value="${intensity}" oninput="appearanceStudioRange('cover_accent_intensity',this.value,'asIntensity')"><output id="asIntensity">${intensity}%</output></label></div><div class="as-setting"><span><b>Corrigir contraste</b><small>Protege a leitura dos controles.</small></span><button class="sw ${draft.cover_accent_contrast !== false ? 'on' : ''}" onclick="appearanceStudioUpdate({cover_accent_contrast:${draft.cover_accent_contrast === false}})"></button></div>` : ''}<div class="as-setting as-stack"><span><b>Cor de destaque</b><small>Base quando a capa não está em foco.</small></span>${appearanceStudioSeg(modes, draft.accent_mode || 'theme', 'appearanceStudioAccentMode')}${draft.accent_mode === 'custom' ? `<label class="as-color"><input type="color" value="${esc(draft.accent || cssVar('--accent'))}" oninput="appearanceStudioUpdate({accent:this.value},true,false)"><span>${esc(draft.accent || cssVar('--accent'))}</span></label>` : ''}</div><div class="as-setting"><span><b>Arte no topo dos detalhes</b><small>Desfocada, nítida ou desligada.</small></span><select class="sel" onchange="appearanceStudioUpdate({detail_art:this.value})"><option value="auto" ${draft.detail_art === 'auto' ? 'selected' : ''}>Desfocada</option><option value="sharp" ${draft.detail_art === 'sharp' ? 'selected' : ''}>Nítida</option><option value="off" ${draft.detail_art === 'off' ? 'selected' : ''}>Desligada</option></select></div><div class="as-setting"><span><b>Alto contraste</b><small>Reforça bordas e foco.</small></span><button class="sw ${draft.high_contrast ? 'on' : ''}" onclick="appearanceStudioUpdate({high_contrast:${!draft.high_contrast}})"></button></div><div class="as-setting"><span><b>Reduzir movimento</b><small>Desliga animações e paralaxe.</small></span><button class="sw ${draft.reduce_motion ? 'on' : ''}" onclick="appearanceStudioUpdate({reduce_motion:${!draft.reduce_motion},animations:${JSON.stringify(!draft.reduce_motion ? 'off' : 'light')}})"></button></div>`;
+    $('#asContent').innerHTML = appearanceStudioHead('Efeitos', 'Movimento e leitura. Aplica ao vivo.') + `<div class="as-setting as-stack"><span><b>Animações</b><small>Sobrepõe a escolha de animações sem apagá-la.</small></span>${appearanceStudioSeg([['full', 'Completas'], ['light', 'Leves'], ['off', 'Desligadas']], draft.animations || 'light', 'appearanceStudioAnim')}</div><div class="as-setting"><span><b>Reduzir movimento</b><small>Desliga animações e paralaxe, sem mexer na escolha acima.</small></span><button class="sw ${draft.reduce_motion ? 'on' : ''}" onclick="appearanceStudioUpdate({reduce_motion:${!draft.reduce_motion}})"></button></div><div class="as-setting"><span><b>Arte no topo dos detalhes</b><small>Desfocada, nítida ou desligada.</small></span><select class="sel" onchange="appearanceStudioUpdate({detail_art:this.value})"><option value="auto" ${draft.detail_art === 'auto' ? 'selected' : ''}>Desfocada</option><option value="sharp" ${draft.detail_art === 'sharp' ? 'selected' : ''}>Nítida</option><option value="off" ${draft.detail_art === 'off' ? 'selected' : ''}>Desligada</option></select></div><div class="as-setting"><span><b>Alto contraste</b><small>Reforça bordas e foco.</small></span><button class="sw ${draft.high_contrast ? 'on' : ''}" onclick="appearanceStudioUpdate({high_contrast:${!draft.high_contrast}})"></button></div>`;
   }
   const shot = $('#asPreviewShot'); if (shot) shot.src = appearanceStudioPreviewUrl(draft);
-  const caption = $('#asCaption'); if (caption) caption.textContent = `${appearancePresetTitle(draft.appearance_preset || 'custom')} · ${faceInfo(draft.face || DEFAULT_FACE).name || 'Padrão'}`;
+  const caption = $('#asCaption'); if (caption) caption.textContent = appearanceStudioStatus(draft);
 }
 function appearanceStudioPreset(id) {
-  const preset = APPEARANCE_PRESETS.find(p => p.id === id); if (preset) appearanceStudioUpdate(preset.patch, false);
+  const preset = APPEARANCE_PRESETS.find(p => p.id === id); if (!preset) return;
+  const patch = { ...preset.patch }; delete patch.accent; delete patch.accent_mode;
+  appearanceStudioUpdate(patch, false);
 }
 function appearanceStudioUpdate(patch, manual = true, rerender = true) {
   if (!S._appearanceDraft) return;
@@ -2354,19 +2368,19 @@ function appearanceStudioRange(key, value, outputId) {
   appearanceStudioUpdate({ [key]: number }, true, false);
   const out = document.getElementById(outputId); if (out) out.textContent = number + '%';
 }
+function appearanceStudioMode(m) {
+  const d = S._appearanceDraft || {};
+  if (String(d.theme || '').startsWith('file:')) return appearanceStudioUpdate({ theme_mode: m });
+  return appearanceStudioUpdate({ theme: m });
+}
+function appearanceStudioAnim(v) { appearanceStudioUpdate({ animations: v }); }
 function appearanceStudioFace(id) {
-  const draft = S._appearanceDraft || {}, previous = faceInfo(draft.face || DEFAULT_FACE);
-  const patch = { face: id, nav_layout: '' };
-  if (String(draft.theme || '').startsWith('file:')) patch.theme = 'system';
-  if (draft.accent && draft.accent === previous.accent) patch.accent = '';
-  appearanceStudioUpdate(patch);
+  const d = S._appearanceDraft || {};
+  appearanceStudioUpdate({ face: id, theme: appearanceStudioModeOf(d) });
 }
 function appearanceStudioTheme(id) {
-  const draft = S._appearanceDraft || {}, previous = (S.themes || []).find(t => t.id === draft.theme);
-  const patch = { theme: id };
-  if (previous && previous.accent && draft.accent === previous.accent) patch.accent = '';
-  if (String(id).startsWith('file:') && !draft.theme_mode) patch.theme_mode = draft.theme === 'dark' || draft.theme === 'light' ? draft.theme : 'system';
-  appearanceStudioUpdate(patch);
+  const d = S._appearanceDraft || {};
+  appearanceStudioUpdate({ theme: id, theme_mode: appearanceStudioModeOf(d) });
 }
 async function appearanceStudioAccentMode(mode) {
   const patch = { accent_mode: mode };

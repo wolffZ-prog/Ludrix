@@ -3481,7 +3481,20 @@
     "Usa a cor do jogo em foco.": "Uses the color of the game in focus.",
     "Base quando a capa não está em foco.": "Base when the cover is not in focus.",
     "0% usa a cor do tema; 100% a cor da capa.": "0% uses the theme color; 100% the cover color.",
-    "Protege a leitura dos controles.": "Protects the readability of controls."
+    "Protege a leitura dos controles.": "Protects the readability of controls.",
+    "Automática": "Automatic",
+    "Um clique muda base, modo e efeitos. Cor e temas importados ficam.": "One click changes base, mode and effects. Accent color and imported themes stay.",
+    "Uma por vez: face embutida ou tema importado.": "One at a time: built-in face or imported theme.",
+    "Não muda quando você troca de base.": "Does not change when you switch base.",
+    "Automática segue a face ou o tema. Minha cor fica salva mesmo trocando de base.": "Automatic follows the face or theme. My color is kept even when you switch base.",
+    "Cor da capa": "Cover color",
+    "Usa a cor do jogo em foco por cima do destaque.": "Uses the color of the focused game on top of the accent.",
+    "Vale com um jogo em foco.": "Applies with a game in focus.",
+    "Degradê atrás da moldura. Salva na hora, independente da base.": "Gradient behind the frame. Saves immediately, independent of the base.",
+    "0% usa só o destaque; 100% a cor da capa.": "0% uses only the accent; 100% the cover color.",
+    "Movimento e leitura. Aplica ao vivo.": "Motion and readability. Applies live.",
+    "Sobrepõe a escolha de animações sem apagá-la.": "Overrides the animation choice without erasing it.",
+    "Desliga animações e paralaxe, sem mexer na escolha acima.": "Turns off animations and parallax, without changing the choice above."
   },
   "patterns": [
     [

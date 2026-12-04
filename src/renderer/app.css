@@ -2264,7 +2264,7 @@ html:not([data-anim="off"]) .as-choice:hover,html:not([data-anim="off"]) .as-pre
 html:not([data-anim="off"]) .as-choice:active,html:not([data-anim="off"]) .as-preset:active,html:not([data-anim="off"]) .thcard:active{transform:scale(.98)}
 
 
-/* Estúdio de Aparência 4.5.6: cabeçalhos curtos, seletor segmentado, cores de fundo e destaque */
+/* Estúdio de Aparência: cabeçalhos curtos, seletor segmentado, cores de fundo e destaque */
 .astudio .as-head-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin:0 0 14px}
 .astudio .as-head-row h3{margin:0;font-size:18px}
 .astudio .as-hint{color:var(--muted);font-size:13px}
@@ -2289,3 +2289,11 @@ html:not([data-anim="off"]) .as-choice:active,html:not([data-anim="off"]) .as-pr
 .astudio .as-navbtn{transition:background .18s,color .18s,transform .15s}
 .astudio .as-navbtn:active{transform:scale(.98)}
 html[data-anim="off"] .astudio .as-navbtn,html[data-anim="off"] .astudio .as-swatch{transition:none}
+
+/* Estúdio 4.5.7: modo sempre visível, base única com selo ATIVA, subtítulos de seção */
+.astudio .as-modebar{margin-left:auto;margin-right:12px}
+.astudio .as-sub{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:18px 0 10px}
+.astudio .as-sub b{font-size:14px;letter-spacing:.02em}
+.astudio .as-choice{position:relative}
+.astudio .as-badge{position:absolute;top:10px;right:10px;padding:3px 8px;border-radius:999px;background:var(--accent);color:var(--bg);font-style:normal;font-size:10px;letter-spacing:.08em;font-weight:700}
+.astudio .as-choice.on{box-shadow:0 0 0 2px var(--accent)}

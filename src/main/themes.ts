@@ -448,6 +448,37 @@ function isZip(p: string) {
         return b[0] === 0x50 && b[1] === 0x4b && [0x0304, 0x0506, 0x0708].includes(b.readUInt16BE(2));
     } catch { return false; }
 }
+/** Lê o .lxtheme sem instalar nada: nome, autor, tipo e assinatura, para perguntar antes de instalar. */
+export function themePeek(file: string): any {
+    if (!exists(file))
+        return { error: 'Arquivo não encontrado' };
+    const stem = path.basename(file, path.extname(file));
+    if (path.extname(file).toLowerCase() === '.json') {
+        const t = readJsonBom(file);
+        return { name: t.name ?? stem, author: String(t.author || ''), face: String(t.face || ''), scheme: String(t.scheme || 'dark'), count: 1, official: false };
+    }
+    if (!isZip(file))
+        return { error: 'Isso não é um .lxtheme/.zip válido' };
+    if (fs.statSync(file).size > 80 * 1024 * 1024)
+        return { error: 'Arquivo de tema grande demais (máximo 80 MB)' };
+    let z: AdmZip;
+    try { z = new AdmZip(file); } catch { return { error: 'Isso não é um .lxtheme/.zip válido' }; }
+    const names = z.getEntries().filter((e) => !e.isDirectory).map((e) => e.entryName);
+    const tjs = names.filter((n) => n.split('/').pop()!.toLowerCase() === 'theme.json');
+    if (!tjs.length)
+        return { error: 'Esse arquivo não tem theme.json (esqueleto: <pasta-do-tema>/theme.json + extra.css + preview.png…)' };
+    const items: any[] = [];
+    for (const tj of tjs) {
+        let t: any;
+        try { t = JSON.parse(z.getEntry(tj)!.getData().toString('utf8').replace(/^\uFEFF/, '')); } catch { continue; }
+        if (t && typeof t === 'object') items.push(t);
+    }
+    if (!items.length)
+        return { error: 'Nenhum tema válido dentro do arquivo' };
+    const t = items[0];
+    return { name: t.name ?? stem, author: String(t.author || ''), face: String(t.face || ''), scheme: String(t.scheme || 'dark'), count: items.length, official: sign.isSigned(file) };
+}
+
 export function themeImportOne(file: string) {
     if (!exists(file))
         return { error: 'Arquivo não encontrado' };

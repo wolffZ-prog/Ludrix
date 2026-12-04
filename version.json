@@ -1,9 +1,9 @@
 {
-  "version": "4.5.6",
+  "version": "4.5.7",
   "channel": "stable",
   "date": "2026-12-03",
   "name": "LudrixHub",
-  "changelog": "Jogo fechado não fica mais como Jogando agora (regra do mesmo executável); Ajustes ocupa a moldura com o menu recolhido; Estúdio redesenhado com Cores de fundo; Temas instalados saem de Aparência; janela inicial maior.",
+  "changelog": "Estúdio com regras claras: modo fixo no topo, uma base por vez (face ou tema), cor de destaque que não some ao trocar de base, presets que mantêm sua cor, efeitos separados e cores de fundo só no Estúdio. Jogando agora por executável; README com capturas no source.",
   "patch_min": "4.0.19",
   "release": "full"
 }
