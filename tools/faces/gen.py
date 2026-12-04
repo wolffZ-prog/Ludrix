@@ -435,6 +435,35 @@ LAYOUTS = {
 
 SQUARE = '& #app *:not(svg):not(path):not(circle),& .modal *:not(svg),& .ctx *,& .pal *,& .toast *{border-radius:0}'
 
+# ---- faces 4.5.4 (variações novas, mesmos motores de cor, tipografia e decoração)
+face('lousa', 'Lousa', 'Verde-lousa fosco com giz branco nos destaques e painéis chapados; claro em papel-creme.', '#e9f2ea', 'panel', typ(SOFT, title_w=600),
+     dict(bg='#1c2622', pal=dark_pal('#1c2622', '#e9f2ea', ink='#eef4ef', ink2='#c4d0c8', ink3='#8a9a90', pnl='rgba(12,20,16,.6)', pnlh='rgba(12,20,16,.8)', fill='#e9f2ea', onfill='#1c2622', line='rgba(233,242,234,.22)', hair='rgba(233,242,234,.1)', br='rgba(233,242,234,.6)', blur=10)),
+     dict(bg='#ece9df', pal=light_pal('#ece9df', '#2e4a3a', ink='#1d2a22', ink2='#42524a', ink3='#6e7a72', pnl='rgba(255,255,255,.6)', pnlh='rgba(255,255,255,.85)', fill='#2e4a3a', onfill='#ffffff', blur=10)),
+     lambda: svg([grid('#e9f2ea', .05, 60)[1], frame('#e9f2ea', .18, 16, 1)], defs=grid('#e9f2ea', .05, 60)[0]),
+     lambda: svg([grid('#2e4a3a', .05, 60)[1], frame('#2e4a3a', .2, 16, 1)], defs=grid('#2e4a3a', .05, 60)[0]),
+     brand='LOUSA', sub='ANOTAÇÕES DE SALA\\\\A VERDE E GIZ', year='LSA/01', stamp='NOTA 00 · AULA\\\\00a0\\\\00a0+', swatch=(['#1c2622', '#e9f2ea'], ['#ece9df', '#2e4a3a']))
+
+face('cereja', 'Cereja', 'Vinho muito escuro com vermelho-cereja vivo nos controles e títulos grandes; claro em rosa-papel.', '#ff3b5c', 'editorial', typ(DISPLAY, title_w=900, title_tt='uppercase'),
+     dict(bg='#1a0b0f', pal=dark_pal('#1a0b0f', '#ff3b5c', ink='#fbeef1', ink2='#d9b8c0', ink3='#9a7a84', pnl='rgba(24,8,12,.62)', pnlh='rgba(24,8,12,.84)', fill='#ff3b5c', onfill='#ffffff', line='rgba(255,59,92,.28)', hair='rgba(255,59,92,.12)', br='rgba(255,59,92,.7)', blur=8)),
+     dict(bg='#f3e6e9', pal=light_pal('#f3e6e9', '#c81e3e', ink='#24080d', ink2='#4a2a31', ink3='#7a5a62', pnl='rgba(255,255,255,.6)', pnlh='rgba(255,255,255,.86)', fill='#c81e3e', onfill='#ffffff', blur=8)),
+     lambda: svg([grid('#ff3b5c', .05, 70)[1], corners('#ff3b5c', .7, 52, 18, 1.5)], defs=grid('#ff3b5c', .05, 70)[0]),
+     lambda: svg([grid('#c81e3e', .05, 70)[1], corners('#c81e3e', .6, 52, 18, 1.5)], defs=grid('#c81e3e', .05, 70)[0]),
+     brand='CEREJA', sub='COLEÇÃO DE CAPAS\\\\A VINHO E VERMELHO', year='CRJ/26', stamp='LOTE 00 · ROSA\\\\00a0\\\\00a0+', swatch=(['#1a0b0f', '#ff3b5c'], ['#f3e6e9', '#c81e3e']))
+
+face('oceano', 'Oceano', 'Azul-marinho profundo com linhas de maré em turquesa e painéis arredondados; claro em azul-névoa.', '#4fd1c5', 'panel', typ(ROUND, title_w=700),
+     dict(bg='#0a1a2e', pal=dark_pal('#0a1a2e', '#4fd1c5', ink='#e8f4fb', ink2='#b3cde0', ink3='#7b96ad', pnl='rgba(8,20,36,.6)', pnlh='rgba(8,20,36,.82)', fill='#4fd1c5', onfill='#06121f', line='rgba(79,209,197,.24)', hair='rgba(79,209,197,.1)', br='rgba(79,209,197,.6)', blur=12)),
+     dict(bg='#e4f0f4', pal=light_pal('#e4f0f4', '#0f7f78', ink='#0b1d28', ink2='#2f4b5a', ink3='#60798a', pnl='rgba(255,255,255,.58)', pnlh='rgba(255,255,255,.84)', fill='#0f7f78', onfill='#ffffff', blur=12)),
+     lambda: svg([hairlines('#4fd1c5', .10)[1]], defs=hairlines('#4fd1c5', .10)[0]),
+     lambda: svg([hairlines('#0f7f78', .10)[1]], defs=hairlines('#0f7f78', .10)[0]),
+     brand='OCEANO', sub='BIBLIOTECA DE MARÉ\\\\A AZUL E TURQUESA', year='OCN/26', stamp='MARÉ 00 · ALTA\\\\00a0\\\\00a0+', swatch=(['#0a1a2e', '#4fd1c5'], ['#e4f0f4', '#0f7f78']))
+
+face('concreto', 'Concreto', 'Cinza de concreto com aço claro nos destaques, quadros finos e tipografia técnica; claro em cinza-pedra.', '#c0c6cf', 'editorial', typ(TECH, title_w=700),
+     dict(bg='#2a2b2e', pal=dark_pal('#2a2b2e', '#c0c6cf', ink='#eceef1', ink2='#c2c7ce', ink3='#858b94', pnl='rgba(30,31,34,.6)', pnlh='rgba(30,31,34,.82)', fill='#c0c6cf', onfill='#1e1f22', line='rgba(192,198,207,.22)', hair='rgba(192,198,207,.1)', br='rgba(192,198,207,.6)', blur=8)),
+     dict(bg='#d9dbde', pal=light_pal('#d9dbde', '#4a5160', ink='#171a1f', ink2='#3c424d', ink3='#666d79', pnl='rgba(255,255,255,.56)', pnlh='rgba(255,255,255,.82)', fill='#4a5160', onfill='#ffffff', blur=8)),
+     lambda: svg([grid('#c0c6cf', .05, 48)[1], frame('#c0c6cf', .2, 14, 1)], defs=grid('#c0c6cf', .05, 48)[0]),
+     lambda: svg([grid('#4a5160', .05, 48)[1], frame('#4a5160', .2, 14, 1)], defs=grid('#4a5160', .05, 48)[0]),
+     brand='CONCRETO', sub='ACERVO TÉCNICO\\\\A CINZA E AÇO', year='CNC/26', stamp='PEÇA 00 · REV\\\\00a0\\\\00a0+', swatch=(['#2a2b2e', '#c0c6cf'], ['#d9dbde', '#4a5160']))
+
 def esc_css(s):
     return s.replace('"', '\\"')
 

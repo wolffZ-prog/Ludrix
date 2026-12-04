@@ -327,8 +327,9 @@ class Store {
         [18, { face: 'arquivo', nav_layout: '' }],
         [19, {}],
         [20, { detail_art: 'auto' }],
+        [21, { nav_layout: '' }],
     ];
-    static OVERLAY_LOOK = 20;
+    static OVERLAY_LOOK = 21;
     writeOverlay() {
         if (!this.profiles.active)
             return;
@@ -543,6 +544,7 @@ class Store {
             [18, () => { this.config.face = 'arquivo'; this.config.nav_layout = ''; }],
             [19, () => { if (['padrao', 'vidro'].includes(String(this.config.face))) this.config.face = 'arquivo'; }],
             [20, () => { this.config.detail_art = 'auto'; }],
+            [21, () => { this.config.nav_layout = ''; }],
         ];
         for (const [target, fn] of (steps as any)) {
             if (Number(this.config.look || 0) < target) {

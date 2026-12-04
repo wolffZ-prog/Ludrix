@@ -1,9 +1,9 @@
 {
-  "version": "4.5.2",
+  "version": "4.5.4",
   "channel": "stable",
   "date": "2026-12-03",
   "name": "LudrixHub",
-  "changelog": "Ícone em degradê roxo no app e no modo console; removida a opção Barra de navegação de Aparência.",
+  "changelog": "Estúdio de Aparência mais limpo, com janela cheia, 36 faces e presets novos; temas instalados saem da aba Aparência.",
   "patch_min": "4.0.19",
   "release": "full"
 }

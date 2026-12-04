@@ -1,5 +1,18 @@
 # Changelog
 
+## 4.5.4 — 2026-12-03 (Estúdio de Aparência)
+
+- **Estúdio ocupa a janela inteira**, no tamanho da moldura do app, com textos mais curtos.
+- **Temas instalados saem de Aparência.** Tudo fica no Estúdio, que agora também tem o botão Importar .lxtheme.
+- **36 faces** no Estúdio (eram 2 na lista). As novas: Lousa, Cereja, Oceano e Concreto, além das que já estavam no gerador.
+- **Presets novos:** Papel, Neon e Sala de TV.
+- **CI corrigido:** `npm run test:unit` compila antes de testar. Antes o CI falhava porque os testes procuravam `dist/`, que só existe depois do build.
+- Textos novos com tradução em inglês.
+
+## 4.5.3 — 2026-12-03 (correção da barra de navegação)
+
+- Corrige a configuração já salva da barra de navegação: quem tinha escolhido uma barra (lateral, no alto, embaixo etc.) volta ao layout do tema. A opção já tinha saído da tela na 4.5.2, mas o valor salvo continuava valendo.
+
 ## 4.5.2 — 2026-12-03 (ícone roxo)
 
 - **Ícone em degradê roxo.** O ícone do app e o do modo console ganharam fundo roxo, e os .ico do Windows foram refeitos com os mesmos tamanhos.

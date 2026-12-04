@@ -3436,7 +3436,26 @@
     "Nenhuma opção reconhecida no preset.": "No recognized option in the preset.",
     "Preset colado. Confirme para salvar.": "Preset pasted. Confirm to save.",
     "Tamanho de tudo": "Size of everything",
-    "Aumenta letras, botões, capas e layout juntos. Use se a tela parecer pequena": "Enlarges text, buttons, covers and layout together. Use it if the screen looks small"
+    "Aumenta letras, botões, capas e layout juntos. Use se a tela parecer pequena": "Enlarges text, buttons, covers and layout together. Use it if the screen looks small",
+    "Presets": "Presets",
+    "Faces": "Faces",
+    "Um clique muda face, tema, movimento e capas. Ajuste depois.": "One click changes face, theme, motion and covers. Adjust later.",
+    "Escolha e confirme para salvar.": "Choose and confirm to save.",
+    "Modo e temas importados. Para trazer um tema novo, use Importar.": "Mode and imported themes. To bring in a new theme, use Import.",
+    "Importar .lxtheme": "Import .lxtheme",
+    "Nenhum tema importado ainda.": "No imported theme yet.",
+    "Papel": "Paper",
+    "Claro e limpo, com superfícies brancas e leitura direta.": "Light and clean, with white surfaces and direct reading.",
+    "Escuro com brilho de destaque, para quem gosta de cor forte.": "Dark with glowing highlights, for people who like strong color.",
+    "Sala de TV": "TV room",
+    "Telas grandes e poucos detalhes, pensado para ver de longe.": "Large screens and few details, made to be seen from a distance.",
+    "Lousa": "Chalkboard",
+    "Cereja": "Cherry",
+    "Concreto": "Concrete",
+    "Verde-lousa fosco com giz branco nos destaques e painéis chapados; claro em papel-creme.": "Matte chalkboard green with white chalk highlights and flat panels; light in cream paper.",
+    "Vinho muito escuro com vermelho-cereja vivo nos controles e títulos grandes; claro em rosa-papel.": "Very dark wine with bright cherry red controls and large titles; light in pink paper.",
+    "Azul-marinho profundo com linhas de maré em turquesa e painéis arredondados; claro em azul-névoa.": "Deep navy with turquoise tide lines and rounded panels; light in mist blue.",
+    "Cinza de concreto com aço claro nos destaques, quadros finos e tipografia técnica; claro em cinza-pedra.": "Concrete grey with light steel highlights, thin frames and technical type; light in stone grey."
   },
   "patterns": [
     [
