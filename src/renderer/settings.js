@@ -150,7 +150,6 @@ async function renderSettings(fresh) {
     ${c.discord_enabled ? `<div class="frow"><div class="l"><b>ID do aplicativo</b><span>${help('O Discord exige um "aplicativo" para mostrar a atividade. É grátis e leva um minuto: entre em discord.com/developers/applications, clique em New Application, dê o nome LudrixHub e copie o Application ID. O nome do aplicativo é o que aparece em "Jogando".')} ${c.discord_status && c.discord_status.connected ? '<span style="color:var(--green2)">conectado ao Discord</span>' : c.discord_status && c.discord_status.error ? `<span style="color:var(--amber)">${esc(c.discord_status.error)}</span>` : 'Cole o Application ID (só números).'}</span></div><input class="mi" value="${esc(c.discord_app_id || '')}" placeholder="ex.: 1234567890123456789" inputmode="numeric" style="width:220px;min-width:120px;flex:1" onchange="setCfg({discord_app_id:this.value.replace(/\\D/g,'')}).then(()=>discordTest())"><button class="btn s sm" onclick="discordTest()">Testar</button><button class="btn s sm" onclick="api.post('/api/open_url',{url:'https://discord.com/developers/applications'})">${I.ext} Criar aplicativo</button></div>` : ''}`]),
     controle: () => sec('controle', 'Controle', [`
     ${sw('gamepad_enabled', 'Navegar com controle', 'Direcional ou analógico move, A abre, B volta, X abre o menu de opções, Y busca, LB/RB trocam de aba, LT/RT ou analógico direito rolam a página, Start joga o jogo em foco, Back volta à Biblioteca. Em listas e controles deslizantes, A entra no ajuste e o direcional muda o valor')}
-    ${sw('gamepad_wake', 'Controle chama o launcher', 'Ao conectar um controle, ou segurar o botão Guide/Xbox por 1 s, o launcher sai da bandeja e vem para a frente. Mantém um monitor leve do controle enquanto o Ludrix estiver aberto')}
     <div class="frow"><div class="l"><b>Testar controle</b><span>Mostra na hora cada botão e analógico que você mexer; serve para conferir se o controle está sendo lido</span></div><button class="btn s sm" onclick="gpTester()">${I.gamepad} Testar</button></div>`], { adv: [`
     <div class="frow"><div class="l"><b>Velocidade do cursor</b><span>Ritmo de repetição ao segurar o direcional. "Lento" é o mais preciso</span></div>
       ${cfgSel('gamepad_speed', [['slow', 'Lento'], ['normal', 'Normal'], ['fast', 'Rápido']], c.gamepad_speed || 'normal')}</div>`] }),
@@ -257,7 +256,7 @@ const TAB_KEYS = {
   general: ['start_menu', 'file_assoc', 'win_notify', 'tray_enabled', 'tray_sleep', 'close_action', 'hotkey_enabled', 'popups', 'notify_sound', 'ui_sounds', 'ui_sounds_level', 'keymap'],
   appearance: ['appearance_preset', 'fx_scanlines', 'fx_grain', 'card_radius', 'card_tilt', 'focus_ring', 'accent_from_cover', 'cover_accent_intensity', 'cover_accent_contrast', 'sofa_zoom', 'app_zoom', 'theme', 'theme_mode', 'face', 'accent', 'glass_alpha', 'theme_schedule', 'theme_light_from', 'theme_light_to', 'frameless', 'status_position', 'clock', 'layout', 'nav', 'nav_hidden', 'nav_order', 'rail_icons', 'ui_scale', 'card_size', 'density', 'acrylic', 'animations', 'fx_type', 'fx_intensity', 'glass', 'card_hover', 'reduce_motion', 'parallax', 'high_contrast'], 
   library: ['home_spot', 'fav_first', 'game_backdrop', 'backdrop_blur', 'backdrop_dim', 'cover_slideshow', 'cover_slideshow_secs', 'view_mode', 'group_by', 'card_ribbons', 'card_origin', 'card_playtime', 'detail_art', 'auto_metadata', 'web_covers', 'auto_rename', 'watch_dirs', 'auto_scan_dirs'],
-  play: ['discord_enabled', 'after_launch', 'launch_splash', 'pause_downloads_playing', 'nav_hide_playing', 'crash_watch', 'crash_mute', 'save_auto_backup', 'emu_no_ask', 'gamepad_enabled', 'gamepad_speed', 'gamepad_wake'],
+  play: ['discord_enabled', 'after_launch', 'launch_splash', 'pause_downloads_playing', 'nav_hide_playing', 'crash_watch', 'crash_mute', 'save_auto_backup', 'emu_no_ask', 'gamepad_enabled', 'gamepad_speed'],
   store: ['hero_enabled', 'store_hide_installed', 'store_auto_refresh', 'store_notify_new', 'taskbar_progress', 'keep_archive', 'concurrent_downloads', 'dl_max_down', 'dl_schedule', 'dl_from', 'dl_to', 'shortcut_ask', 'repack_auto_open', 'torrent_max_down', 'torrent_max_up', 'torrent_seed_after'],
   system: ['bg_warmup', 'update_auto_check', 'auto_backup', 'auto_backup_dir', 'backup_dir'],
 };
@@ -368,10 +367,23 @@ function reloadTheme() { currentTheme = null; applyTheme(); }
 async function themeExport(id, fmt) { const r = await api.post('/api/theme/export', { id, format: fmt || 'lxtheme' }); if (r.error) return toast('err', 'Não foi possível concluir', r.error); toast('ok', 'Tema exportado', r.path, [{ label: 'Abrir pasta', fn: () => openPath(r.path.replace(/[\\/][^\\/]*$/, '')) }]); }
 function themeMenu(id, x, y) {
   const t = (S.themes || []).find(t => t.id === id) || {}; const items = [{ label: 'Aplicar', icon: 'check', fn: () => pickTheme(id) }];
-  if (id.startsWith('file:')) items.push({ sep: true },
+  if (id.startsWith('file:')) items.push({ sep: true }, { label: 'Editar', icon: 'edit', fn: () => themeEdit(id) },
     { label: 'Exportar', icon: 'ext', sub: [{ label: '.lxtheme', hint: 'oficial', fn: () => themeExport(id, 'lxtheme') }, { label: '.zip', hint: 'mesmo esqueleto', fn: () => themeExport(id, 'zip') }] },
     { sep: true }, { label: 'Apagar', icon: 'trash', danger: true, fn: () => themeDelete(id, t.name || id) });
   showCtx(items, x, y);
+}
+function themeEdit(id) {
+  const t = (S.themes || []).find(x => x.id === id); if (!t) return;
+  const dark = t.scheme !== 'light';
+  const mode = t.face ? '' : `<label class="ml">Modo</label><select class="sel" id="tvScheme"><option value="dark" ${dark ? 'selected' : ''}>Escuro</option><option value="light" ${dark ? '' : 'selected'}>Claro</option></select>`;
+  modal({ title: 'Editar tema', html: `<label class="ml">Nome</label><input class="mi" id="tvName" value="${esc(t.name || '')}"><label class="ml">Autor</label><input class="mi" id="tvAuthor" value="${esc(t.author || '')}">${mode}`, ok: 'Salvar', onOk: async () => {
+    const name = document.getElementById('tvName').value.trim(); if (!name) return toast('err', 'Nome vazio', 'Dê um nome ao tema.');
+    const data = { id, name, author: document.getElementById('tvAuthor').value.trim() };
+    const sc = document.getElementById('tvScheme'); if (sc) data.scheme = sc.value;
+    const r = await api.post('/api/theme/save', data); if (r.error) return toast('err', 'Não foi possível concluir', r.error);
+    S.themes = await api.get('/api/themes/full'); if (S.config.theme === id) reloadTheme(); renderSettings(true);
+    appearanceStudioThemesChanged(); toast('ok', 'Tema salvo', name);
+  } });
 }
 async function themeImport() {
   if (S.config.native) { const r = await api.post('/api/theme/import', {}); if (r.error) return toast('err', 'Não foi possível concluir', r.error); if (r.ok) { toast('ok', r.count > 1 ? 'Temas importados' : 'Tema importado', r.name || ''); renderSettings(true); } return; }
@@ -381,8 +393,11 @@ function themeDeleteAll() {
   const ids = (S.themes || []).filter(t => t.id && t.id.startsWith('file:')).map(t => t.id); if (!ids.length) return;
   modal({ title: `Apagar os ${ids.length} temas importados?`, text: 'As pastas deles em themes serão removidas. Os temas Escuro e Claro continuam. É possível importar de novo depois.', ok: 'Apagar todos', danger: true, onOk: async () => {
     for (const id of ids) await api.post('/api/theme/delete', { id });
-    if (ids.includes(S.config.theme)) { S.config.theme = 'dark'; await setCfg({ theme: 'dark' }); }
-    S.themes = await api.get('/api/themes/full'); reloadTheme(true); renderSettings(true); if (S._appearanceDraft) { if (String(S._appearanceDraft.theme || '').startsWith('file:')) S._appearanceDraft.theme = 'system'; appearanceStudioRender(); } toast('ok', 'Temas apagados', pl(ids.length, 'tema', 'temas'));
+    S.config = await api.get('/api/config');
+    S.themes = await api.get('/api/themes/full'); reloadTheme(true); renderSettings(true); appearanceStudioThemesChanged(ids); toast('ok', 'Temas apagados', pl(ids.length, 'tema', 'temas'));
   } });
 }
-function themeDelete(id, name) { modal({ title: `Apagar o estilo "${name}"?`, text: 'A pasta dele em themes será removida. É possível importar de novo depois.', ok: 'Apagar', danger: true, onOk: async () => { await api.post('/api/theme/delete', { id }); if (S.config.theme === id) S.config.theme = 'system'; reloadTheme(true); renderSettings(true); } }); }
+function themeDelete(id, name) { modal({ title: `Apagar o estilo \"${name}\"?`, text: 'A pasta dele em themes será removida. É possível importar de novo depois.', ok: 'Apagar', danger: true, onOk: async () => {
+  const r = await api.post('/api/theme/delete', { id }); if (r.error) return toast('err', 'Não foi possível concluir', r.error);
+  S.config = await api.get('/api/config'); S.themes = await api.get('/api/themes/full'); reloadTheme(true); renderSettings(true); appearanceStudioThemesChanged([id]); toast('ok', 'Tema apagado', name);
+} }); }

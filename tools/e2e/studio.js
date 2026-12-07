@@ -74,7 +74,7 @@ async function main() {
     check('menu lateral não contém conteúdo', layout.navCards === 0, `${layout.navCards} elementos no menu`);
     check('conteúdo começa depois do menu', layout.contentLeft >= layout.navRight - 1, `content ${layout.contentLeft} / nav ${layout.navRight}`);
 
-    for (const sec of ['faces', 'accent', 'effects']) {
+    for (const sec of ['faces', 'accent', 'effects', 'themes']) {
       await page.evaluate((s) => appearanceStudioSection(s), sec);
       await sleep(300);
       await page.screenshot({ path: path.join(SHOTS, `02-${sec}.png`) });
@@ -144,6 +144,56 @@ async function main() {
     await sleep(200);
     const pressed = await page.evaluate(() => [...document.querySelectorAll('#asContent .as-preset')].map(b => b.getAttribute('aria-pressed')));
     check('cartões de preset têm aria-pressed', pressed.length > 0 && pressed.every(v => v === 'true' || v === 'false'), pressed.join(','));
+
+    // aba Temas: salvar, aplicar, editar, apagar e apagar todos (com modal de confirmação)
+    const modalOk = async (wait) => { await page.waitForSelector('#mIn, #mOk', { timeout: 5000 }); if (wait) await page.fill('#mIn', wait); await page.click('#mOk'); await sleep(800); };
+    await page.evaluate(() => { appearanceStudioSection('themes'); });
+    await sleep(300);
+    const themesTitle = await page.evaluate(() => document.querySelector('#asContent h3')?.textContent || '');
+    check('aba Temas renderiza', themesTitle === 'Temas', themesTitle);
+    await page.screenshot({ path: path.join(SHOTS, '06-themes.png') });
+    await page.evaluate(() => appearanceStudioSaveTheme());
+    await modalOk('Teste E2E');
+    const saved = await page.evaluate(() => (S.themes || []).find(t => t.id && t.id.startsWith('file:') && t.name === 'Teste E2E') || null);
+    check('salvar aparência cria tema importável', !!saved, saved ? saved.id : 'nenhum tema');
+    if (saved) {
+      const rows = await page.evaluate(() => document.querySelectorAll('#asContent .as-theme-row').length);
+      check('aba Temas lista o tema salvo', rows >= 1, `${rows} linhas`);
+      const accBefore = await page.evaluate(() => S._appearanceDraft.accent);
+      await page.evaluate((t) => appearanceStudioTheme(t), saved.id);
+      await sleep(300);
+      const applied = await page.evaluate(() => ({ theme: S._appearanceDraft.theme, accent: S._appearanceDraft.accent }));
+      check('aplicar tema importado troca a base', applied.theme === saved.id, applied.theme);
+      check('aplicar tema mantém a cor de destaque', applied.accent === accBefore, `${applied.accent} vs ${accBefore}`);
+      await page.evaluate((t) => themeEdit(t), saved.id);
+      await page.waitForSelector('#tvName', { timeout: 5000 });
+      await page.fill('#tvName', 'Teste E2E 2');
+      await page.click('#mOk');
+      await sleep(800);
+      const renamed = await page.evaluate((t) => (S.themes || []).find(x => x.id === t)?.name || '', saved.id);
+      check('editar tema grava o novo nome', renamed === 'Teste E2E 2', renamed);
+      check('editar tema mantém a base aplicada', await page.evaluate(() => S._appearanceDraft.theme) === saved.id);
+      await page.evaluate((t) => themeDelete(t, 'Teste E2E 2'), saved.id);
+      await modalOk(null);
+      const gone = await page.evaluate((t) => !(S.themes || []).some(x => x.id === t), saved.id);
+      check('apagar tema tira ele da lista', gone);
+      const reset = await page.evaluate(() => S._appearanceDraft.theme);
+      check('apagar o tema em uso devolve a base ao Sistema', reset === 'system', reset);
+    }
+    await page.evaluate(async () => {
+      await api.post('/api/theme/save', { name: 'Lote A', scheme: 'dark', accent: '#224466' });
+      await api.post('/api/theme/save', { name: 'Lote B', scheme: 'light', accent: '#446622' });
+      S.themes = await api.get('/api/themes/full');
+      appearanceStudioRender();
+      themeDeleteAll();
+    });
+    await modalOk(null);
+    const leftover = await page.evaluate(() => (S.themes || []).filter(t => t.id && t.id.startsWith('file:')).length);
+    check('apagar todos remove todos os temas importados', leftover === 0, `${leftover} restantes`);
+    await page.evaluate(() => appearanceStudioSection('themes'));
+    await sleep(200);
+    const emptyHint = await page.evaluate(() => /Nenhum tema importado/.test(document.querySelector('#asContent')?.textContent || ''));
+    check('aba Temas mostra o vazio depois de apagar todos', emptyHint);
 
     // janela pequena: rodapé e prévia não estouram a tela
     await page.setViewportSize({ width: 760, height: 620 }).catch(() => { });

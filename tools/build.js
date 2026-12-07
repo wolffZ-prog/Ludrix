@@ -304,7 +304,7 @@ class ZipOut {
             if (it.buf)
                 zip.addBuffer(it.buf, n, { mtime: new Date(), mode: 0o100644 });
             else
-                zip.addFile(it.src, n, { mode: n.endsWith('.sh') || /\/(Ludrix|chrome-sandbox|chrome_crashpad_handler|ludrix-gamepad)$/.test(n) ? 0o100755 : 0o100644 });
+                zip.addFile(it.src, n, { mode: n.endsWith('.sh') || /\/(Ludrix|chrome-sandbox|chrome_crashpad_handler)$/.test(n) ? 0o100755 : 0o100644 });
         }
         if (seed) {
             const c = mod('crypto.js');
@@ -573,7 +573,7 @@ function cmdCheck() {
             }
     if (!changelogFor(version()))
         problems.push(`CHANGELOG.md sem a seção ## ${version()}`);
-    for (const f of ['Ludrix.exe', 'LudrixConsole.exe', 'ludrix-gamepad.exe'])
+    for (const f of ['Ludrix.exe', 'LudrixConsole.exe', 'ludrix-procs.exe'])
         if (!fs.existsSync(path.join(ROOT, 'src', 'main', 'assets', 'bin', f)))
             problems.push(`falta src/main/assets/bin/${f} (tools/native/build.sh)`);
     if (problems.length) {

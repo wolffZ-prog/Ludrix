@@ -451,7 +451,6 @@ export class Catalog {
             config: this.be.publicConfig(), faces: themes.faces(), custom: this.be.custom(),
             torrent_available: torrentMod.available(), torrent_engine: torrentMod.engine(),
             sessions: this.be.sessions.status(),
-            gamepad: this.be.gamepad ? this.be.gamepad.status() : { available: false, connected: 0 },
         };
     }
     private payloadBody(): any {

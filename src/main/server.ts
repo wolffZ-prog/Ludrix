@@ -574,6 +574,8 @@ async function routePost(req, res, p, _q, be, getWindow) {
         return sendJson(res, be.themeDelete(b.id));
     if (p === '/api/theme/export')
         return sendJson(res, be.themeExport(b.id, b.format || 'lxtheme'));
+    if (p === '/api/theme/save')
+        return sendJson(res, be.themeSave(b));
     if (p === '/api/custom/set')
         return sendJson(res, be.customSet(b));
     if (p === '/api/custom/reset')

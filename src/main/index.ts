@@ -13,7 +13,6 @@ import * as diagMod from './diag';
 import * as server2 from './server2';
 import * as trayMod from './tray';
 import * as notifyMod from './notify';
-import * as gamepadMod from './gamepad';
 import * as imgdecode from './imgdecode';
 let win = null;
 let backend = null;
@@ -400,7 +399,6 @@ function quitApp() {
     quitting = true;
     allowClose = true;
     setTimeout(() => { log.warn('saída forçada'); process.exit(0); }, 6000).unref();
-    backend?.gamepad?.stop();
     trayMod.destroy();
     electron.app.quit();
 }
@@ -711,20 +709,6 @@ async function main() {
         setTimeout(() => { for (const f of new Set(files)) void handleFileArg(f); for (const u of new Set(urls)) handleUrlArg(u); }, 2500);
     }
     setTimeout(() => backend?.autostartSync(), 1500);
-    if (!CONSOLE) {
-        try {
-            backend.gamepad = new gamepadMod.GamepadWatcher(backend.store, (why) => {
-                showWindow();
-                runJs(`window.onGamepadWake && onGamepadWake('${why}')`);
-            });
-            gamepadMod.setWatcher(backend.gamepad);
-            if (backend.store.config.gamepad_wake)
-                backend.gamepad.start();
-        }
-        catch (e: any) {
-            log.warn('gamepad: %s', e?.message || e);
-        }
-    }
     if (process.env.LUDRIX_SCREENSHOT) {
         setTimeout(async () => {
             try {

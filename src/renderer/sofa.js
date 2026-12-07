@@ -150,6 +150,7 @@ const SOFA = (() => {
   };
   const poll = () => {
     st.loop = 0;
+    if (document.hidden || !document.hasFocus()) return;
     const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
     if (!pads.length) return;
     const now = performance.now();
@@ -174,6 +175,7 @@ const SOFA = (() => {
   };
   const ensure = () => { if (!st.loop) st.loop = setTimeout(poll, 0); };
   window.addEventListener('gamepadconnected', ensure);
+  window.addEventListener('focus', ensure);
   window.addEventListener('gamepaddisconnected', () => { const pads = [...navigator.getGamepads()].filter(Boolean); if (!pads.length) off(); });
   document.addEventListener('mousemove', e => { if (!st.on) return; st.mouse += Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0); if (st.mouse > 40) off(); }, { passive: true });
   document.addEventListener('mousedown', () => off(), { passive: true });

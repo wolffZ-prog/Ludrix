@@ -185,7 +185,6 @@ const DEFAULT_CONFIG = {
     sofa_zoom: 1.15,
     app_zoom: 100,
     nav_layout: 'top',
-    gamepad_wake: false,
     mods_dir: '',
     update_feed: '',
     update_auto_check: true,

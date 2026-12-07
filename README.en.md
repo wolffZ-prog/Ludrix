@@ -1,27 +1,26 @@
 <p align="center">
-  <img src="docs/img/ludrix-256.png" width="128" alt="LudrixHub">
+  <img src="docs/img/ludrix-256.png" width="120" alt="Ludrix">
 </p>
 
-<h1 align="center">LudrixHub</h1>
+<h1 align="center">Ludrix</h1>
 
 <p align="center">
-  A portable game launcher for Windows.<br>
-  Library, emulators and Store in one place — no account, no installer, nothing running in the background.
+  <b>Your game library, on one screen.</b><br>
+  PC games, emulators and quick-play games together. Portable, no account, nothing running hidden.
 </p>
 
 <p align="center">
-  <a href="https://github.com/wolffZ-prog/Ludrix/releases/latest"><img alt="Version" src="https://img.shields.io/github/v/release/wolffZ-prog/Ludrix?label=version&color=5c6b82"></a>
-  <a href="https://github.com/wolffZ-prog/Ludrix/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/wolffZ-prog/Ludrix/total?color=5c6b82"></a>
-  <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-5c6b82">
-  <img alt="Electron" src="https://img.shields.io/badge/Electron-44-5c6b82">
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/wolffZ-prog/Ludrix?color=5c6b82"></a>
+  <a href="https://github.com/wolffZ-prog/Ludrix/releases/latest"><img alt="Versão" src="https://img.shields.io/github/v/release/wolffZ-prog/Ludrix?label=vers%C3%A3o&color=7c4dff"></a>
+  <a href="https://github.com/wolffZ-prog/Ludrix/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/wolffZ-prog/Ludrix/total?color=7c4dff"></a>
+  <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-7c4dff">
+  <img alt="Electron" src="https://img.shields.io/badge/Electron-44-7c4dff">
+  <a href="LICENSE"><img alt="Licença" src="https://img.shields.io/github/license/wolffZ-prog/Ludrix?color=7c4dff"></a>
 </p>
 
 <p align="center">
   <a href="#download">Download</a> ·
-  <a href="#what-ludrix-does">What it does</a> ·
+  <a href="#highlights">Highlights</a> ·
   <a href="#appearance-and-the-studio">Appearance</a> ·
-  <a href="#screenshots">Screenshots</a> ·
   <a href="#game-sources">Sources</a> ·
   <a href="#build">Build</a> ·
   <a href="docs/">Documentation</a> ·
@@ -29,7 +28,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/capturas/biblioteca.jpg" width="900" alt="LudrixHub library">
+  <img src="docs/img/capturas/biblioteca.png" width="960" alt="Ludrix library">
 </p>
 
 ---
@@ -48,84 +47,102 @@ Latest version: **[Releases](https://github.com/wolffZ-prog/Ludrix/releases/late
 
 Requirements: Windows 10 or 11, 64-bit. No account, login, WebView2 or installation — the runtime ships inside the folder.
 
-## What Ludrix does
-
-- **One library.** PC games, ROMs and quick games (Flash/HTML5) appear together, in an alphabetical grid with letter dividers, covers, categories and combinable filters. Tabs at the top (Library, Store, Emulators…), search beside them, and every cover shows system, year and last played. One click on a cover opens the side panel with Play, playtime, folder and genres; double-click opens the details.
-- **A Store fed by sources.** No catalog is built in. The Store only shows what the `.json` lists, websites, archive.org collections, GitHub repositories or local folders added by the user offer. Direct download, file hosts and torrents (no DHT, UPnP or NAT-PMP).
-- **Ready-made emulators.** Systems and emulators are catalogued, installed from the official site with one click and kept inside the Ludrix folder. ROMs enter the Library with covers and open in the emulator chosen for that system.
-- **Reliable play session.** "Playing now" shows while the game runs and goes away when it closes. Services and tools from other programs in the game's folder don't keep the session open.
-- **Controlled motion.** Screens, buttons and cards have short transitions. Under **Appearance › Effects** you choose Full, Light or Off; "Reduce motion" turns everything off.
-- **Local profiles.** Each person has their own theme, appearance and preferences; the library, covers, saves and downloads are shared. No password: on opening, Ludrix asks who is playing (optional), and switching lives in the avatar on the bar.
-- **Navigation bar your way.** Top (default), icons-only side bar, side bar with labels, bottom, or **floating**: separate from the content, with rounded corners.
-- **Full-frame Settings.** When you open Settings, the side menu collapses and the page fills the whole frame. The arrow in the top-left corner (or Esc) takes you back to where you came from.
-- **Fast on HDDs.** The library opens from a cold cache while the disk wakes up; the integrity check runs afterwards without holding the screen. An optional script (`Ludrix-HDD.ps1`) tunes Windows for mechanical drives without touching your data.
-- **Predictable.** Games, emulators and downloads stay in the program folder; settings, library, copied saves, themes and backups stay in `%APPDATA%\.ludrixdata` (or in `data/` inside the folder if a `portable.txt` exists). Nothing in the registry; nothing runs after you quit. **One-click backup**: Settings › System › Backup creates a zip of everything that is yours and restores it.
-- **Portuguese (Brazil) and English**, with everything added arriving in both languages at once.
-
-**Library, in detail**
-- Imports from Playnite, Steam, Epic, GOG, Ubisoft Connect, EA app, Battle.net, Amazon Games, itch.io, Heroic, ES-DE, LaunchBox, Pegasus and Windows shortcuts. Names typed by the user are never changed.
-- Covers, background art, description, year, developer, screenshots and requirements fetched automatically (Steam, GOG, Wikipedia, Wikidata — no API key), with a list of candidates to pick the right game. Everything is editable.
-- Status (planned, playing, completed, 100 %, on hold, dropped), rating from 1 to 10, favorites, tags (`tag:` in search), collections and groups. Prefix search: `dev:`, `ano:`, `gen:`, `sis:`, `origem:`, `tag:`.
-- Right-click any game: play, open folder, change cover, mods, saves, desktop shortcut, verify files, move the game folder, Requirements × PC.
-- Duplicates are detected and never shown twice. Automatic save backups. Export/import the whole library in one file; export to Steam.
-- Controller navigation (couch mode), a random game picker, cover slideshow, configurable keyboard shortcuts, optional Discord Rich Presence.
-
-**Store by sources**
-- Sources accepted under **Store → Sources**: `.json` list (`ludrix-pack/1`), website page, archive.org collection or item, GitHub repository, local folder, Hydra-format lists.
-- Staged downloads, pause, scheduling, queue with history. Extracts `.zip`/`.7z`/`.rar`, runs installers, mounts disk images and asks before creating shortcuts.
-
-**Central**
-- Dependencies almost every game needs (Visual C++, DirectX, .NET, PhysX…): detects what is missing and installs in batch. Minecraft: detects the official launcher and alternatives. Disk space per folder.
-
-**Console mode**
-- A separate executable (`LudrixConsole.exe`) for TV and controllers: large covers, analog/D-pad navigation, the same tabs as the launcher.
-
-**System**
-- System tray, start with Windows (optional), single instance per folder, remembers window size and position, diagnostic zip.
-- Signed updates (Ed25519). A package without a valid signature is not applied. If an update fails to open twice in a row, Ludrix rolls back to the previous version on its own.
-
-## Appearance and the Studio
-
-Everything that changes the look lives in the **Appearance Studio** (Settings › Appearance › Open studio). It has four sections. Nothing is saved until you confirm with **Apply to profile** — except background colors, which save immediately.
-
-- **Presets:** eight ready-made combinations, each with face, mode, glass, motion and readability. The preview shows the result before you apply.
-- **Faces and background:** eight built-in faces, all on the same Ludrix frame (side menu, header and cards). Each face has its own palette, background and pieces. Below, the **background colors**: gradients behind the frame, with an option for two custom colors.
-- **Themes:** installed and imported themes (`.lxtheme`), with import and **Delete all**.
-- **Accent:** color from the focused cover, intensity, contrast, art at the top of details, high contrast and reduce motion.
-
-The eight built-in faces:
-
-| Face | Idea |
-|---|---|
-| **Padrão** (Default) | Editorial: blurred iridescent background, fine lines and glass. |
-| **Grafite** (Graphite) | Solid gray, no shine. |
-| **Azulejo** (Tile) | Portuguese tile wall, with rosettes and grout lines. |
-| **Carimbo Postal** (Postmark) | Letter paper, stamp-shaped cards and a postmark in the corner. |
-| **Caderno de Campo** (Field Notebook) | Squared paper, red margin and cards taped down. |
-| **Fita Dupla** (Double Tape) | Cassette case, paper labels and screws in the corners. |
-| **Pixel Vitrine** (Pixel Showcase) | Pixel patterns and cards with stepped corners. |
-| **Planetário** (Planetarium) | Night sky, a thin orbit behind the screen and cards that glow. |
-
-<p align="center">
-  <img src="docs/img/capturas/faces-escuro.jpg" width="900" alt="The eight faces in dark mode">
-</p>
-
-## Screenshots
-
-<p align="center">
-  <img src="docs/img/capturas/estudio-presets.jpg" width="900" alt="Appearance Studio, Presets section">
-</p>
+## Highlights
 
 <table>
   <tr>
-    <td><img src="docs/img/capturas/estudio-faces-fundo.jpg" alt="Studio, faces and background colors"><br><sub>Studio: faces and background colors, saved immediately</sub></td>
-    <td><img src="docs/img/capturas/ajustes.jpg" alt="Full-frame Settings"><br><sub>Full-frame Settings, with the back arrow in the corner</sub></td>
+    <td width="50%" valign="top">
+      <h3>One library</h3>
+      PC games, ROMs and quick-play games (Flash/HTML5) together, in an alphabetical grid with covers, categories and filters. Search by system, year and last played.
+    </td>
+    <td width="50%" valign="top">
+      <h3>Store by sources</h3>
+      No catalog ships built in. The Store shows what your <code>.json</code> lists, web pages, archive.org collections, GitHub repositories or local folders offer.
+    </td>
   </tr>
   <tr>
-    <td><img src="docs/img/capturas/faces-claro.jpg" alt="The eight faces in light mode"><br><sub>The eight faces in light mode</sub></td>
-    <td><img src="docs/img/capturas/biblioteca.jpg" alt="Library"><br><sub>Library, with covers and filters on one line</sub></td>
+    <td width="50%" valign="top">
+      <h3>Ready-made emulators</h3>
+      Systems and emulators installed from their official sites with one click, kept inside the Ludrix folder. ROMs join the library with covers.
+    </td>
+    <td width="50%" valign="top">
+      <h3>Automatic metadata</h3>
+      Covers, background art, description, year, developer and requirements, with a list of candidates to pick the right game. Everything is editable.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Couch mode and Console mode</h3>
+      Controller navigation, large covers, and a separate executable (<code>LudrixConsole.exe</code>) for TVs.
+    </td>
+    <td width="50%" valign="top">
+      <h3>Your look</h3>
+      Eight faces, presets, <code>.lxtheme</code> themes and an Appearance Studio where every control says what it changes.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Predictable</h3>
+      Games and emulators stay in the program folder. Settings, library, saves and backups live in <code>%APPDATA%\.ludrixdata</code>, or inside the folder with <code>portable.txt</code>. Nothing in the registry.
+    </td>
+    <td width="50%" valign="top">
+      <h3>Fast on HDDs</h3>
+      The library opens from a cold cache while the disk wakes up. The integrity check runs afterwards without holding the screen. Data files are rewritten only when they change.
+    </td>
   </tr>
 </table>
+
+<details>
+<summary><b>Everything Ludrix does</b></summary>
+
+- **Library:** imports from Playnite, Steam, Epic, GOG, Ubisoft Connect, EA app, Battle.net, Amazon Games, itch.io, Heroic, ES-DE, LaunchBox, Pegasus and Windows shortcuts. Names you type are never changed.
+- **Metadata:** covers, background art, description, year, developer, screenshots and requirements fetched automatically (Steam, GOG, Wikipedia, Wikidata, no API key). Everything is editable.
+- **Organization:** status (planned, playing, finished, 100 %, on hold, dropped), rating from 1 to 10, favorites, tags, collections and groups. Search with `dev:`, `ano:`, `gen:`, `sis:`, `origem:` and `tag:` prefixes.
+- **Right-click a game:** play, open folder, change cover, mods, saves, desktop shortcut, verify files, move the game folder, Requirements × PC.
+- **Data:** duplicates are detected and never shown twice. Automatic save backups. Export and import the whole library in one file; export to Steam.
+- **Dependencies:** detects what is missing (Visual C++, DirectX, .NET, PhysX…) and installs in batch. Minecraft: detects the official launcher and the alternatives.
+- **Play session:** "Playing now" appears while the game runs and disappears when it closes. Services from other programs in the game folder don't keep the session alive.
+- **Motion:** screens, buttons and cards have short transitions. "Reduce motion" turns them all off.
+- **Local profiles:** each person with their own theme, look and preferences. No password. The library, covers, saves and downloads are shared.
+- **Navigation bar:** top (default), side with icons only, side with names, bottom, or floating, separate from the content.
+- **Full-screen Settings:** when you open Settings, the side menu collapses and the page fills the frame. The arrow in the corner (or Esc) takes you back to where you came from.
+- **Console mode:** `LudrixConsole.exe` for TVs and controllers, with large covers, analog stick and D-pad navigation, and the same tabs as the launcher. It only reads the controller while its window has focus.
+- **System:** tray icon, start with Windows (optional), single instance per folder, remembers window size and position, diagnostic zip.
+- **Signed updates (Ed25519):** a package without a valid signature is not applied. If an update fails to open twice in a row, Ludrix rolls back to the previous version by itself.
+- **Portuguese (Brazil) and English**, with everything added arriving in both languages at the same time.
+
+</details>
+
+## Appearance and the Studio
+
+Everything that changes the look lives in the **Appearance Studio** (Settings › Appearance › Open studio). It has five tabs. The mode (System, Dark or Light) always stays at the top. Nothing is saved until you confirm with **Apply to profile**; background colors are the exception and save immediately. Each control shows what it changes.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/capturas/estudio-presets.png" alt="Studio, Presets"><br><sub><b>Presets.</b> A starting point. Each card says what it changes: base, mode, animations, cover color, glass and readability.</sub></td>
+    <td width="50%"><img src="docs/img/capturas/estudio-faces.png" alt="Studio, Base"><br><sub><b>Base.</b> One built-in face or one imported theme at a time. Switching base keeps the mode and the accent color.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/img/capturas/estudio-accent.png" alt="Studio, Colors"><br><sub><b>Colors.</b> Accent color (automatic, from Windows or your own), the cover color of the focused game and the background colors behind the frame.</sub></td>
+    <td width="50%"><img src="docs/img/capturas/estudio-effects.png" alt="Studio, Effects"><br><sub><b>Effects.</b> Animations (Full, Light or Off), reduce motion, art at the top of details and high contrast.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/img/capturas/estudio-themes.png" alt="Studio, Themes"><br><sub><b>Themes.</b> Import <code>.lxtheme</code>, save the current look as a theme, edit name, author and mode, export, delete one or delete all.</sub></td>
+  </tr>
+</table>
+
+The eight built-in faces sit on the same Ludrix frame (side menu, header and cards). Each face has its own palette, background and pieces.
+
+| Face | Idea |
+|---|---|
+| **Padrão** (Default) | Editorial: blurred iridescent background, thin lines and glass. |
+| **Grafite** (Graphite) | Solid gray, no shine. |
+| **Azulejo** (Tiles) | Portuguese azulejo wall, with rosettes and grout. |
+| **Carimbo Postal** (Postal Stamp) | Letter paper, stamp-shaped cards and a postmark in the corner. |
+| **Caderno de Campo** (Field Notebook) | Squared paper, red margin and cards with tape. |
+| **Fita Dupla** (Double Tape) | Cassette case, paper labels and screws in the corners. |
+| **Pixel Vitrine** (Pixel Showcase) | Pixel grids and cards with stepped corners. |
+| **Planetário** (Planetarium) | Night sky, a thin orbit behind the screen and cards that glow. |
 
 ## Game sources
 
@@ -171,7 +188,7 @@ src/renderer/    interface (HTML/CSS/JS), appearances (themes/), console mode, t
 tools/build.js   build, packaging, signing, update feed, publishing
 tools/check.js   code integrity checks
 tools/test/      unit tests
-tools/native/    Ludrix.exe, LudrixConsole.exe and ludrix-gamepad.exe (C, mingw)
+tools/native/    Ludrix.exe, LudrixConsole.exe and ludrix-procs.exe (C, mingw)
 docs/            documentation and images
 ```
 

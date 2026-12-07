@@ -183,8 +183,7 @@ export class Cache {
             throw new http.HttpError(`HTTP ${r.status}: ${body.slice(0, 400)}`, r.status);
         }
         const data = await r.json();
-        fs.mkdirSync(path.dirname(p), { recursive: true });
-        fs.writeFileSync(p, JSON.stringify(data), 'utf8');
+        util.writeTextIfChanged(p, JSON.stringify(data));
         return data;
     }
 
@@ -201,9 +200,7 @@ export class Cache {
     }
 
     putLocal(key: string, data: any) {
-        const p = this.file(key);
-        fs.mkdirSync(path.dirname(p), { recursive: true });
-        fs.writeFileSync(p, JSON.stringify(data), 'utf8');
+        util.writeTextIfChanged(this.file(key), JSON.stringify(data));
     }
 
     drop(key: string) {
@@ -979,8 +976,7 @@ export class WebPageProvider extends Provider {
         }
         if (data == null) {
             data = await analyzePage(this.s, String(this.cfg.url), Number(this.cfg.depth ?? 1));
-            fs.mkdirSync(path.dirname(cacheFile), { recursive: true });
-            fs.writeFileSync(cacheFile, JSON.stringify(data), 'utf8');
+            util.writeTextIfChanged(cacheFile, JSON.stringify(data));
         }
         const out: Entry[] = [];
         for (const g of data.games || []) {
@@ -1027,9 +1023,7 @@ export class TelegramProvider extends Provider {
     }
 
     save(st: any) {
-        const f = this.stateFile();
-        fs.mkdirSync(path.dirname(f), { recursive: true });
-        fs.writeFileSync(f, JSON.stringify(st), 'utf8');
+        util.writeTextIfChanged(this.stateFile(), JSON.stringify(st));
     }
 
     matchesChat(chat: any): boolean {

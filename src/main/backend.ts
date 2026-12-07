@@ -32,7 +32,6 @@ import * as webcache from './webcache';
 import * as sweep from './sweep';
 import * as images from './images';
 import * as exporters from './exporters';
-import * as gamepadMod from './gamepad';
 import * as http from './http';
 import { Catalog } from './catalog';
 import { DiscordPresence } from './discord';
@@ -65,7 +64,6 @@ class Backend {
     boot: any = { done: false, i: 0, n: 0, step: '', errors: [], started: false };
     windowHooks: Record<string, (...a: any[]) => any>;
     discord: DiscordPresence;
-    gamepad: gamepadMod.GamepadWatcher | null = null;
     events: any[] = [];
     jobs: Jobs = new Jobs(this);
     customUX!: CustomUX;
@@ -676,8 +674,6 @@ class Backend {
             else if (this.sessions.active.size)
                 void this.presenceFor([...this.sessions.active.values()][0]);
         }
-        if ('gamepad_wake' in patch && this.gamepad)
-            (this.store.config.gamepad_wake ? this.gamepad.start() : this.gamepad.stop());
         if (patch.bg_warmup && !before.bg_warmup)
             void (this as any).warmUp?.();
         return this.publicConfig();
@@ -2580,7 +2576,7 @@ class Backend {
         const get = (k: string, d: any) => (c[k] === undefined ? d : c[k]);
         return {
             games, recent, favorites: games.filter((g) => g.fav).map((g) => g.key),
-            systems: cat.systems, sessions: this.sessions.status(), gamepad: gamepadMod.connectedNow(),
+            systems: cat.systems, sessions: this.sessions.status(),
             theme: get('console_theme', 'noite'), themes: this.CONSOLE_THEMES, language: get('language', 'pt-BR'),
             config: {
                 console_gamepad_speed: get('gamepad_speed', 'normal'), reduce_motion: Boolean(c.reduce_motion),
@@ -3150,7 +3146,6 @@ class Backend {
     }
     shutdown() {
         this.closing = true;
-        this.gamepad?.stop();
         this.discord?.shutdown();
         this.store.flush();
     }

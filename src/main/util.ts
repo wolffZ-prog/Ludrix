@@ -130,6 +130,12 @@ function readJson(file, fallback) {
 }
 function writeJson(file, data) {
     try {
+        const text = JSON.stringify(data, null, 1);
+        try {
+            if (fs.readFileSync(file, 'utf8') === text)
+                return;
+        }
+        catch { }
         fs.mkdirSync(path.dirname(file), { recursive: true });
         if (GUARDED.test(path.basename(file)) && looksJson(file)) {
             try {
@@ -138,7 +144,7 @@ function writeJson(file, data) {
             catch { }
         }
         const tmp = `${file}.${process.pid}.tmp`;
-        fs.writeFileSync(tmp, JSON.stringify(data, null, 1), 'utf8');
+        fs.writeFileSync(tmp, text, 'utf8');
         try {
             fs.renameSync(tmp, file);
         }
@@ -202,7 +208,31 @@ function safeJoin(root, rel) {
     return full;
 }
 
-export { slug, sha1, now, clamp, readJson, writeJson, recovered, humanSize, humanTime, exists, isDir, safeJoin };
+function writeTextIfChanged(file: string, text: string): boolean {
+    try {
+        try {
+            if (fs.readFileSync(file, 'utf8') === text)
+                return false;
+        }
+        catch { }
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        const tmp = `${file}.${process.pid}.tmp`;
+        fs.writeFileSync(tmp, text, 'utf8');
+        try {
+            fs.renameSync(tmp, file);
+        }
+        catch {
+            fs.copyFileSync(tmp, file);
+            fs.rmSync(tmp, { force: true });
+        }
+        return true;
+    }
+    catch {
+        return false;
+    }
+}
+
+export { slug, sha1, now, clamp, readJson, writeJson, writeTextIfChanged, recovered, humanSize, humanTime, exists, isDir, safeJoin };
 
 export function safeFolderName(title: string) {
     const name = String(title || '').replace(/[<>:"/\\|?*]+/g, '').replace(/^[ .]+|[ .]+$/g, '');

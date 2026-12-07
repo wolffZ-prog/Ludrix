@@ -5,6 +5,7 @@ import * as P from './paths';
 import * as log from './log';
 import * as http from './http';
 import * as installer_types from './installer-types';
+import { bufWriter } from './bufwrite';
 function safeName(name, fallback = 'download') {
     const clean = String(name || '')
         .replace(/[\\/:*?"<>|]+/g, '_')
@@ -119,6 +120,7 @@ async function downloadFile(req: any, onProgress: (p: any) => any = () => undefi
             if (!res.body)
                 throw new Error('Resposta sem corpo');
             const fd = fs.openSync(part, resumed ? 'a' : 'w');
+            const wbuf = bufWriter(fd);
             if (resumed)
                 fs.ftruncateSync(fd, start);
             done = start;
@@ -137,7 +139,7 @@ async function downloadFile(req: any, onProgress: (p: any) => any = () => undefi
                     let chunk = Buffer.from(value);
                     if (req.decrypt)
                         chunk = req.decrypt(chunk, done);
-                    fs.writeSync(fd, chunk);
+                    wbuf.write(chunk);
                     done += chunk.length;
                     const now = Date.now();
                     if (now - last >= 500) {
@@ -165,6 +167,10 @@ async function downloadFile(req: any, onProgress: (p: any) => any = () => undefi
                 broke = e;
             }
             finally {
+                try {
+                    wbuf.flush();
+                }
+                catch { }
                 try {
                     fs.closeSync(fd);
                 }

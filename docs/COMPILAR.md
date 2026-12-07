@@ -41,4 +41,4 @@ O feed é gerado depois da assinatura (o hash muda); `all` já faz nessa ordem. 
 Chave Ed25519. A pública vive em `src/main/crypto.ts`; a privada em `%USERPROFILE%\.ludrix\ludrix-sign.key` (ou `LUDRIX_SIGN_KEY`), nunca no repositório. Sem a chave, `patch`/`full` param com erro — nada sai sem assinatura.
 
 ## Executáveis nativos
-`Ludrix.exe`, `LudrixConsole.exe` e `ludrix-gamepad.exe` são compilados de `tools/native/*.c` com `tools/native/build.sh` (mingw) e ficam em `src/main/assets/bin/`. Só precisam ser refeitos quando o código C muda.
+`Ludrix.exe`, `LudrixConsole.exe` e `ludrix-procs.exe` são compilados de `tools/native/*.c` com `tools/native/build.sh` (mingw) e ficam em `src/main/assets/bin/`. Só precisam ser refeitos quando o código C muda.

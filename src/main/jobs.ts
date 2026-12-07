@@ -140,8 +140,7 @@ export class Jobs {
 
     private histSave() {
         try {
-            fs.mkdirSync(path.dirname(this.HIST), { recursive: true });
-            fs.writeFileSync(this.HIST, JSON.stringify(this.histLoad().slice(-200)), 'utf8');
+            util.writeTextIfChanged(this.HIST, JSON.stringify(this.histLoad().slice(-200)));
         }
         catch { }
     }

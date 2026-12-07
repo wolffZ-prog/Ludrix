@@ -84,7 +84,7 @@ html body.bs.face.face[data-face=arquivo]{
   & .rail .rbot .pavbtn .hl{font-weight:700}
 
   /* ---------- cabeçalho: ©LUDRIX · rótulo da aba · busca · janela / MMXXVI · categorias · carimbo ---------- */
-  & header.top{height:var(--hdr);min-height:var(--hdr);flex:none;display:grid!important;flex-wrap:nowrap;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:var(--tbh) 52px 26px;align-items:start;gap:0 22px;padding:0 20px 0 20px!important;margin:0;background:transparent!important;border:0;box-shadow:none;backdrop-filter:none;position:relative;z-index:6}
+  & header.top{height:var(--hdr);min-height:var(--hdr);flex:none;display:grid!important;flex-wrap:nowrap;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:var(--tbh) 48px 18px;align-items:start;gap:0 22px;padding:0 20px 0 20px!important;margin:0;background:transparent!important;border:0;box-shadow:none;backdrop-filter:none;position:relative;z-index:6}
   & header.top::before{content:"MMXXVI";grid-row:3;grid-column:1;align-self:center;font:800 13px/1 var(--font-text);letter-spacing:calc(1px * var(--arq-lsk));color:var(--arq-ink);white-space:nowrap}
   & header.top::after{content:"LDRX/: ARCHV/-29\00a0\00a0\00a0\00a0®";grid-row:3;grid-column:4;align-self:center;justify-self:end;font:400 9.5px/1 var(--arq-mono);letter-spacing:calc(1px * var(--arq-lsk));color:var(--arq-ink2);white-space:nowrap}
   & header.top .brandbtn{grid-row:2;grid-column:1;display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;height:auto;padding:0;border:0;background:transparent;border-radius:var(--arq-r);color:var(--arq-ink);box-shadow:none}
@@ -121,7 +121,7 @@ html body.bs.face.face[data-face=arquivo]{
   & .bellpop .bh{border-bottom:1px solid var(--arq-hair)}
 
   /* ---------- área de conteúdo ---------- */
-  & .view,&[data-layout=rail] .view,&[data-layout=top] .view{padding:var(--gap) 20px 0 var(--gap);margin:0;border-radius:var(--arq-r);background:transparent;border:0;box-shadow:none;display:flex;flex-direction:column;gap:var(--gap);overflow-y:auto;overflow-x:hidden;scrollbar-gutter:auto;contain:layout}
+  & .view,&[data-layout=rail] .view,&[data-layout=top] .view{padding:12px 20px 0 var(--gap);margin:0;border-radius:var(--arq-r);background:transparent;border:0;box-shadow:none;display:flex;flex-direction:column;gap:var(--gap);overflow-y:auto;overflow-x:hidden;scrollbar-gutter:auto;contain:layout}
   & #view>*{animation:arqIn .18s cubic-bezier(.2,.8,.2,1) both}
   & #view>*{max-width:1900px}
   & .view::-webkit-scrollbar{width:8px}
@@ -134,7 +134,7 @@ html body.bs.face.face[data-face=arquivo]{
   & .libwrap:has(.libpanel){flex:1;min-height:0;align-items:stretch;gap:0 12px}
   & .libwrap .libmain{display:flex;flex-direction:column;min-height:0}
   & .libwrap .gpanel,& .libwrap .fpanel{position:sticky;top:0;height:auto;max-height:calc(100vh - var(--tb,0px) - var(--hdr) - 40px);align-self:flex-start;padding:16px}
-  & .vhead{position:sticky;top:0;z-index:5;display:flex;flex-direction:column;gap:14px;margin:0 -20px 24px;padding:20px 20px 18px;background:var(--arq-pnlh);backdrop-filter:blur(var(--arq-blur));-webkit-backdrop-filter:blur(var(--arq-blur));border-radius:var(--arq-rp) 4px 0 0;border-bottom:1px solid var(--arq-hair)}
+  & .vhead{position:sticky;top:0;z-index:5;display:flex;flex-direction:column;gap:14px;margin:0 -20px 14px;padding:12px 20px 10px;background:var(--arq-pnlh);backdrop-filter:blur(var(--arq-blur));-webkit-backdrop-filter:blur(var(--arq-blur));border-radius:var(--arq-rp) 4px 0 0;border-bottom:1px solid var(--arq-hair)}
   & .vbody{flex:1;min-height:0}
   & .h1{display:flex;align-items:center;gap:16px;margin:0;min-height:34px;padding:0;position:static;background:transparent;border:0;backdrop-filter:none}
   & .h1 h2,& .vhead h2{font:300 14px/1 var(--font-disp);letter-spacing:4px;text-transform:uppercase;margin:0 4px 0 0;order:-3;display:inline-flex;color:var(--arq-ink)}
@@ -525,3 +525,6 @@ html body.bs.face.face[data-face=arquivo]{
   @media (max-width:960px){&{--sidew:184px}& header.top .crumb{display:none!important}& header.top{grid-template-columns:auto minmax(0,1fr) auto auto}& header.top .search{width:180px}& .nowg{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"cov t next" "cov acts acts"}& .nowg .nacts{align-self:start;justify-content:flex-start;margin-top:10px}& .nowg .ncov{width:84px;height:118px}& .nowg .nt b{font-size:30px}}
   @media (max-width:720px){&{--sidew:68px;--hdr:108px}& header.top{grid-template-rows:var(--tbh) 44px 26px;gap:0 12px;padding-top:0!important}& header.top::after,& header.top .brandbtn::after{display:none}& header.top .brandbtn::before{font-size:20px}& header.top .search{width:150px}& .rail{margin-left:12px;padding:8px 4px}& .rail .rb{justify-content:center;padding:0;gap:0}& .rail .rb>svg{display:block;width:16px;height:16px}& .rail .rb>span,& .rail .rg .rb::before,& .rail .rb .n,& .rail .rx,& .rail .rbot .hl,& .rail .rbot .rb span,& .rail .rbot .rb svg~span{display:none!important}& .rail .rbot .bell,& .rail .rbot .rb{justify-content:center;padding:0}& .rail .rbot .pavbtn{height:40px}& .view{padding-left:12px;padding-right:12px}& .nowg{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"cov t" "cov acts";padding:12px}& .nowg .nnext,& .nowg>span{display:none}& .nowg .nt b{font-size:24px}& .nowg .ncov{width:70px;height:98px}}
 }
+
+html body.bs.face.face.face[data-face=arquivo]{--hdr:94px;--tbh:26px}
+html body.bs.face.face.face[data-face=arquivo] #view .vhead .h1.seth{margin:0}

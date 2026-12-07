@@ -45,7 +45,7 @@ Ludrix\
 ## Janela e bandeja
 - O X da janela pergunta: fechar, minimizar pra bandeja ou nada. Dá pra fixar em Ajustes → Geral.
 - Iniciar com o Windows e começar minimizado são opcionais e vêm desligados.
-- Modo Console: ícone na barra ou `LudrixConsole.exe`; abre sozinho com controle se você ligar isso.
+- Modo Console: ícone na barra ou `LudrixConsole.exe`. Não abre sozinho quando você liga um controle.
 
 ## Atalhos
 `/` busca · `Esc` fecha · `F5` recarrega a biblioteca · botão direito em qualquer jogo abre o menu completo.

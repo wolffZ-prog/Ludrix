@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import * as util from './util';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import AdmZip from 'adm-zip';
@@ -202,7 +203,7 @@ export class FlashManager {
                     o[k] = v;
             return o;
         });
-        fs.writeFileSync(CUSTOM, JSON.stringify(clean, null, 1), 'utf8');
+        util.writeTextIfChanged(CUSTOM, JSON.stringify(clean, null, 1));
     }
 
     newCustom(title: string, kind: string, extra: any = {}) {

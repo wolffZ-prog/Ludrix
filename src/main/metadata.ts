@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import * as util from './util';
 import path from 'node:path';
 import * as P from './paths';
 import * as log from './log';
@@ -435,17 +436,8 @@ export class MetadataService {
 
     private write(key: string, meta: any) {
         const p = this.path(key);
-        fs.mkdirSync(path.dirname(p), { recursive: true });
-        // escrita atômica: um fechamento no meio do write não deixa JSON pela metade (que viraria "sem metadados" para sempre)
-        const tmp = `${p}.${process.pid}.tmp`;
-        fs.writeFileSync(tmp, JSON.stringify(MetadataService.slim(meta)), 'utf8');
-        try {
-            fs.renameSync(tmp, p);
-        }
-        catch {
-            fs.copyFileSync(tmp, p);
-            fs.rmSync(tmp, { force: true });
-        }
+        // escrita atômica e só quando muda: um fechamento no meio do write não deixa JSON pela metade (que viraria "sem metadados" para sempre)
+        util.writeTextIfChanged(p, JSON.stringify(MetadataService.slim(meta)));
         this.mem.delete(key);
         try {
             this.names[this.fname(key)] = fs.statSync(p).mtimeMs / 1000;

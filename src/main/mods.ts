@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import * as util from './util';
 import path from 'node:path';
 import * as P from './paths';
 import * as presets from './presets';
@@ -464,8 +465,7 @@ export class GameMods {
         }
     }
     write(key: string, lst: any[]) {
-        fs.mkdirSync(this.base(key), { recursive: true });
-        fs.writeFileSync(this.db(key), JSON.stringify(lst, null, 1), 'utf8');
+        util.writeTextIfChanged(this.db(key), JSON.stringify(lst, null, 1));
     }
     gameDir(key: string): string | null {
         const info = this.store.lib(key) || {};

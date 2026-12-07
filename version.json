@@ -1,9 +1,9 @@
 {
-  "version": "4.5.7",
+  "version": "4.5.8",
   "channel": "stable",
-  "date": "2026-12-03",
+  "date": "2026-12-06",
   "name": "LudrixHub",
-  "changelog": "Estúdio com regras claras: modo fixo no topo, uma base por vez (face ou tema), cor de destaque que não some ao trocar de base, presets que mantêm sua cor, efeitos separados e cores de fundo só no Estúdio. Jogando agora por executável; README com capturas no source.",
+  "changelog": "Estúdio com cinco abas e aba Temas (salvar, editar, apagar, apagar todos); controles lidos só com a janela em foco, também no Modo Console; abertura só a 100%; cabeçalho mais baixo; menos gravações no HDD; ícone com roxo mais escuro.",
   "patch_min": "4.0.19",
   "release": "full"
 }

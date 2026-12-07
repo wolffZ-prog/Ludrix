@@ -47,9 +47,10 @@ function setFocus(z, i, step) {
   S.focus = z;
   document.body.classList.toggle('zoned', z !== 'strip');
 }
+function padCount() { if (document.hidden || !document.hasFocus()) return 0; return [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(Boolean).length; }
 function legend(pad) {
   const el = $('#legend'); if (!el) return;
-  if (pad === undefined) pad = !!(S.data && S.data.gamepad && S.data.gamepad.connected > 0);
+  if (pad === undefined) pad = padCount() > 0;
   const main = S.view === 'store' ? 'Baixar' : S.view === 'queue' || S.view === 'settings' ? 'Escolher' : 'Jogar';
   el.innerHTML = pad
     ? '<span><b class="k a">A</b>' + main + '</span><span><b class="k b">B</b>Voltar</span><span><b class="k x">X</b>Opções</span><span><b class="k y">Y</b>Buscar</span><span><b class="k lb">LB</b><b class="k rb">RB</b>Abas</span><span><b class="k st">≡</b>Menu</span>'
@@ -82,12 +83,12 @@ async function load(first) {
   document.body.dataset.cards = d.config.console_card_size || 'normal';
   document.body.dataset.layout = d.config.console_layout === 'cinema' ? 'cinema' : 'console';
   clock(); idleArm();
-  const pad = $('#padInd'); pad.classList.toggle('on', d.gamepad.connected > 0); $('#padN').textContent = d.gamepad.connected;
+  const pad = $('#padInd'); const pn = padCount(); pad.classList.toggle('on', pn > 0); $('#padN').textContent = pn;
   if (first) {
     if (VIEWS.includes(d.config.console_start_view) && d.config.console_start_view !== 'library') S.view = d.config.console_start_view;
     $('#brand').innerHTML = brandHtml(d.profile);
     $('#brand').onclick = () => confirmQuit();
-    legend(d.gamepad.connected > 0);
+    legend(padCount() > 0);
     render();
   } else if (!S.layer) {
     if (S.view === 'store' && S.store && Date.now() - (S.storeT || 0) > 30000) { S.storeT = Date.now(); loadStore(true).then(() => { if (S.view === 'store' && !S.layer) render(true); }); }
@@ -287,7 +288,7 @@ function qstatus(h) {
   if (h.job) { const f = h.job.fraction; return `${stageName(h.job.stage)}${f >= 0 ? ' · ' + Math.round(f * 100) + '%' : ''}${h.job.detail ? ' · ' + h.job.detail : ''}`; }
   return {done: h.installed ? 'Concluído · pronto para jogar' : 'Concluído', error: 'Falhou' + (h.message ? ' · ' + h.message : ''), cancelled: 'Cancelado', paused: 'Pausado', running: 'Em andamento'}[h.status] || (h.status || '');
 }
-function qhint(h) { const k = S.data && S.data.gamepad && S.data.gamepad.connected > 0 ? 'A' : 'Enter'; if (h.job) return k + ' · opções'; if (h.can_retry) return k + (h.status === 'paused' ? ' · continuar' : ' · tentar de novo'); if (h.status === 'done' && h.installed && S.byKey[h.key]) return k + ' · jogar'; return ''; }
+function qhint(h) { const k = padCount() > 0 ? 'A' : 'Enter'; if (h.job) return k + ' · opções'; if (h.can_retry) return k + (h.status === 'paused' ? ' · continuar' : ' · tentar de novo'); if (h.status === 'done' && h.installed && S.byKey[h.key]) return k + ' · jogar'; return ''; }
 function qitem(h, i) {
   const f = h.job ? h.job.fraction : -2;
   return `<div class="item ${h.job ? 'run' : h.status === 'error' ? 'err' : ''}" data-i="${i}" data-key="${esc(h.key)}"><div class="tx"><b>${esc(h.title || h.key)}</b><span class="st">${esc(qstatus(h))}</span>${h.job ? `<div class="prog"><i style="width:${f >= 0 ? Math.round(f * 100) : 100}%${f < 0 ? ';opacity:.35' : ''}"></i></div>` : ''}</div><span class="act">${qhint(h)}</span></div>`;
@@ -684,7 +685,10 @@ window.addEventListener('resize', () => { scale(); fitCards(); });
 
 const GP = {speed: 'normal', held: {}, lastAny: 0, idx: null};
 const BTN = {0: 'ok', 1: 'back', 2: 'menu', 3: 'y', 4: 'lb', 5: 'rb', 9: 'start', 12: 'up', 13: 'down', 14: 'left', 15: 'right'};
+let gpOn = false;
+function gpStart() { if (!gpOn) { gpOn = true; gpLoop(); } }
 function gpLoop() {
+  if (document.hidden || !document.hasFocus()) { gpOn = false; return; }
   const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
   const n = pads.length;
   const ind = $('#padInd');
@@ -752,5 +756,6 @@ async function poll() {
   } catch (e) {}
 }
 
-load(true).then(() => { GP.speed = S.data.config.console_gamepad_speed || 'normal'; gpLoop(); });
+window.addEventListener('focus', gpStart);
+load(true).then(() => { GP.speed = S.data.config.console_gamepad_speed || 'normal'; gpStart(); });
 clock(); setInterval(clock, 15000); setInterval(poll, 2500); setInterval(() => { if (!S.layer && !$('#search').classList.contains('on')) load(); }, 30000);

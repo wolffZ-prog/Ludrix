@@ -1,5 +1,18 @@
 # Changelog
 
+## 4.5.8 — 2026-12-06 (controle, Estúdio, abertura e HDD)
+
+- **Controles só são lidos com a janela em foco.** Com o Ludrix em segundo plano, ou com um jogo na frente, ele para de consultar os controles, nos três pontos que faziam isso (janela principal, Modo Console e navegação de sofá). Assim o Ludrix não disputa o USB com os jogos, que era o que derrubava controles Xbox 360 durante FIFA e PES. Confirmar com hardware real.
+- **Estúdio de Aparência refeito.** Cinco abas: Presets, Base, Cores, Efeitos e Temas. O modo fica sempre no topo. Cada cartão de preset lista o que muda. Presets trocam base, modo e efeitos, mas mantêm a cor de destaque e a cor de fundo. Trocar de base mantém o modo e a cor. Reduzir movimento não apaga a escolha de animações.
+- **Aba Temas.** Importar `.lxtheme`, salvar a aparência atual como tema, editar nome, autor e modo, exportar, apagar um e apagar todos. Um tema novo com nome repetido ganha outro nome de pasta em vez de sobrescrever o anterior. Apagar o tema em uso devolve a base ao Sistema.
+- **Modal acima do Estúdio.** As confirmações (salvar, editar, apagar) abriam escondidas atrás da janela do Estúdio. Agora aparecem por cima.
+- **Tela de abertura com progresso real.** A barra segue as etapas de verdade (configurações, arquivos conferidos, biblioteca, tema) e só chega a 100% quando o Ludrix está pronto. Se alguma etapa demorar mais de 25 segundos, ela abre mesmo assim.
+- **Cabeçalho mais baixo em todas as faces.** A faixa do topo ficou 22 px menor e o conteúdo das abas sobe junto, dentro da moldura.
+- **Menos gravações no HDD.** Arquivos de dados (configuração, biblioteca, repositórios, metadados, mods, histórico de tarefas e cache de catálogo) só são regravados quando o conteúdo muda, e não criam mais cópia `.bak` sem mudança. Downloads e instalações gravam em blocos de 4 MB, em vez de a cada pedaço da rede.
+- **Limpeza.** Removidos o monitor "Controle chama o launcher" (com o helper `ludrix-gamepad.exe`), o botão de busca nos sites que não tinha ação por trás e funções sem uso no renderer.
+- **Ícone com roxo mais escuro.** O controle, o contorno azul e o ícone do modo console continuam iguais.
+- **Página do GitHub refeita.** README em português e inglês com destaques, ícone novo e capturas da versão atual: biblioteca e as cinco abas do Estúdio. As capturas usam jogos fictícios.
+
 ## 4.5.7 — 2026-12-03 (regras do Estúdio)
 
 - **Estúdio com regras claras.** Cada controle tem um lugar só:

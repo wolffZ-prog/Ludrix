@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compila os executáveis nativos (stub do launcher, console e monitor de controle) com mingw-w64.
+# Compila os executáveis nativos (stub do launcher, console e processos) com mingw-w64.
 set -e
 cd "$(dirname "$0")"
 # Uso: ./build.sh  → 64 bits em src/main/assets/bin (só x64; o suporte a 32 bits foi descartado na 4.4)
@@ -10,8 +10,6 @@ rc ../../src/main/assets/icons/icon.ico "LudrixHub" "Ludrix.exe"
 $CC -O2 -s -municode -mwindows -o $OUT/Ludrix.exe launcher.c _tmp.res -lshlwapi -static
 rc ../../src/main/assets/icons/console.ico "LudrixHub (modo console)" "LudrixConsole.exe"
 $CC -O2 -s -municode -mwindows -DCONSOLE_MODE=1 -o $OUT/LudrixConsole.exe launcher.c _tmp.res -lshlwapi -static
-rc ../../src/main/assets/icons/icon.ico "Monitor de controle do LudrixHub" "ludrix-gamepad.exe"
-$CC -O2 -s -mconsole -o $OUT/ludrix-gamepad.exe gamepad.c _tmp.res -static
 rc ../../src/main/assets/icons/icon.ico "Processos do LudrixHub" "ludrix-procs.exe"
 $CC -O2 -s -mconsole -o $OUT/ludrix-procs.exe procs.c _tmp.res -lpsapi -static
 rm -f _tmp.res

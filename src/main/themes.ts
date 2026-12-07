@@ -368,7 +368,9 @@ export function themeWallpaper(themeId: string) {
 export function themeSave(data: Record<string, any>) {
     const name = String(data.name || 'Meu tema').trim();
     const tid = String(data.id || '');
-    const slug = tid.startsWith('file:') ? tid.slice(5) : (name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'tema');
+    const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'tema';
+    let slug = tid.startsWith('file:') ? tid.slice(5) : base;
+    for (let n = 2; !tid.startsWith('file:') && exists(themeDir(slug)); n++) slug = `${base}-${n}`;
     const d = themeDir(slug);
     fs.mkdirSync(d, { recursive: true });
     let cur: any = {};
@@ -380,7 +382,8 @@ export function themeSave(data: Record<string, any>) {
     const vars: Record<string, any> = {};
     for (const [k, v] of Object.entries(srcVars))
         if (THEME_VARS.includes(k) && v) vars[k] = v;
-    Object.assign(cur, { name, author: data.author ?? cur.author ?? '', scheme: data.scheme ?? cur.scheme ?? 'dark', accent: data.accent ?? cur.accent ?? '', vars });
+    const scheme = data.scheme === 'light' || data.scheme === 'dark' ? data.scheme : (cur.scheme === 'light' ? 'light' : 'dark');
+    Object.assign(cur, { name, author: data.author ?? cur.author ?? '', scheme, accent: data.accent ?? cur.accent ?? '', vars });
     if ('wallpaper_opacity' in data)
         cur.wallpaper_opacity = Number(data.wallpaper_opacity);
     if ('layout' in data)

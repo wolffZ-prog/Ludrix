@@ -8,6 +8,7 @@ import * as P from './paths';
 import * as http from './http';
 import { CancelledError, Progress, Cancel, prog } from './jobs';
 import { FileRef, basename } from './repos';
+import { bufWriter } from './bufwrite';
 
 export type ProgressCb = (p: Progress) => void;
 
@@ -201,6 +202,7 @@ export class Downloader {
                     ensureSpace(path.dirname(dest), total - have, 'baixar');
                 }
                 const fd = fs.openSync(part, have ? 'a' : 'w');
+                const wbuf = bufWriter(fd);
                 let t0 = Date.now();
                 let got0 = have;
                 let speed = 0;
@@ -222,7 +224,7 @@ export class Downloader {
                         let chunk = Buffer.from(value);
                         if (af.decrypt)
                             chunk = af.decrypt(chunk, have);
-                        fs.writeSync(fd, chunk);
+                        wbuf.write(chunk);
                         have += chunk.length;
                         await throttle(chunk.length);
                         if (holdFn()) {
@@ -245,6 +247,10 @@ export class Downloader {
                     }
                 }
                 finally {
+                    try {
+                        wbuf.flush();
+                    }
+                    catch { }
                     fs.closeSync(fd);
                 }
                 break;

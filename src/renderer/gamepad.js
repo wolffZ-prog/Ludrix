@@ -1,8 +1,7 @@
 const GP = { idx: -1, last: {}, focus: null, hint: null, t: null, active: false, edit: null, scr: null, scrAt: 0 };
-function gpIndicator(st) { const el = $('#gpInd'); if (!el) return; const n = (st && st.connected) || [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(Boolean).length; el.classList.toggle('on', n > 0); }
+function gpIndicator() { const el = $('#gpInd'); if (!el) return; const n = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(Boolean).length; el.classList.toggle('on', n > 0); }
 window.addEventListener('gamepadconnected', e => { gpIndicator(); toast('ok', 'Controle conectado', e.gamepad.id.slice(0, 40)); gpLoop(); });
 window.addEventListener('gamepaddisconnected', () => { gpIndicator(); gpClear(); });
-window.onGamepadWake = why => { if (why === 'connected') toast('ok', 'Controle conectado', 'Use o D-pad para navegar · A abre · B volta'); gpLoop(); };
 const GP_ANY = 'button:not([disabled]), a[href], input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea, .sw, .theme, .swatch, .radio label, .file, .site, .card, .src, .sf, .keyrow, .bn, .palr';
 function gpVisible(els) { return els.filter(el => el.offsetParent !== null && !el.closest('[hidden], .off, [aria-hidden="true"]')); }
 function gpFocusables() {
@@ -76,7 +75,8 @@ function gpLoop() {
   const map = { 0: 'a', 1: 'b', 2: 'x', 3: 'y', 4: 'lb', 5: 'rb', 6: 'lt', 7: 'rt', 8: 'back', 9: 'start', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
   let idle = 0;
   const tick = () => {
-    if (S.config.gamepad_enabled === false || document.hidden) { if (GP.active) gpClear(); setTimeout(tick, 700); return; }
+    if (!gpLive()) { GP.t = null; return; }
+    if (S.config.gamepad_enabled === false) { if (GP.active) gpClear(); setTimeout(tick, 700); return; }
     const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
     if (!pads.length) { GP.t = null; gpClear(); return; }
     const now = performance.now(); let any = false;
@@ -111,6 +111,7 @@ function gpTester() {
   let raf = 0, seen = new Set();
   const tick = () => {
     const box = $('#modal .gpt'); if (!box) { cancelAnimationFrame(raf); return; }
+    if (!gpLive()) { raf = requestAnimationFrame(tick); return; }
     const p = (navigator.getGamepads ? [...navigator.getGamepads()] : []).find(Boolean);
     const nm = $('#gptName');
     if (!p) { nm.textContent = 'Nenhum controle detectado — aperte um botão'; raf = requestAnimationFrame(tick); return; }
@@ -125,5 +126,6 @@ function gpTester() {
   raf = requestAnimationFrame(tick);
 }
 document.addEventListener('mousemove', () => { if (GP.active) { gpClear(); } }, { passive: true });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && navigator.getGamepads && [...navigator.getGamepads()].some(Boolean)) gpLoop(); });
-if (navigator.getGamepads && [...navigator.getGamepads()].some(Boolean)) gpLoop();
+function gpLive() { return !document.hidden && document.hasFocus(); }
+window.addEventListener('focus', () => { if (navigator.getGamepads && [...navigator.getGamepads()].some(Boolean)) gpLoop(); });
+if (gpLive() && navigator.getGamepads && [...navigator.getGamepads()].some(Boolean)) gpLoop();
