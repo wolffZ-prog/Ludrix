@@ -1,9 +1,9 @@
 {
-  "version": "4.5.8",
+  "version": "4.5.9",
   "channel": "stable",
-  "date": "2026-12-06",
+  "date": "2026-09-05",
   "name": "LudrixHub",
-  "changelog": "Estúdio com cinco abas e aba Temas (salvar, editar, apagar, apagar todos); controles lidos só com a janela em foco, também no Modo Console; abertura só a 100%; cabeçalho mais baixo; menos gravações no HDD; ícone com roxo mais escuro.",
+  "changelog": "Estúdio de Aparência em gaveta lateral, com níveis Desligado, Baixo, Médio e Alto por item; menu esquerdo recolhível (só ícones, expande ao passar o mouse); biblioteca com menos espaço vazio.",
   "patch_min": "4.0.19",
   "release": "full"
 }

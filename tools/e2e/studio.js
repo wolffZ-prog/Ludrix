@@ -62,25 +62,44 @@ async function main() {
     await sleep(500);
     await page.screenshot({ path: path.join(SHOTS, '01-presets.png') });
 
-    // layout: conteúdo precisa ficar na coluna central, nunca dentro do menu
+    // layout: conteúdo precisa ficar abaixo das abas, nunca dentro delas
     const layout = await page.evaluate(() => {
       const nav = document.querySelector('#asNav')?.getBoundingClientRect();
       const content = document.querySelector('#asContent')?.getBoundingClientRect();
       const cards = [...document.querySelectorAll('#asContent .as-preset')].map((el) => el.getBoundingClientRect());
       const navCards = document.querySelectorAll('#asNav .as-preset, #asNav .as-choice, #asNav .as-setting').length;
-      return { navRight: nav?.right, contentLeft: content?.left, cardsInside: cards.length > 0 && cards.every((r) => r.left >= (content?.left || 0) - 1 && r.right <= (content?.right || 0) + 1), navCards };
+      return { navBottom: nav?.bottom, contentTop: content?.top, cardsInside: cards.length > 0 && cards.every((r) => r.left >= (content?.left || 0) - 1 && r.right <= (content?.right || 0) + 1), navCards };
     });
     check('presets ficam dentro da área de conteúdo', layout.cardsInside);
-    check('menu lateral não contém conteúdo', layout.navCards === 0, `${layout.navCards} elementos no menu`);
-    check('conteúdo começa depois do menu', layout.contentLeft >= layout.navRight - 1, `content ${layout.contentLeft} / nav ${layout.navRight}`);
+    check('abas não contêm conteúdo', layout.navCards === 0, `${layout.navCards} elementos nas abas`);
+    check('conteúdo começa abaixo das abas', layout.contentTop >= layout.navBottom - 1, `content ${layout.contentTop} / abas ${layout.navBottom}`);
 
-    for (const sec of ['faces', 'accent', 'effects', 'themes']) {
+    for (const sec of ['base', 'accent', 'effects', 'themes']) {
       await page.evaluate((s) => appearanceStudioSection(s), sec);
       await sleep(300);
       await page.screenshot({ path: path.join(SHOTS, `02-${sec}.png`) });
       const ok = await page.evaluate(() => !!document.querySelector('#asContent h3') && !document.querySelector('#asNav .as-choice, #asNav .as-setting'));
       check(`seção ${sec} renderiza no conteúdo`, ok);
     }
+
+    await page.evaluate(() => appearanceStudioSection('base'));
+    await sleep(200);
+    const baseImported = await page.evaluate(() => document.querySelectorAll('#asContent img[src*="file%3A"], #asContent img[src*="file:"]').length);
+    check('aba Base não lista temas importados', baseImported === 0, `${baseImported}`);
+    const baseLevels = await page.evaluate(() => document.querySelectorAll('#asContent .as-item').length);
+    check('aba Base tem níveis por item', baseLevels >= 1, `${baseLevels}`);
+
+    await page.evaluate(() => appearanceStudioSection('accent'));
+    await sleep(200);
+    const accentFilled = await page.evaluate(() => ({ tiles: document.querySelectorAll('#asContent .as-tile').length, levels: document.querySelectorAll('#asContent .as-levels button').length }));
+    check('aba Cores tem conteúdo real', accentFilled.tiles >= 2 && accentFilled.levels >= 4, JSON.stringify(accentFilled));
+
+    await page.evaluate(() => appearanceStudioSection('effects'));
+    const beforeLevel = await page.evaluate(() => ({ blur: S._appearanceDraft.backdrop_blur, dim: S._appearanceDraft.backdrop_dim }));
+    await page.evaluate(() => appearanceStudioLevel('glass', 'off'));
+    const afterLevel = await page.evaluate(() => ({ glass: S._appearanceDraft.glass, blur: S._appearanceDraft.backdrop_blur, dim: S._appearanceDraft.backdrop_dim }));
+    check('nível Vidro Desligado desliga o vidro', afterLevel.glass === false, JSON.stringify(afterLevel));
+    check('nível de um item não reseta outros', afterLevel.blur === beforeLevel.blur && afterLevel.dim === beforeLevel.dim, `${JSON.stringify(beforeLevel)} → ${JSON.stringify(afterLevel)}`);
 
     // prévia temporária: troca o preset no rascunho sem gravar
     const pick = presetIds.find((id) => id !== before.preset) || presetIds[0];

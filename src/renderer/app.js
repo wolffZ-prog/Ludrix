@@ -394,6 +394,7 @@ function bandMix(c, pct, base) {
 function applyChrome() {
   document.body.classList.toggle('frameless', !!S.config.frameless);
   document.body.classList.toggle('sqwin', !S.config.win11);
+  document.body.classList.toggle('nav-collapse', S.config.nav_collapse !== false);
   applyGlass();
   applyRailIcons(); applyNavItems(); applyMotion(); applyClock();
   document.body.dataset.status = S.config.status_position === 'top' ? 'top' : 'bottom';
@@ -2319,6 +2320,7 @@ async function setCfg(patch) {
     if ('nav_hide_playing' in patch) applyPlaying();
     if ('nav_hidden' in patch || 'nav_order' in patch) applyNavItems();
     if ('nav_layout' in patch) { applyChrome(); renderView(); }
+    if ('nav_collapse' in patch) applyChrome();
     if ('watch_dirs' in patch) api.post('/api/dirs/watch', {});
     if ('card_hover' in patch || 'reduce_motion' in patch || 'detail_art' in patch || 'high_contrast' in patch || 'settings_adv' in patch) applyMotion();
     if ('clock' in patch) applyClock();
@@ -4272,6 +4274,15 @@ function baseChrome() {
   if (st) { st.before(bot); bot.appendChild(st); } else rail.appendChild(bot);
 }
 baseChrome();
+(() => {
+  const rail = $('#rail'); if (!rail) return;
+  const open = () => document.body.classList.add('nav-open');
+  const close = () => { if (!rail.matches(':hover') && !rail.contains(document.activeElement)) document.body.classList.remove('nav-open'); };
+  rail.addEventListener('mouseenter', open);
+  rail.addEventListener('mouseleave', close);
+  rail.addEventListener('focusin', open);
+  rail.addEventListener('focusout', () => setTimeout(close, 0));
+})();
 
 /* Atalhos: Ctrl +/−/0 mudam "Tamanho de tudo"; Shift+R sorteia um jogo instalado. */
 const ZOOM_STEPS = [80, 90, 100, 115, 130, 150];

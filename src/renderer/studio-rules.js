@@ -8,7 +8,46 @@ const APPEARANCE_PRESETS = [
   { id: 'pixel-cheio', name: 'Pixel Cheio', desc: 'Tramas de pixel, movimento completo e capas nítidas.', patch: { appearance_preset: 'pixel-cheio', face: 'pixel', theme: 'dark', theme_mode: 'system', animations: 'full', reduce_motion: false, high_contrast: false, parallax: true, detail_art: 'sharp', glass: false, glass_alpha: 34, accent_from_cover: false, cover_accent_intensity: 100, cover_accent_contrast: 60, accent_mode: 'theme', accent: '' } },
   { id: 'contraste', name: 'Alto contraste', desc: 'Sem transparência, sem movimento e leitura máxima.', patch: { appearance_preset: 'contraste', face: 'arquivo', theme: 'dark', theme_mode: 'system', animations: 'off', reduce_motion: true, high_contrast: true, parallax: false, detail_art: 'off', glass: false, glass_alpha: 34, accent_from_cover: false, cover_accent_intensity: 100, cover_accent_contrast: 60, accent_mode: 'theme', accent: '' } },
 ];
-const APPEARANCE_STUDIO_KEYS = ['theme', 'theme_mode', 'face', 'accent', 'accent_mode', 'nav_layout', 'animations', 'reduce_motion', 'high_contrast', 'parallax', 'detail_art', 'glass', 'glass_alpha', 'accent_from_cover', 'cover_accent_intensity', 'cover_accent_contrast', 'home_spot', 'view_mode', 'hero_enabled', 'cover_slideshow', 'appearance_preset'];
+const APPEARANCE_STUDIO_KEYS = ['theme', 'theme_mode', 'face', 'accent', 'accent_mode', 'nav_layout', 'animations', 'reduce_motion', 'high_contrast', 'parallax', 'detail_art', 'glass', 'glass_alpha', 'accent_from_cover', 'cover_accent_intensity', 'cover_accent_contrast', 'backdrop_blur', 'backdrop_dim', 'card_radius', 'fx_scanlines', 'home_spot', 'view_mode', 'hero_enabled', 'cover_slideshow', 'appearance_preset'];
+const STUDIO_LEVELS = ['off', 'low', 'mid', 'high'];
+const STUDIO_LEVEL_LABEL = { off: 'Desligado', low: 'Baixo', mid: 'Médio', high: 'Alto' };
+const STUDIO_LEVEL_ITEMS = [
+  { id: 'glass', section: 'effects', name: 'Vidro', hint: 'Quanto da arte do jogo aparece atrás dos painéis.', levels: {
+    off: { glass: false }, low: { glass: true, glass_alpha: 20 }, mid: { glass: true, glass_alpha: 34 }, high: { glass: true, glass_alpha: 60 } },
+    help: { off: 'Painéis sólidos, sem transparência.', low: 'Pouca arte atrás dos painéis.', mid: 'Transparência padrão do Ludrix.', high: 'Arte bem visível atrás dos painéis.' } },
+  { id: 'blur', section: 'effects', name: 'Desfoque do fundo', hint: 'Desfoque da arte que fica atrás da biblioteca.', levels: {
+    off: { backdrop_blur: 0 }, low: { backdrop_blur: 4 }, mid: { backdrop_blur: 10 }, high: { backdrop_blur: 20 } },
+    help: { off: 'Arte de fundo nítida.', low: 'Desfoque leve.', mid: 'Desfoque padrão.', high: 'Arte bem desfocada.' } },
+  { id: 'dim', section: 'effects', name: 'Escurecimento do fundo', hint: 'Quão escura fica a arte de fundo.', levels: {
+    off: { backdrop_dim: 0 }, low: { backdrop_dim: 25 }, mid: { backdrop_dim: 42 }, high: { backdrop_dim: 60 } },
+    help: { off: 'Arte sem escurecer.', low: 'Escurecimento leve.', mid: 'Escurecimento padrão.', high: 'Fundo bem escuro, textos mais legíveis.' } },
+  { id: 'motion', section: 'effects', name: 'Movimento', hint: 'Animações de telas, botões, cartões e paralaxe.', levels: {
+    off: { reduce_motion: true }, low: { reduce_motion: false, animations: 'light', parallax: false }, mid: { reduce_motion: false, animations: 'light', parallax: true }, high: { reduce_motion: false, animations: 'full', parallax: true } },
+    help: { off: 'Sem transições nem paralaxe.', low: 'Animações leves, sem paralaxe.', mid: 'Animações leves com paralaxe.', high: 'Animações completas com paralaxe.' } },
+  { id: 'radius', section: 'base', name: 'Cantos dos cartões', hint: 'Arredondamento das capas e painéis.', levels: {
+    off: { card_radius: 'reto' }, low: { card_radius: 'suave' }, mid: { card_radius: 'padrao' }, high: { card_radius: 'redondo' } },
+    help: { off: 'Cantos retos.', low: 'Cantos suaves.', mid: 'Cantos padrão do Ludrix.', high: 'Cantos bem arredondados.' } },
+  { id: 'cover', section: 'accent', name: 'Cor da capa no destaque', hint: 'Quanto a cor do jogo em foco entra no destaque. Só aparece com um jogo em foco.', levels: {
+    off: { accent_from_cover: false }, low: { accent_from_cover: true, cover_accent_intensity: 40 }, mid: { accent_from_cover: true, cover_accent_intensity: 70 }, high: { accent_from_cover: true, cover_accent_intensity: 100 } },
+    help: { off: 'Usa só a cor de destaque.', low: 'Cor da capa em 40%.', mid: 'Cor da capa em 70%.', high: 'Cor da capa em 100%.' } }
+];
+function studioLevelItem(id) { return STUDIO_LEVEL_ITEMS.find(i => i.id === id) || null; }
+function studioLevelOf(d, id) {
+  const item = studioLevelItem(id); if (!item) return 'custom';
+  for (const level of STUDIO_LEVELS) {
+    const patch = item.levels[level];
+    if (Object.keys(patch).every(k => JSON.stringify(d[k]) === JSON.stringify(patch[k]))) return level;
+  }
+  return 'custom';
+}
+function studioLevelPatch(id, level) {
+  const item = studioLevelItem(id);
+  return item && item.levels[level] ? { ...item.levels[level] } : {};
+}
+function studioLevelHelp(id, level) {
+  const item = studioLevelItem(id);
+  return item && item.help[level] ? item.help[level] : 'Ajuste personalizado. Escolha um nível para voltar ao padrão deste item.';
+}
 const APPEARANCE_CONFIG_KEYS = new Set([...APPEARANCE_STUDIO_KEYS, 'fx_scanlines', 'fx_grain', 'card_radius', 'card_tilt', 'focus_ring', 'frameless', 'status_position', 'clock', 'layout', 'nav', 'nav_hidden', 'nav_order', 'rail_icons', 'ui_scale', 'card_size', 'density', 'acrylic', 'fx_type', 'fx_intensity', 'card_hover', 'cover_slideshow_secs', 'detail_art']);
 const STUDIO_MODES = ['system', 'dark', 'light'];
 const STUDIO_MODE_LABEL = { system: 'Sistema', dark: 'Escuro', light: 'Claro' };
@@ -72,10 +111,11 @@ function studioPresetChanges(p, faces) {
   if (x.glass) out.push('vidro');
   return out;
 }
-const STUDIO_SECTIONS = [['presets', 'Presets'], ['faces', 'Base'], ['accent', 'Cores'], ['effects', 'Efeitos'], ['themes', 'Temas']];
+const STUDIO_SECTIONS = [['presets', 'Presets'], ['base', 'Base'], ['accent', 'Cores'], ['effects', 'Efeitos'], ['themes', 'Temas']];
 if (typeof module !== 'undefined' && module.exports) module.exports = {
   APPEARANCE_PRESETS, APPEARANCE_STUDIO_KEYS, APPEARANCE_CONFIG_KEYS, STUDIO_MODES, STUDIO_SECTIONS,
+  STUDIO_LEVELS, STUDIO_LEVEL_LABEL, STUDIO_LEVEL_ITEMS,
   appearancePresetTitle, studioIsFile, studioModeOf, studioModePatch, studioFacePatch, studioThemePatch,
   studioPresetPatch, studioApplyPreset, studioManual, studioMotion, studioChangedPatch, studioDropDeletedThemes,
-  studioStatus, studioPresetChanges
+  studioStatus, studioPresetChanges, studioLevelItem, studioLevelOf, studioLevelPatch, studioLevelHelp
 };

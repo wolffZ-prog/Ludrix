@@ -123,3 +123,64 @@ test('preset nunca grava cor de destaque', () => {
     assert.equal('accent_mode' in patch, false, p.id);
   }
 });
+
+test('cada item de nível cobre os quatro níveis com ajuda própria', () => {
+  for (const item of R.STUDIO_LEVEL_ITEMS) {
+    for (const level of R.STUDIO_LEVELS) {
+      assert.ok(item.levels[level], `${item.id}.${level}`);
+      assert.ok(item.help[level] && item.help[level].length > 3, `${item.id}.${level} sem ajuda`);
+    }
+    assert.ok(R.STUDIO_SECTIONS.some(([id]) => id === item.section), item.id);
+  }
+});
+
+test('chaves de todos os níveis estão na lista salva pelo Estúdio', () => {
+  for (const item of R.STUDIO_LEVEL_ITEMS)
+    for (const level of R.STUDIO_LEVELS)
+      for (const k of Object.keys(item.levels[level]))
+        assert.ok(R.APPEARANCE_STUDIO_KEYS.includes(k), `${item.id}.${level} usa ${k}`);
+});
+
+test('um nível altera só as chaves do próprio item', () => {
+  const d = { ...base, glass: true, glass_alpha: 34, backdrop_blur: 10, backdrop_dim: 42, card_radius: 'padrao', accent_from_cover: true, cover_accent_intensity: 70 };
+  for (const item of R.STUDIO_LEVEL_ITEMS)
+    for (const level of R.STUDIO_LEVELS) {
+      const patch = R.studioLevelPatch(item.id, level);
+      const next = R.studioManual(d, patch);
+      for (const other of R.STUDIO_LEVEL_ITEMS) {
+        if (other.id === item.id) continue;
+        for (const k of Object.keys(other.levels.mid))
+          assert.equal(next[k], d[k], `${item.id}.${level} alterou ${k} de ${other.id}`);
+      }
+    }
+});
+
+test('studioLevelOf identifica o nível aplicado e retorna personalizado quando misturado', () => {
+  for (const item of R.STUDIO_LEVEL_ITEMS)
+    for (const level of R.STUDIO_LEVELS) {
+      const d = { ...base, ...R.studioLevelPatch(item.id, level) };
+      assert.equal(R.studioLevelOf(d, item.id), level, `${item.id}.${level}`);
+    }
+  const mixed = { ...base, ...R.studioLevelPatch('glass', 'low'), glass_alpha: 21 };
+  assert.equal(R.studioLevelOf(mixed, 'glass'), 'custom');
+  assert.equal(R.studioLevelOf(base, 'nao-existe'), 'custom');
+});
+
+test('um nível muda o preset para personalizado e não mexe em outro item', () => {
+  const d = { ...base, backdrop_blur: 10, card_radius: 'padrao' };
+  const next = R.studioManual(d, R.studioLevelPatch('glass', 'off'));
+  assert.equal(next.appearance_preset, 'custom');
+  assert.equal(next.backdrop_blur, 10);
+  assert.equal(next.card_radius, 'padrao');
+  assert.equal(next.glass, false);
+});
+
+test('movimento Desligado usa reduzir movimento sem apagar a animação escolhida', () => {
+  const d = { ...base, animations: 'full', parallax: true };
+  const off = R.studioManual(d, R.studioLevelPatch('motion', 'off'));
+  assert.equal(off.reduce_motion, true);
+  assert.equal(off.animations, 'full');
+  const back = R.studioManual(off, R.studioLevelPatch('motion', 'low'));
+  assert.equal(back.reduce_motion, false);
+  assert.equal(back.animations, 'light');
+});

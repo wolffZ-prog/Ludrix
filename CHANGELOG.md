@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.5.9 — 2026-09-05 (Estúdio em gaveta, menu recolhível e layout mais limpo)
+
+- **Estúdio de Aparência em gaveta lateral.** Abre à direita, com a biblioteca visível atrás. Cada mudança aparece na hora. Abas: Presets, Base, Cores, Efeitos e Temas.
+- **Níveis por item.** Vidro, desfoque do fundo, escurecimento do fundo, movimento, cantos dos cartões e cor da capa têm Desligado, Baixo, Médio e Alto. Cada nível mostra o que altera. Mudar um item não muda os outros.
+- **Base sem temas importados.** Temas importados ficam só na aba Temas. A aba Cores tem destaque, cor personalizada, cor da capa e degradê.
+- **Rodapé do Estúdio.** Voltar ao atual, Salvar como tema e Definir como padrão. Copiar e colar preset, e voltar ao padrão do Ludrix, ficam na aba Presets.
+- **Menu esquerdo recolhível.** Com o menu à esquerda, ele mostra só os ícones. Ao passar o mouse, expande e a biblioteca se ajusta à largura. Ao tirar o mouse, recolhe. Interruptor em Ajustes › Aparência, ligado por padrão.
+- **Menos espaço vazio.** O painel da biblioteca acompanha o conteúdo em vez de ocupar a altura inteira da tela. O vão entre o menu e a biblioteca diminuiu, e o cartão de tela vazia ficou mais compacto.
+- **Menu esquerdo sem fundo.** O trilho lateral da face Arquivo ficou transparente, sem borda.
+- **Testes.** Novos testes das regras de níveis e um teste ponta a ponta do menu recolhível.
+
 ## 4.5.8 — 2026-12-06 (controle, Estúdio, abertura e HDD)
 
 - **Controles só são lidos com a janela em foco.** Com o Ludrix em segundo plano, ou com um jogo na frente, ele para de consultar os controles, nos três pontos que faziam isso (janela principal, Modo Console e navegação de sofá). Assim o Ludrix não disputa o USB com os jogos, que era o que derrubava controles Xbox 360 durante FIFA e PES. Confirmar com hardware real.

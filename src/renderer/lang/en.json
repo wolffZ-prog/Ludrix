@@ -1614,6 +1614,8 @@
     "Desfocada": "Blurred",
     "Nítida": "Sharp",
     "Reduzir movimento": "Reduce motion",
+    "Menu recolhível": "Collapsible menu",
+    "No layout com menu à esquerda, o menu mostra só os ícones e expande ao passar o mouse. A biblioteca se ajusta à largura.": "In the layout with a left menu, the menu shows only icons and expands when the mouse moves over it. The library adjusts to the width.",
     "Corta transições, formas flutuantes, animação do splash e efeitos das capas de uma vez. Liga sozinho quando o sistema pede menos movimento": "Cuts transitions, floating shapes, splash animation and cover effects at once. Turns on by itself when the system asks for less motion",
     "Agrupar por": "Group by",
     "Cabeçalhos recolhíveis na Biblioteca e na Store; a ordenação vale dentro de cada grupo. Também no menu de ordenar": "Collapsible headers in Library and Store; sorting applies inside each group. Also in the sort menu",

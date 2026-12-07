@@ -55,10 +55,10 @@ html body.bs.face.face[data-face] .bellpop,html body.bs.face.face[data-face] .he
 html body.bs.face.face[data-face] .bellpop{top:calc(var(--hdr) + 4px);right:28px}
 html body.bs.face.face[data-face] footer.status{grid-row:4;grid-column:1/3}
 
-html body.bs.face.face[data-face] .view{grid-row:3;grid-column:2;min-height:0;padding:12px 20px 0 var(--gap);margin:0;display:flex;flex-direction:column;gap:var(--gap);overflow-y:auto;overflow-x:hidden;scrollbar-gutter:auto;contain:layout}
+html body.bs.face.face[data-face] .view{grid-row:3;grid-column:2;min-height:0;padding:12px 16px 0 8px;margin:0;display:flex;flex-direction:column;gap:var(--gap);overflow-y:auto;overflow-x:hidden;scrollbar-gutter:auto;contain:layout}
 html body.bs.face.face[data-face] #view>*{max-width:1900px}
 html body.bs.face.face[data-face] #view>#homeTop{margin:0;flex:none}
-html body.bs.face.face[data-face] .libpanel,html body.bs.face.face[data-face] .vpanel{position:relative;flex:none;min-height:calc(100vh - var(--tb,0px) - var(--hdr) - 70px)}
+html body.bs.face.face[data-face] .libpanel,html body.bs.face.face[data-face] .vpanel{position:relative;flex:none;min-height:0}
 html body.bs.face.face[data-face] #view:has(#homeTop .nowg) .libpanel{min-height:calc(100vh - var(--tb,0px) - var(--hdr) - 280px)}
 html body.bs.face.face[data-face] .libwrap:has(.libpanel){flex:1;min-height:0;align-items:stretch;gap:0 12px}
 html body.bs.face.face[data-face] .libwrap .libmain{display:flex;flex-direction:column;min-height:0}
