@@ -85,8 +85,6 @@
     "Contorno de quem está selecionado com o teclado. O forte fica mais fácil de ver": "Outline of what is selected with the keyboard. Strong is easier to see",
     "Linhas de varredura": "Scanlines",
     "Textura de monitor antigo por cima da tela. É só visual: não atrapalha cliques nem leitura": "Old-monitor texture over the screen. Visual only: does not block clicks or reading",
-    "Cartões inclinam com o mouse": "Cards tilt with the mouse",
-    "Os cartões de jogo viram levemente em 3D quando o mouse passa por cima. Não funciona com Reduzir movimento": "Game cards tilt slightly in 3D when the mouse moves over them. Does not work with Reduce motion",
     "Nada para sortear": "Nothing to draw",
     "Instale ou adicione um jogo primeiro.": "Install or add a game first.",
     "Aumenta letras, botões, capas e layout juntos. Também funciona com Ctrl + / Ctrl − / Ctrl 0": "Enlarges letters, buttons, covers and layout together. Also works with Ctrl + / Ctrl − / Ctrl 0",
@@ -880,9 +878,7 @@
     "Caminho do .lxtheme, .zip (um ou vários estilos) ou theme.json": "Path to the .lxtheme, .zip (one or more styles) or theme.json",
     "O que flutua": "What floats",
     "Botões A/B/X/Y": "A/B/X/Y buttons",
-    "Formas": "Shapes",
     "Gaming": "Gaming",
-    "Símbolos": "Symbols",
     "Quantidade": "Amount",
     "Ícones da barra": "Bar icons",
     "Ludrix": "Ludrix",
@@ -1603,10 +1599,7 @@
     "sempre visível": "always visible",
     "Restaurar padrão": "Restore default",
     "Capas ao passar o mouse": "Covers on hover",
-    "Elevar é o padrão; Inclinar acompanha o mouse em 3D; Brilho acende a borda na cor de destaque": "Lift is the default; Tilt follows the mouse in 3D; Glow lights the border with the accent color",
-    "Elevar": "Lift",
     "Inclinar": "Tilt",
-    "Brilho": "Glow",
     "Apresentação ao abrir um jogo": "Presentation when opening a game",
     "Uma tela rápida com a capa e o nome enquanto o jogo carrega. Clique ou Esc fecham antes": "A quick screen with the cover and name while the game loads. Click or Esc closes it early",
     "Curta": "Short",
@@ -3502,7 +3495,17 @@
     "0% usa só o destaque; 100% a cor da capa.": "0% uses only the accent; 100% the cover color.",
     "Movimento e leitura. Aplica ao vivo.": "Motion and readability. Applies live.",
     "Sobrepõe a escolha de animações sem apagá-la.": "Overrides the animation choice without erasing it.",
-    "Desliga animações e paralaxe, sem mexer na escolha acima.": "Turns off animations and parallax, without changing the choice above."
+    "Desliga animações e paralaxe, sem mexer na escolha acima.": "Turns off animations and parallax, without changing the choice above.",
+    "Feedback de clique": "Click feedback",
+    "Botões e cartões diminuem um pouco ao clicar": "Buttons and cards shrink a little when clicked",
+    "Transição entre telas": "Screen transition",
+    "A tela nova entra com um leve movimento ao trocar de aba ou de página": "The new screen slides in gently when you switch tabs or pages",
+    "O Ludrix fecha por completo (inclusive da bandeja), o instalador da versão nova roda em silêncio e o Ludrix volta sozinho na versão nova.": "Ludrix closes completely (including the tray), the new version installer runs silently and Ludrix reopens on its own on the new version.",
+    "Velocidade das animações": "Animation speed",
+    "Lenta deixa as transições mais longas, rápida deixa mais curtas. Não tem efeito quando as animações estão desligadas": "Slow makes transitions longer, fast makes them shorter. No effect when animations are off",
+    "Cascata nos cartões": "Card cascade",
+    "Os primeiros cartões da biblioteca entram um depois do outro. Precisa de animações completas": "The first library cards enter one after another. Needs full animations",
+    "Muitos": "Many"
   },
   "patterns": [
     [
@@ -4809,5 +4812,15 @@
       "^Perfil (ALTO|MÉDIO|BÁSICO|\\?)$",
       "Tier $1"
     ]
-  ]
+  ],
+  "Velocidade das animações": "Animation speed",
+  "Lenta deixa as transições mais longas, rápida deixa mais curtas. Não tem efeito quando as animações estão desligadas": "Slow makes transitions longer, fast makes them shorter. Has no effect when animations are off",
+  "Lenta": "Slow",
+  "Rápida": "Fast",
+  "Cascata nos cartões": "Card cascade",
+  "Os primeiros cartões da biblioteca entram um depois do outro. Precisa de animações completas": "The first library cards enter one after another. Needs full animations",
+  "Feedback de clique": "Click feedback",
+  "Botões e cartões diminuem um pouco ao clicar": "Buttons and cards shrink slightly when clicked",
+  "Transição entre telas": "Screen transition",
+  "A tela nova entra com um leve movimento ao trocar de aba ou de página": "The new screen slides in lightly when you change tab or page"
 }

@@ -28,7 +28,6 @@ $TOKENS_DARK$
   /* ---------- fundo: parede iridescente + linhas finas deslocadas + barras diagonais ---------- */
   &::before{content:"";position:fixed;inset:-60px;z-index:-2;pointer-events:none;background:var(--arq-wall);filter:blur(28px) saturate(1.1)}
   & #fx{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--arq-deco) center/cover no-repeat;opacity:1}
-  & #fx i{display:none}
   & #backdrop{display:none}
   & #app,& main,& .rail,& .titlebar{background:transparent}
   & main.glass::before,& .rail.glass::before{display:none}

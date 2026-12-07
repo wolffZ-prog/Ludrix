@@ -1,5 +1,10 @@
 # Atualizações
 
+## Instalador (4.6.0 em diante)
+Com o Ludrix instalado pelo `LudrixHub-Setup-<versão>-x64.exe`, o feed (`ludrix-updates.json`) traz também o bloco `setup`: endereço https, sha256, tamanho e assinatura Ed25519 sobre a mensagem `ludrix-setup|<versão>|<sha256>`. O Ludrix só oferece o instalador se a assinatura confere com a chave pública embutida. Ao aplicar: o Ludrix fecha, um script `instalar-ludrix.cmd` espera o processo sair, roda o instalador com `/S` (sem administrador, mesma pasta, dados preservados) e reabre o Ludrix na versão nova. O resultado aparece na caixa de atualização.
+
+Cópias portáteis (sem registro do instalador) continuam usando o `.lxup` do feed, como ponte. Quem está na 4.5.x também recebe pelo `.lxup` e instala o setup uma vez.
+
 ## Automático
 O Ludrix consulta `https://github.com/wolffZ-prog/Ludrix/releases/latest/download/ludrix-updates.json` 8 s depois de abrir, a cada 30 min, quando a janela volta ao foco (se a última checagem tem mais de 10 min) e ao abrir Ajustes › Sistema (mais de 5 min). O pedido leva um carimbo de minuto na URL para furar o cache do CDN do GitHub. Quando há versão nova compatível, avisa. Você aceita → ele baixa o `.lxup`, confere tamanho, SHA-256 e assinatura Ed25519, fecha, aplica, reabre.
 

@@ -1,6 +1,6 @@
 {
   "name": "ludrix",
-  "version": "4.5.9",
+  "version": "4.6.0",
   "productName": "LudrixHub",
   "description": "LudrixHub - launcher de jogos portátil",
   "main": "dist/main/boot.js",
@@ -15,7 +15,7 @@
     "folder": "node tools/build.js folder",
     "release": "node tools/build.js all",
     "dist:linux": "tsc -p tsconfig.json && electron-builder --linux --x64 --publish never",
-    "test:e2e": "xvfb-run -a node tools/e2e/studio.js",
+    "test:e2e": "xvfb-run -a sh -c \"node tools/e2e/studio.js && node tools/e2e/nav-collapse.js && node tools/e2e/efeitos.js\"",
     "test:unit": "tsc -p tsconfig.json && node --test tools/test/retroarch.test.js tools/test/ops.test.js tools/test/sessions.test.js tools/test/theme-peek.test.js tools/test/studio-rules.test.js tools/test/hdd.test.js"
   },
   "devDependencies": {

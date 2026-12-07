@@ -2,7 +2,7 @@
 html body.bs[data-face]{--r:7px;--rail:220px;--side:220px}
 html body.bs[data-face],html body.bs[data-face] #app,html body.bs[data-face] main{background:var(--bg)}
 html body.bs[data-face] #app{grid-template-columns:var(--side) minmax(0,1fr)}
-html body.bs[data-face] #backdrop,html body.bs[data-face] #fx{display:none}
+html body.bs[data-face] #backdrop,html body.bs[data-face]:not(.fx-icons) #fx{display:none}
 html body.bs[data-face] .glass::before{display:none}
 html body.bs[data-face] main{min-width:0;overflow:hidden}
 html body.bs[data-face] header.top{display:none!important}
@@ -57,7 +57,7 @@ html body.bs[data-face] .vsb.has.on,html body.bs[data-face] .vsb.has:hover{opaci
 html body.bs[data-face] .vsbt{position:absolute;left:4px;right:4px;top:0;border-radius:3px;background:color-mix(in srgb,var(--text) 32%,transparent);will-change:transform}
 html body.bs[data-face] .vsb:hover .vsbt,html body.bs[data-face] .vsb.drag .vsbt{left:3px;right:3px;background:color-mix(in srgb,var(--text) 50%,transparent)}
 body.rm .vsb{transition:none}
-html body.bs[data-face] .h1{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -22px 14px;padding:14px 22px 12px;gap:8px;min-height:0;flex-wrap:nowrap}
+html body.bs[data-face] .h1{position:relative;z-index:5;background:none;margin:0 0 14px;padding:14px 0 10px;gap:8px;min-height:0;flex-wrap:nowrap}
 html body.bs[data-face] .h1 h2{font:600 20px/1.2 var(--font-text);letter-spacing:-.3px;margin-right:8px;white-space:nowrap}
 html body.bs[data-face] .h1 .cnt{font-size:12px;color:var(--muted2);white-space:nowrap}
 html body.bs[data-face] .h1 .slot:empty{display:none}
@@ -96,7 +96,7 @@ html body.bs[data-face] .card.wc .qp.live{background:var(--red);border-color:var
 
 html body.bs[data-face] .ggwrap{display:block}
 html body.bs[data-face] .ggrp{margin:0 0 6px}
-html body.bs[data-face] .ggh{position:sticky;top:57px;z-index:4;display:flex;align-items:center;gap:12px;margin:0;padding:8px 0;background:var(--bg);border:0;border-radius:0;font:400 12px var(--font-text);color:var(--muted2)}
+html body.bs[data-face] .ggh{position:relative;z-index:4;display:flex;align-items:center;gap:12px;margin:0;padding:8px 0;background:none;border:0;border-radius:0;font:400 12px var(--font-text);color:var(--muted2)}
 html body.bs[data-face] .ggh b{font-size:13px;color:var(--text);font-weight:600;min-width:16px;background:transparent;padding:0;border:0}
 html body.bs[data-face] .ggh span{color:var(--muted2);font-size:12px}
 html body.bs[data-face] .ggh::after{content:"";flex:1;height:1px;background:var(--line);order:1}

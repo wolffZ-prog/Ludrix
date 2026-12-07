@@ -514,7 +514,19 @@ async function cmdFeed(base = FEED_BASE) {
     older = alive.filter(Boolean);
     items.push(...older);
     const out = path.join(rel(), 'ludrix-updates.json');
-    fs.writeFileSync(out, JSON.stringify({ latest, all: items }, null, 1));
+    const sp = path.join(rel(), `LudrixHub-Setup-${v}-x64.exe`);
+    let setup = null;
+    const seedKey = fs.existsSync(sp) ? seedOrDie(false) : null;
+    if (seedKey) {
+        const sha = sha256File(sp);
+        const digest = crypto.createHash('sha256').update(`ludrix-setup|${version()}|${sha}`).digest();
+        const sig = mod('crypto.js').sign(digest, seedKey).toString('hex');
+        setup = { version: version(), rev: rev(), url: feedUrl(base, v, path.basename(sp)), sha256: sha, size: fs.statSync(sp).size, sig, title: `Ludrix ${version()}`, changelog: changelogFor(version()) || '' };
+        log('feed: setup assinado', sha.slice(0, 12));
+    }
+    else
+        log('feed: sem instalador assinado; o feed sai só com o .lxup (ponte)');
+    fs.writeFileSync(out, JSON.stringify({ latest, all: items, ...(setup ? { setup } : {}) }, null, 1));
     log('feed:', out, `(${items.length} pacote(s))`);
 }
 function cmdBump(v, kind) {

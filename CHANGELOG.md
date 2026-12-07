@@ -1,5 +1,19 @@
 # Changelog
 
+## 4.6.0 — 2026-09-05 (Estúdio refeito, efeitos auditados, animações e atualizador por instalador)
+
+- **Base e Presets separados.** Base troca o visual inteiro do Ludrix (face ou tema importado) e não mexe em efeitos. Preset só ajusta modo e efeitos e nunca troca a base.
+- **Presets com nomes de launchers.** Catorze presets em inglês, inspirados em Steam, Epic, Xbox, PlayStation, GOG, Battle.net, EA, Ubisoft, Rockstar, Playnite, Amazon, itch e alto contraste. Cada um mostra o que ajusta.
+- **Aba Cores removida.** Sem aba vazia. A cor de destaque continua em Ajustes › Aparência.
+- **Efeitos verificados um a um.** Linhas de varredura, grão e anel de foco não faziam nada; agora fazem. O vidro (transparência) não tinha efeito fora do modo acrílico; agora vale em todos os casos. Cantos dos cartões passam a valer nos cartões e capas.
+- **Animações configuráveis.** Ajustes › Aparência tem velocidade (lenta, normal, rápida), cascata nos cartões, feedback de clique e transição entre telas. Não depende das animações do Windows.
+- **Menu recolhível em todos os layouts laterais.** O menu padrão também recolhe para só ícones e expande ao passar o mouse.
+- **Biblioteca limpa.** O card grande de "Continuar" saiu. Os cabeçalhos não ficam mais fixos por cima do conteúdo.
+- **Botão de voltar dos Ajustes.** Estilizado e alinhado no início do título, igual aos demais botões de voltar.
+- **Face Arquivo sem textos decorativos.** Saíram o bloco de créditos, "MMXXVI", "LDRX/: ARCHV/-29" e a numeração do menu.
+- **Atualização por instalador.** Com o Ludrix instalado pelo LudrixHub-Setup, a atualização baixa o instalador, confere o tamanho, o sha256 e a assinatura Ed25519, fecha o Ludrix, roda a instalação em silêncio e reabre na versão nova. Cópias portáteis continuam usando o pacote .lxup como ponte.
+- **Splash.** Só abre o app depois de 100% e da checagem de integridade (limite de 25 s).
+
 ## 4.5.9 — 2026-09-05 (Estúdio em gaveta, menu recolhível e layout mais limpo)
 
 - **Estúdio de Aparência em gaveta lateral.** Abre à direita, com a biblioteca visível atrás. Cada mudança aparece na hora. Abas: Presets, Base, Cores, Efeitos e Temas.

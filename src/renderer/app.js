@@ -348,8 +348,11 @@ function applyMotion() {
   document.body.classList.toggle('rm', rm);
   document.body.classList.toggle('hc', !!S.config.high_contrast || !!(hcq && hcq.matches));
   document.body.classList.toggle('sadv', !!S.config.settings_adv);
-  document.body.dataset.hover = rm ? 'none' : (S.config.card_hover || 'lift');
   document.body.dataset.detart = S.config.detail_art || 'off';
+  document.documentElement.dataset.speed = S.config.anim_speed || 'normal';
+  document.documentElement.dataset.cascade = S.config.anim_cascade === false ? 'off' : 'on';
+  document.documentElement.dataset.press = S.config.anim_press === false ? 'off' : 'on';
+  document.documentElement.dataset.screens = S.config.anim_screens === false ? 'off' : 'on';
 }
 function applyPlx() {
   const on = (S.themePlx || 0) > 0 && S.config.parallax !== false && document.documentElement.dataset.anim !== 'off';
@@ -359,24 +362,22 @@ function applyPlx() {
 }
 let plxRaf = 0, plxX = 0, plxY = 0;
 document.addEventListener('mousemove', e => {
-  const tilt = document.body.dataset.hover === 'tilt', ptr = document.body.dataset.ptr === '1';
+  const ptr = document.body.dataset.ptr === '1';
   if (document.body.dataset.plx === '1') {
     plxX = e.clientX / window.innerWidth * 2 - 1; plxY = e.clientY / window.innerHeight * 2 - 1;
     if (!plxRaf) plxRaf = requestAnimationFrame(() => { plxRaf = 0; const h = document.documentElement.style; h.setProperty('--plx', plxX.toFixed(3)); h.setProperty('--ply', plxY.toFixed(3)); });
   }
-  if (!tilt && !ptr) return;
+  if (!ptr) return;
   if (ptr) { document.body.style.setProperty('--gx', (e.clientX / window.innerWidth * 100).toFixed(1) + '%'); document.body.style.setProperty('--gy', (e.clientY / window.innerHeight * 100).toFixed(1) + '%'); }
   const c = e.target.closest && e.target.closest(ptr ? '.card,.g-banner,.btn,.rb,.dtile,.dcov,.theme,.frow' : '.grid:not(.lst) .card'); if (!c) return;
   const r = c.getBoundingClientRect(); if (!r.width || !r.height) return;
   const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-  if (tilt && c.classList.contains('card') && c.closest('.grid:not(.lst)')) { c.style.setProperty('--ry', (x * 14).toFixed(1) + 'deg'); c.style.setProperty('--rx', (-y * 14).toFixed(1) + 'deg'); }
   if (ptr) { c.style.setProperty('--mx', ((x + .5) * 100).toFixed(1) + '%'); c.style.setProperty('--my', ((y + .5) * 100).toFixed(1) + '%'); c.style.setProperty('--px', (e.clientX - r.left).toFixed(0) + 'px'); c.style.setProperty('--py', (e.clientY - r.top).toFixed(0) + 'px'); }
 }, { passive: true });
-document.addEventListener('mouseout', e => { const c = e.target.closest && e.target.closest('.card'); if (c && !c.contains(e.relatedTarget)) { c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); } });
 const GLASS_VARS = ['bg', 'bg2', 'panel', 'card', 'card2', 'logo-bg'];
 function applyGlass() {
   const on = !!S.config.acrylic_on && !S.config.high_contrast, st = document.body.style;
-  if (vidroFace()) st.setProperty('--vt', String(Math.max(10, Math.min(90, Number(S.config.glass_alpha ?? 34))) / 100)); else st.removeProperty('--vt');
+  st.setProperty('--gpct', Math.max(0, Math.min(100, 74 - Number(S.config.glass_alpha ?? 34))) + '%');
   document.body.classList.toggle('acr', on);
   const light = document.documentElement.dataset.light === '1', want = on && (S.config.theme || 'system') !== 'system' ? light : null;
   if (S._glassLight !== want) { S._glassLight = want; api.post('/api/window', { cmd: 'scheme', light: want }); }
@@ -2322,7 +2323,7 @@ async function setCfg(patch) {
     if ('nav_layout' in patch) { applyChrome(); renderView(); }
     if ('nav_collapse' in patch) applyChrome();
     if ('watch_dirs' in patch) api.post('/api/dirs/watch', {});
-    if ('card_hover' in patch || 'reduce_motion' in patch || 'detail_art' in patch || 'high_contrast' in patch || 'settings_adv' in patch) applyMotion();
+    if ('reduce_motion' in patch || 'detail_art' in patch || 'high_contrast' in patch || 'settings_adv' in patch) applyMotion();
     if ('clock' in patch) applyClock();
     if ('group_by' in patch && ['home', 'store'].includes(S.view)) renderLibrary();
     if (S.view === 'settings') renderSettings();
@@ -2768,56 +2769,22 @@ function applyAnim() {
   if (document.documentElement.dataset.anim !== mode) document.documentElement.dataset.anim = mode;
   applyPlx();
   const fx = $('#fx'); if (!fx) return;
-  const count = Math.max(0, Math.min(16, S.config.fx_intensity ?? 10)), type = S.config.fx_type || 'controls';
   const cf = S.custom && S.custom.on ? S.custom.fx : null;
   let src = null;
   if (cf && cf.mode === 'off') src = { off: true };
   else if (cf && cf.mode === 'icons' && (cf.icons || []).length) src = { ...cf, urls: cf.icons.map(x => '/api/custom/file/fx/' + enc(x)) };
   else if (S.themeFx && (S.themeFx.icons || []).length) src = { ...S.themeFx, urls: S.themeFx.icons.map(x => '/api/theme/' + enc(S.themeId) + '/file/' + x) };
-  const key = `${mode}|${count}|${type}|${document.documentElement.classList.contains('mono') ? 'm' : 'c'}|${src ? JSON.stringify(src) : ''}`;
+  const key = `${mode}|${src ? JSON.stringify(src) : ''}`;
+  const on = mode !== 'off' && !!src && !src.off;
+  document.body.classList.toggle('fx-icons', on);
   if (fx.dataset.mode === key) return; fx.dataset.mode = key;
   fx.innerHTML = ''; fx.dataset.dir = src && src.direction || 'up'; fx.dataset.pixel = src && src.pixel ? '1' : '0';
-  if (mode === 'off' || (src && src.off)) return;
-  if (src) {
-    const n = Math.max(0, Math.min(24, mode === 'light' ? Math.min(6, src.count ?? 10) : (src.count ?? 10))), sp = src.speed || 1, sz = src.size || 56, op = (src.opacity ?? 45) / 100;
-    let h = '';
-    for (let i = 0; i < n; i++) {
-      const s = sz * (0.7 + Math.random() * 0.6), d = (24 + Math.random() * 28) / sp, dl = -Math.random() * d;
-      h += `<i style="--x:${Math.random() * 100}%;--y:${Math.random() * 100}%;--s:${s.toFixed(0)}px;--d:${d.toFixed(1)}s;--dl:${dl.toFixed(1)}s;--dx:${((Math.random() - .5) * 240).toFixed(0)}px;--r:${src.spin === false ? 0 : ((Math.random() - .5) * 360).toFixed(0)}deg;--o:${(op * (.8 + Math.random() * .4)).toFixed(2)}"><img src="${src.urls[i % src.urls.length]}" alt=""></i>`;
-    }
-    fx.innerHTML = h; return;
-  }
-  if (!count) return;
-  const n = mode === 'light' ? Math.min(6, count) : count;
-  const btn = l => `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" stroke="none">${l}</text></svg>`;
-  const SH = {
-    A: btn('A'), B: btn('B'), X: btn('X'), Y: btn('Y'),
-    plus: '<svg viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>',
-    gamepad: '<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="12" rx="4"/><path d="M7 11v4M5 13h4M15 12h.01M18 14h.01"/></svg>',
-    star: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6l1.5 4.5L18 12l-4.5 1.5L12 18l-1.5-4.5L6 12l4.5-1.5z"/></svg>',
-    diamond: '<svg viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z"/></svg>',
-    square: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>',
-    tri: '<svg viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/></svg>',
-    circle: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>',
-    bolt: '<svg viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>',
-    heart: '<svg viewBox="0 0 24 24"><path d="M12 21s-6.5-4.3-8.5-8.5A5 5 0 0112 7a5 5 0 018.5 5.5C18.5 16.7 12 21 12 21z"/></svg>',
-    spark: '<svg viewBox="0 0 24 24"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/><circle cx="18" cy="4" r="2"/><circle cx="5" cy="17" r="1.5"/></svg>',
-    dots: '<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
-  };
-  const SETS = {
-    controls: [SH.A, SH.B, SH.X, SH.Y, SH.gamepad, SH.plus],
-    geometric: [SH.circle, SH.square, SH.tri, SH.diamond, SH.plus, SH.dots],
-    gaming: [SH.gamepad, SH.A, SH.B, SH.star, SH.bolt, SH.circle],
-    symbols: [SH.star, SH.spark, SH.bolt, SH.heart, SH.circle, SH.plus],
-    mix: Object.values(SH),
-  };
-  const shapes = SETS[type] || SETS.controls;
-  const mono = document.documentElement.classList.contains('mono');
-  const cols = mono ? ['var(--text)', 'var(--muted)', 'var(--muted2)'] : ['var(--accent2)', 'var(--green2)', '#60a5fa', '#f472b6', '#fbbf24', 'var(--muted)'];
+  if (!on) return;
+  const n = Math.max(0, Math.min(24, mode === 'light' ? Math.min(6, src.count ?? 10) : (src.count ?? 10))), sp = src.speed || 1, sz = src.size || 56, op = (src.opacity ?? 45) / 100;
   let h = '';
   for (let i = 0; i < n; i++) {
-    const s = 30 + Math.random() * 70, d = 24 + Math.random() * 28, dl = -Math.random() * d;
-    h += `<i style="--x:${Math.random() * 100}%;--s:${s}px;--d:${d}s;--dl:${dl}s;--dx:${(Math.random() - .5) * 240}px;--r:${(Math.random() - .5) * 360}deg;--o:${(.22 + Math.random() * .25).toFixed(2)};--c:${cols[i % cols.length]}">${shapes[i % shapes.length]}</i>`;
+    const s = sz * (0.7 + Math.random() * 0.6), d = (24 + Math.random() * 28) / sp, dl = -Math.random() * d;
+    h += `<i style="--x:${Math.random() * 100}%;--y:${Math.random() * 100}%;--s:${s.toFixed(0)}px;--d:${d.toFixed(1)}s;--dl:${dl.toFixed(1)}s;--dx:${((Math.random() - .5) * 240).toFixed(0)}px;--r:${src.spin === false ? 0 : ((Math.random() - .5) * 360).toFixed(0)}deg;--o:${(op * (.8 + Math.random() * .4)).toFixed(2)}"><img src="${src.urls[i % src.urls.length]}" alt=""></i>`;
   }
   fx.innerHTML = h;
 }
@@ -3037,7 +3004,7 @@ const stageOn = () => S.config.home_spot !== false;
 const short = (t, n = 220) => { t = (t || '').replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; const cut = t.slice(0, n), i = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? ')); return i > 80 ? cut.slice(0, i + 1) : cut.replace(/\s\S*$/, '') + '…'; };
 function gotoGrid() { if (S.view !== 'home') { setView('home'); setTimeout(gotoGrid, 350); return; } const g = $('#grid'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function playLbl(key) { const g = S.byKey[key]; return g && g.missing ? `${I.search} Localizar arquivo` : `${I.play} Jogar`; }
-function stageHtml(hm) { return stageOn() ? stageBase(hm) : ''; }
+function stageHtml(hm) { return ''; }
 function nowKey(hm) {
   hm = hm || S.home;
   const sk = S.panelKey || S.nowKey;
@@ -3098,12 +3065,6 @@ function homeStrips() {
   return rows.length ? `<div class="strips">${rows.join('')}</div>` : '';
 }
 function nbHero(key) { const g = S.byKey[key]; return g && g.hero_ok ? `--nbimg:url('/hero/${enc(key)}?v=${g.cv || 0}')` : ''; }
-function stageBase(hm) {
-  const [key, label] = nowKey(hm); if (!key) return '';
-  const h = nbHero(key);
-  if (vidroFace()) return `<section class="nowg" id="nowbar" data-key="${esc(key)}" data-ctx="game">${stageInner(key, label)}</section>`;
-  return `<div class="nowbar${h ? ' hb' : ''}" id="nowbar" data-key="${esc(key)}" data-ctx="game" style="${h}">${nowbarInner(key, label)}</div>`;
-}
 function nowbarFill() {
   const nb = $('#nowbar'); if (!nb || S.view !== 'home') return;
   const [key, label] = nowKey(); if (!key) return;
@@ -4314,32 +4275,15 @@ document.addEventListener('keydown', e => {
   e.preventDefault(); sortearJogo();
 });
 
-/* Efeitos visuais (4.5.1): linhas de varredura, grão, raio dos cantos, inclinação e anel de foco. */
 function applyVisualFx() {
-  const CARD_RADIUS_PX = { reto: '3px', suave: '8px', redondo: '16px', bem_redondo: '22px' };
-  const c = S.config || {}, b = document.body, root = document.documentElement;
+  const CARD_RADIUS = { reto: [3, 2], suave: [8, 6], redondo: [16, 12], bem_redondo: [22, 16] };
+  const c = S.config || {}, b = document.body;
   b.classList.toggle('fx-scan', Boolean(c.fx_scanlines));
-  b.classList.toggle('fx-tilt', Boolean(c.card_tilt) && !c.reduce_motion);
   b.classList.toggle('focus-strong', c.focus_ring === 'forte');
-  let scan = $('#fxscan'); if (!scan) { scan = document.createElement('div'); scan.id = 'fxscan'; document.body.appendChild(scan); }
-  let grain = $('#fxgrain'); if (!grain) { grain = document.createElement('div'); grain.id = 'fxgrain'; document.body.appendChild(grain); }
-  const level = Math.max(0, Math.min(2, Number(c.fx_grain) || 0));
-  grain.dataset.level = String(level);
-  const r = CARD_RADIUS_PX[c.card_radius];
-  if (r) root.style.setProperty('--r', r); else root.style.removeProperty('--r');
+  const layer = (id) => { let el = $('#' + id); if (!el) { el = document.createElement('div'); el.id = id; el.setAttribute('aria-hidden', 'true'); b.appendChild(el); } return el; };
+  layer('fxscan');
+  layer('fxgrain').dataset.level = String(Math.max(0, Math.min(2, Number(c.fx_grain) || 0)));
+  const r = CARD_RADIUS[c.card_radius];
+  if (r) { b.style.setProperty('--r', r[0] + 'px'); b.style.setProperty('--cr', r[0] + 'px'); b.style.setProperty('--cc', r[1] + 'px'); }
+  else { b.style.removeProperty('--r'); b.style.removeProperty('--cr'); b.style.removeProperty('--cc'); }
 }
-/* Cartões de jogo inclinam levemente com o mouse (só com a opção ligada e movimento permitido). */
-let _tiltEl = null;
-document.addEventListener('pointermove', e => {
-  if (!document.body.classList.contains('fx-tilt') || e.pointerType !== 'mouse') return;
-  const el = e.target.closest && e.target.closest('.card[data-key]');
-  if (_tiltEl && _tiltEl !== el) { _tiltEl.style.transform = ''; _tiltEl = null; }
-  if (!el) return;
-  const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
-  const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-  el.style.transform = `perspective(700px) rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg)`;
-  _tiltEl = el;
-}, { passive: true });
-document.addEventListener('pointerout', e => {
-  if (_tiltEl && (!e.relatedTarget || !_tiltEl.contains(e.relatedTarget))) { _tiltEl.style.transform = ''; _tiltEl = null; }
-});

@@ -1,12 +1,18 @@
 const APPEARANCE_PRESETS = [
-  { id: 'editorial', name: 'Padrão', desc: 'Iridescente e vidro. A moldura de origem do Ludrix.', patch: { appearance_preset: 'editorial', face: 'arquivo', theme: 'system', theme_mode: 'system', animations: 'light', reduce_motion: false, high_contrast: false, parallax: true, detail_art: 'auto', glass: true, glass_alpha: 40, accent_from_cover: true, cover_accent_intensity: 80, cover_accent_contrast: 60, accent_mode: 'theme', accent: '' } },
-  { id: 'vigilia', name: 'Vigília', desc: 'Observatório à noite: estrelas, órbita e capas em destaque.', patch: { appearance_preset: 'vigilia', face: 'planetario', theme: 'dark', theme_mode: 'system', animations: 'light', reduce_motion: false, high_contrast: false, parallax: true, detail_art: 'sharp', glass: true, glass_alpha: 34, accent_from_cover: true, cover_accent_intensity: 80, cover_accent_contrast: 60, accent_mode: 'theme', accent: '' } },
-  { id: 'remessa', name: 'Remessa', desc: 'Carta com selo postal, papel claro e leitura direta.', patch: { appearance_preset: 'remessa', face: 'carimbo', theme: 'light', theme_mode: 'system', animations: 'light', reduce_motion: false, high_contrast: false, parallax: false, detail_art: 'auto', glass: false, glass_alpha: 34, accent_from_cover: false, cover_accent_intensity: 100, cover_accent_contrast: 60, accent_mode: 'theme', accent: '' } },
-  { id: 'fita-gravada', name: 'Fita Gravada', desc: 'Caixa de cassete escura, movimento completo e cor da capa.', patch: { appearance_preset: 'fita-gravada', face: 'cassete', theme: 'dark', theme_mode: 'system', animations: 'full', reduce_motion: false, high_contrast: false, parallax: false, detail_art: 'auto', glass: false, glass_alpha: 34, accent_from_cover: true, cover_accent_intensity: 100, cover_accent_contrast: 60, accent_mode: 'theme', accent: '' } },
-  { id: 'rascunho', name: 'Rascunho', desc: 'Papel quadriculado, sem movimento, para ler sem distração.', patch: { appearance_preset: 'rascunho', face: 'caderno', theme: 'light', theme_mode: 'system', animations: 'off', reduce_motion: true, high_contrast: false, parallax: false, detail_art: 'off', glass: false, glass_alpha: 34, accent_from_cover: false, cover_accent_intensity: 100, cover_accent_contrast: 60, accent_mode: 'theme', accent: '' } },
-  { id: 'mosaico', name: 'Mosaico', desc: 'Azulejo noturno com vidro e cor da capa suave.', patch: { appearance_preset: 'mosaico', face: 'azulejo', theme: 'dark', theme_mode: 'system', animations: 'light', reduce_motion: false, high_contrast: false, parallax: false, detail_art: 'auto', glass: true, glass_alpha: 46, accent_from_cover: true, cover_accent_intensity: 50, cover_accent_contrast: 60, accent_mode: 'theme', accent: '' } },
-  { id: 'pixel-cheio', name: 'Pixel Cheio', desc: 'Tramas de pixel, movimento completo e capas nítidas.', patch: { appearance_preset: 'pixel-cheio', face: 'pixel', theme: 'dark', theme_mode: 'system', animations: 'full', reduce_motion: false, high_contrast: false, parallax: true, detail_art: 'sharp', glass: false, glass_alpha: 34, accent_from_cover: false, cover_accent_intensity: 100, cover_accent_contrast: 60, accent_mode: 'theme', accent: '' } },
-  { id: 'contraste', name: 'Alto contraste', desc: 'Sem transparência, sem movimento e leitura máxima.', patch: { appearance_preset: 'contraste', face: 'arquivo', theme: 'dark', theme_mode: 'system', animations: 'off', reduce_motion: true, high_contrast: true, parallax: false, detail_art: 'off', glass: false, glass_alpha: 34, accent_from_cover: false, cover_accent_intensity: 100, cover_accent_contrast: 60, accent_mode: 'theme', accent: '' } },
+  { id: 'ludrix-default', name: 'Balanced', desc: 'Os ajustes de origem do Ludrix. Ponto de partida neutro.', mode: 'system', levels: { glass: 'mid', blur: 'mid', dim: 'mid', motion: 'mid', radius: 'mid', cover: 'mid' }, extra: { high_contrast: false, fx_scanlines: false } },
+  { id: 'steam-library', name: 'Steam Library', desc: 'Escuro, capas em destaque e cantos suaves.', mode: 'dark', levels: { glass: 'mid', blur: 'mid', dim: 'mid', motion: 'mid', radius: 'low', cover: 'mid' }, extra: { high_contrast: false, fx_scanlines: false } },
+  { id: 'epic-dark', name: 'Epic Dark', desc: 'Fundo bem escuro, cantos retos e cor da capa forte.', mode: 'dark', levels: { glass: 'off', blur: 'off', dim: 'high', motion: 'high', radius: 'off', cover: 'high' }, extra: { high_contrast: false, fx_scanlines: false } },
+  { id: 'xbox-console', name: 'Xbox Console', desc: 'Escuro com transparência leve e movimento suave.', mode: 'dark', levels: { glass: 'low', blur: 'low', dim: 'mid', motion: 'mid', radius: 'low', cover: 'off' }, extra: { high_contrast: false, fx_scanlines: false } },
+  { id: 'playstation-home', name: 'PlayStation Home', desc: 'Vidro forte, desfoque alto e cantos arredondados.', mode: 'dark', levels: { glass: 'high', blur: 'high', dim: 'high', motion: 'high', radius: 'high', cover: 'high' }, extra: { high_contrast: false, fx_scanlines: false } },
+  { id: 'gog-galaxy', name: 'GOG Galaxy', desc: 'Escuro e limpo, sem desfoque e com movimento leve.', mode: 'dark', levels: { glass: 'low', blur: 'off', dim: 'low', motion: 'low', radius: 'mid', cover: 'off' }, extra: { high_contrast: false, fx_scanlines: false } },
+  { id: 'battle-net', name: 'Battle.net Frost', desc: 'Painéis sólidos, cantos retos e sem animação.', mode: 'dark', levels: { glass: 'off', blur: 'off', dim: 'mid', motion: 'off', radius: 'off', cover: 'low' }, extra: { high_contrast: false, fx_scanlines: false } },
+  { id: 'ea-app', name: 'EA App Clean', desc: 'Claro, painéis sólidos e movimento leve.', mode: 'light', levels: { glass: 'off', blur: 'off', dim: 'off', motion: 'low', radius: 'low', cover: 'off' }, extra: { high_contrast: false, fx_scanlines: false } },
+  { id: 'ubisoft-connect', name: 'Ubisoft Connect', desc: 'Escuro com leve desfoque e cor da capa discreta.', mode: 'dark', levels: { glass: 'mid', blur: 'low', dim: 'low', motion: 'mid', radius: 'mid', cover: 'low' }, extra: { high_contrast: false, fx_scanlines: false } },
+  { id: 'rockstar-noir', name: 'Rockstar Noir', desc: 'Preto, linhas de varredura e sem movimento.', mode: 'dark', levels: { glass: 'high', blur: 'high', dim: 'high', motion: 'off', radius: 'off', cover: 'off' }, extra: { high_contrast: false, fx_scanlines: true } },
+  { id: 'playnite-fullscreen', name: 'Playnite Fullscreen', desc: 'Tela cheia, arte bem visível e movimento completo.', mode: 'dark', levels: { glass: 'off', blur: 'mid', dim: 'high', motion: 'high', radius: 'off', cover: 'high' }, extra: { high_contrast: false, fx_scanlines: false } },
+  { id: 'amazon-light', name: 'Amazon Light', desc: 'Claro com leve desfoque e cantos suaves.', mode: 'light', levels: { glass: 'low', blur: 'low', dim: 'off', motion: 'low', radius: 'low', cover: 'off' }, extra: { high_contrast: false, fx_scanlines: false } },
+  { id: 'itch-minimal', name: 'itch Minimal', desc: 'Claro, sem efeitos e sem movimento.', mode: 'light', levels: { glass: 'off', blur: 'off', dim: 'off', motion: 'off', radius: 'mid', cover: 'off' }, extra: { high_contrast: false, fx_scanlines: false } },
+  { id: 'high-contrast', name: 'High Contrast', desc: 'Sem transparência, sem movimento e leitura máxima.', mode: 'dark', levels: { glass: 'off', blur: 'off', dim: 'high', motion: 'off', radius: 'off', cover: 'off' }, extra: { high_contrast: true, fx_scanlines: false } }
 ];
 const APPEARANCE_STUDIO_KEYS = ['theme', 'theme_mode', 'face', 'accent', 'accent_mode', 'nav_layout', 'animations', 'reduce_motion', 'high_contrast', 'parallax', 'detail_art', 'glass', 'glass_alpha', 'accent_from_cover', 'cover_accent_intensity', 'cover_accent_contrast', 'backdrop_blur', 'backdrop_dim', 'card_radius', 'fx_scanlines', 'home_spot', 'view_mode', 'hero_enabled', 'cover_slideshow', 'appearance_preset'];
 const STUDIO_LEVELS = ['off', 'low', 'mid', 'high'];
@@ -24,10 +30,10 @@ const STUDIO_LEVEL_ITEMS = [
   { id: 'motion', section: 'effects', name: 'Movimento', hint: 'Animações de telas, botões, cartões e paralaxe.', levels: {
     off: { reduce_motion: true }, low: { reduce_motion: false, animations: 'light', parallax: false }, mid: { reduce_motion: false, animations: 'light', parallax: true }, high: { reduce_motion: false, animations: 'full', parallax: true } },
     help: { off: 'Sem transições nem paralaxe.', low: 'Animações leves, sem paralaxe.', mid: 'Animações leves com paralaxe.', high: 'Animações completas com paralaxe.' } },
-  { id: 'radius', section: 'base', name: 'Cantos dos cartões', hint: 'Arredondamento das capas e painéis.', levels: {
+  { id: 'radius', section: 'effects', name: 'Cantos dos cartões', hint: 'Arredondamento das capas e painéis.', levels: {
     off: { card_radius: 'reto' }, low: { card_radius: 'suave' }, mid: { card_radius: 'padrao' }, high: { card_radius: 'redondo' } },
     help: { off: 'Cantos retos.', low: 'Cantos suaves.', mid: 'Cantos padrão do Ludrix.', high: 'Cantos bem arredondados.' } },
-  { id: 'cover', section: 'accent', name: 'Cor da capa no destaque', hint: 'Quanto a cor do jogo em foco entra no destaque. Só aparece com um jogo em foco.', levels: {
+  { id: 'cover', section: 'effects', name: 'Cor da capa no destaque', hint: 'Quanto a cor do jogo em foco entra no destaque. Só aparece com um jogo em foco.', levels: {
     off: { accent_from_cover: false }, low: { accent_from_cover: true, cover_accent_intensity: 40 }, mid: { accent_from_cover: true, cover_accent_intensity: 70 }, high: { accent_from_cover: true, cover_accent_intensity: 100 } },
     help: { off: 'Usa só a cor de destaque.', low: 'Cor da capa em 40%.', mid: 'Cor da capa em 70%.', high: 'Cor da capa em 100%.' } }
 ];
@@ -48,11 +54,10 @@ function studioLevelHelp(id, level) {
   const item = studioLevelItem(id);
   return item && item.help[level] ? item.help[level] : 'Ajuste personalizado. Escolha um nível para voltar ao padrão deste item.';
 }
-const APPEARANCE_CONFIG_KEYS = new Set([...APPEARANCE_STUDIO_KEYS, 'fx_scanlines', 'fx_grain', 'card_radius', 'card_tilt', 'focus_ring', 'frameless', 'status_position', 'clock', 'layout', 'nav', 'nav_hidden', 'nav_order', 'rail_icons', 'ui_scale', 'card_size', 'density', 'acrylic', 'fx_type', 'fx_intensity', 'card_hover', 'cover_slideshow_secs', 'detail_art']);
+const APPEARANCE_CONFIG_KEYS = new Set([...APPEARANCE_STUDIO_KEYS, 'fx_scanlines', 'fx_grain', 'card_radius', 'focus_ring', 'frameless', 'status_position', 'clock', 'layout', 'nav', 'nav_hidden', 'nav_order', 'rail_icons', 'ui_scale', 'card_size', 'density', 'acrylic', 'cover_slideshow_secs', 'detail_art']);
 const STUDIO_MODES = ['system', 'dark', 'light'];
 const STUDIO_MODE_LABEL = { system: 'Sistema', dark: 'Escuro', light: 'Claro' };
 const STUDIO_ANIM_LABEL = { full: 'completas', light: 'leves', off: 'desligadas' };
-const STUDIO_ACCENT_LABEL = { theme: 'Automática', system: 'Do Windows', custom: 'Minha cor' };
 function appearancePresetTitle(id) { return (APPEARANCE_PRESETS.find(p => p.id === id) || {}).name || 'Personalizado'; }
 function studioIsFile(theme) { return String(theme || '').startsWith('file:'); }
 function studioModeOf(d) {
@@ -65,16 +70,15 @@ function studioModePatch(d, mode) {
 }
 function studioFacePatch(d, face) { return { face, theme: studioModeOf(d) }; }
 function studioThemePatch(d, id) { return { theme: id, theme_mode: studioModeOf(d) }; }
-function studioPresetPatch(id) {
+function studioPresetPatch(id, d = {}) {
   const p = APPEARANCE_PRESETS.find(x => x.id === id);
   if (!p) return null;
-  const patch = { ...p.patch };
-  delete patch.accent;
-  delete patch.accent_mode;
+  const patch = { appearance_preset: p.id, ...studioModePatch(d, p.mode), ...p.extra };
+  for (const [item, level] of Object.entries(p.levels)) Object.assign(patch, studioLevelPatch(item, level));
   return patch;
 }
 function studioApplyPreset(d, id) {
-  const patch = studioPresetPatch(id);
+  const patch = studioPresetPatch(id, d);
   return patch ? { ...d, ...patch } : d;
 }
 function studioManual(d, patch) {
@@ -98,20 +102,19 @@ function studioStatus(d, themes, faces) {
   const base = file
     ? ((themes || []).find(t => t.id === d.theme) || {}).name || 'Tema importado'
     : ((faces || []).find(f => f.id === (d.face || 'arquivo')) || {}).name || 'Padrão';
-  const acc = STUDIO_ACCENT_LABEL[d.accent_mode] || STUDIO_ACCENT_LABEL.theme;
-  return `Base: ${base} · Modo: ${STUDIO_MODE_LABEL[studioModeOf(d)]} · Destaque: ${acc}${d.accent_from_cover ? ' + capa' : ''}`;
+  return `Base: ${base} · Modo: ${STUDIO_MODE_LABEL[studioModeOf(d)]} · Preset: ${appearancePresetTitle(d.appearance_preset)}`;
 }
-function studioPresetChanges(p, faces) {
-  const x = p.patch;
-  const face = (faces || []).find(f => f.id === x.face);
-  const out = [`base ${face ? face.name : x.face}`, `modo ${STUDIO_MODE_LABEL[x.theme] || 'Sistema'}`, `animações ${STUDIO_ANIM_LABEL[x.animations] || x.animations}`];
-  if (x.reduce_motion) out.push('reduzir movimento');
-  if (x.high_contrast) out.push('alto contraste');
-  if (x.accent_from_cover) out.push('cor da capa');
-  if (x.glass) out.push('vidro');
+function studioPresetChanges(p) {
+  const out = [`modo ${STUDIO_MODE_LABEL[p.mode] || 'Sistema'}`];
+  for (const [item, level] of Object.entries(p.levels)) {
+    const it = studioLevelItem(item);
+    out.push(`${it.name.toLowerCase()} ${STUDIO_LEVEL_LABEL[level].toLowerCase()}`);
+  }
+  if (p.extra.high_contrast) out.push('alto contraste');
+  if (p.extra.fx_scanlines) out.push('linhas de varredura');
   return out;
 }
-const STUDIO_SECTIONS = [['presets', 'Presets'], ['base', 'Base'], ['accent', 'Cores'], ['effects', 'Efeitos'], ['themes', 'Temas']];
+const STUDIO_SECTIONS = [['presets', 'Presets'], ['base', 'Base'], ['effects', 'Efeitos'], ['themes', 'Temas']];
 if (typeof module !== 'undefined' && module.exports) module.exports = {
   APPEARANCE_PRESETS, APPEARANCE_STUDIO_KEYS, APPEARANCE_CONFIG_KEYS, STUDIO_MODES, STUDIO_SECTIONS,
   STUDIO_LEVELS, STUDIO_LEVEL_LABEL, STUDIO_LEVEL_ITEMS,

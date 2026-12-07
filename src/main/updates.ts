@@ -1,10 +1,50 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as cp from 'node:child_process';
+import nodeCrypto from 'node:crypto';
 import * as P from './paths';
 import * as log from './log';
 import * as util from './util';
-import { Restore, vcmp } from './updater';
+import { Restore, vcmp, PUBLIC_KEY } from './updater';
+
+const SETUP_MAX_BYTES = 800 * 1024 * 1024;
+
+export function installDirFromRegistry(): string | null {
+    if (process.platform !== 'win32')
+        return null;
+    try {
+        const out = cp.execFileSync('reg', ['query', 'HKCU\\Software\\LudrixHub', '/v', 'InstallDir'], { encoding: 'utf8', windowsHide: true });
+        const m = /InstallDir\s+REG_SZ\s+(.+)/.exec(out);
+        return m ? m[1].trim() : null;
+    }
+    catch {
+        return null;
+    }
+}
+
+export function installedHere(): boolean {
+    const d = installDirFromRegistry();
+    if (!d)
+        return false;
+    return path.resolve(d).toLowerCase() === path.resolve(P.ROOT).toLowerCase();
+}
+
+function validSetup(s: any, curInfo: any): any {
+    if (!s || typeof s !== 'object')
+        return null;
+    const url = String(s.url || ''), sha = String(s.sha256 || ''), sig = String(s.sig || '');
+    if (!url.toLowerCase().startsWith('https://') || !/^[0-9a-f]{64}$/.test(sha) || !/^[0-9a-f]{128}$/.test(sig) || !s.version)
+        return null;
+    if (!newer(s, curInfo))
+        return null;
+    const digest = nodeCrypto.createHash('sha256').update(`ludrix-setup|${s.version}|${sha}`).digest();
+    const key = nodeCrypto.createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(PUBLIC_KEY, 'hex')]), format: 'der', type: 'spki' });
+    if (!nodeCrypto.verify(null, digest, key, Buffer.from(sig, 'hex'))) {
+        log.warn('setup: assinatura inválida, ignorado');
+        return null;
+    }
+    return { ...s, kind: 'setup', rev: Number(s.rev || 0) };
+}
 
 export { PROTECTED } from './pkgCheck';
 export const MAX_UPDATE_BYTES = 600 * 1024 * 1024;
@@ -31,6 +71,7 @@ import { readManifestAsync } from './pkgCheck';
 export class UpdateManager {
     available: any = null;
     remote: any = null;
+    inst: boolean = installedHere();
     state: any = { busy: false, text: '', error: '', checked_at: 0 };
     constructor(private store: any, private http: any) { }
 
@@ -38,7 +79,7 @@ export class UpdateManager {
         return {
             current: currentVersion(), available: this.pub(this.available), remote: this.remote, state: { ...this.state },
             feed: this.store.config.update_feed || '', default_feed: DEFAULT_FEED, last_result: this.lastResult(),
-            updater_present: Boolean(this.updaterCmd()), frozen: P.FROZEN,
+            updater_present: Boolean(this.updaterCmd()), frozen: P.FROZEN, installed: this.inst,
         };
     }
 
@@ -109,6 +150,7 @@ export class UpdateManager {
         }
         this.available = best;
         this.remote = null;
+        this.inst = installedHere();
         let feed = String(this.store.config.update_feed || '').trim() || DEFAULT_FEED;
         if (feed && online && !feed.toLowerCase().startsWith('https://')) {
             this.state.error = 'O endereço de atualizações precisa começar com https://';
@@ -122,6 +164,7 @@ export class UpdateManager {
                 if (r.status >= 400)
                     throw new Error(`HTTP ${r.status}`);
                 const data = (await r.json()) || {};
+                const setupRem = validSetup(data.setup, curInfo);
                 let pick: any = null;
                 for (const it of [data.latest || {}, ...(Array.isArray(data.all) ? data.all : [])]) {
                     if (!it || typeof it !== 'object' || !it.url)
@@ -132,8 +175,12 @@ export class UpdateManager {
                         continue;
                     pick = it;
                 }
-                if (pick && (!best || newer(pick, best)))
+                if (setupRem && this.inst)
+                    this.remote = setupRem;
+                else if (pick && (!best || newer(pick, best)))
                     this.remote = pick;
+                if (setupRem && !this.inst && !this.remote)
+                    this.state.error = 'Esta cópia não foi instalada pelo instalador. Instale a versão nova pelo LudrixHub-Setup.';
             }
             catch (e: any) {
                 this.state.error = `Não consegui consultar o endereço de atualizações (${e?.message || e})`;
@@ -149,6 +196,8 @@ export class UpdateManager {
         const rem = this.remote;
         if (!rem)
             return { error: 'Nenhuma atualização remota' };
+        if (rem.kind === 'setup')
+            return this.downloadSetup(rem, progressCb);
         const dest = path.join(P.UPDATES, `ludrix-${rem.version}${revOf(rem) ? '-hf' + revOf(rem) : ''}-${rem.kind || 'patch'}.lxup`);
         const tmp = dest.replace(/\.lxup$/, '.part');
         this.state.busy = true;
@@ -214,6 +263,116 @@ export class UpdateManager {
             this.state.busy = false;
             this.state.text = '';
         }
+    }
+
+    async downloadSetup(rem: any, progressCb?: (f: number) => void) {
+        const dest = path.join(P.UPDATES, `LudrixHub-Setup-${rem.version}-x64.exe`);
+        const tmp = dest + '.part';
+        this.state.busy = true;
+        this.state.text = 'Baixando o instalador…';
+        this.state.error = '';
+        try {
+            fs.mkdirSync(P.UPDATES, { recursive: true });
+            const r = await this.http.request(String(rem.url), { timeout: 60_000 });
+            if (r.status >= 400)
+                throw new Error(`HTTP ${r.status}`);
+            const total = Number(r.headers.get('content-length') || rem.size || 0);
+            if (total > SETUP_MAX_BYTES)
+                throw new Error('Instalador recusado: arquivo grande demais');
+            const body = r.body as ReadableStream<Uint8Array> | null;
+            if (!body)
+                throw new Error('resposta vazia');
+            const out = fs.createWriteStream(tmp);
+            const hash = nodeCrypto.createHash('sha256');
+            let got = 0;
+            const reader = body.getReader();
+            try {
+                for (;;) {
+                    const { done, value } = await reader.read();
+                    if (done)
+                        break;
+                    got += value.byteLength;
+                    if (got > SETUP_MAX_BYTES)
+                        throw new Error('Instalador recusado: arquivo grande demais');
+                    hash.update(value);
+                    if (!out.write(Buffer.from(value)))
+                        await new Promise<void>((res) => out.once('drain', () => res()));
+                    if (progressCb && total)
+                        progressCb(got / total);
+                }
+            }
+            finally {
+                await new Promise<void>((res) => out.end(() => res()));
+            }
+            if (hash.digest('hex') !== rem.sha256)
+                throw new Error('O instalador baixado não confere (sha256). Tente de novo.');
+            if (rem.size && got !== Number(rem.size))
+                throw new Error('O instalador baixado tem tamanho diferente do anunciado.');
+            fs.renameSync(tmp, dest);
+            this.available = { version: rem.version, rev: rem.rev || 0, kind: 'setup', title: rem.title || `Ludrix ${rem.version}`, changelog: rem.changelog || '', min_version: '', size: got, _path: dest };
+            this.remote = null;
+            return { ok: true, available: this.pub(this.available) };
+        }
+        catch (e: any) {
+            try {
+                fs.rmSync(tmp, { force: true });
+            }
+            catch { }
+            this.state.error = String(e?.message || e);
+            return { error: String(e?.message || e) };
+        }
+        finally {
+            this.state.busy = false;
+            this.state.text = '';
+        }
+    }
+
+    applySetup(relaunch: boolean) {
+        const av = this.available;
+        if (!av || !av._path || !fs.existsSync(av._path))
+            return { error: 'Nenhum instalador pronto' };
+        if (!installedHere())
+            return { error: 'Esta cópia não foi instalada pelo instalador. Instale a versão nova pelo LudrixHub-Setup.' };
+        const res = path.join(P.UPDATES, 'last_result.json');
+        const helper = path.join(P.UPDATES, 'instalar-ludrix.cmd');
+        const root = P.ROOT;
+        const lines = [
+            '@echo off',
+            `set "SETUP=${av._path}"`,
+            `set "APPDIR=${root}"`,
+            `set "RES=${res}"`,
+            ':espera',
+            'tasklist /FI "IMAGENAME eq Ludrix.exe" 2>nul | find /I "Ludrix.exe" >nul',
+            'if not errorlevel 1 (ping -n 2 127.0.0.1 >nul & goto espera)',
+            '"%SETUP%" /S',
+            'if errorlevel 1 goto falhou',
+            `echo {"ok":true,"version":"${av.version}"}> "%RES%"`,
+            ...(relaunch ? ['start "" "%APPDIR%\\Ludrix.exe"'] : []),
+            'del "%SETUP%" >nul 2>&1',
+            'goto fim',
+            ':falhou',
+            'echo {"ok":false,"error":"A instalacao nao terminou. Rode o LudrixHub-Setup de novo."}> "%RES%"',
+            ...(relaunch ? ['start "" "%APPDIR%\\Ludrix.exe"'] : []),
+            ':fim',
+            'del "%~f0" >nul 2>&1'
+        ];
+        try {
+            fs.mkdirSync(P.UPDATES, { recursive: true });
+            fs.writeFileSync(helper, lines.join('\r\n') + '\r\n', 'utf8');
+            cp.spawn('cmd.exe', ['/c', helper], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+        }
+        catch (e: any) {
+            return { error: `Não consegui preparar a instalação: ${e?.message || e}` };
+        }
+        setTimeout(() => {
+            try {
+                require('electron').app.exit(0);
+            }
+            catch {
+                process.exit(0);
+            }
+        }, 800).unref?.();
+        return { ok: true, quit: true };
     }
 
     async addFile(p: string | null | undefined) {
@@ -282,6 +441,8 @@ export class UpdateManager {
     apply(relaunch = true, restore: string | null = null) {
         if (process.env.APPIMAGE)
             return { error: 'No AppImage a atualização é trocar o arquivo .AppImage pelo novo.' };
+        if (!restore && this.available && this.available.kind === 'setup')
+            return this.applySetup(relaunch);
         let pkg: string;
         if (restore) {
             const r: any = UpdateManager.readRestore(restore);

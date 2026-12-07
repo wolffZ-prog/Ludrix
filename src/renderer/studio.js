@@ -51,12 +51,6 @@ function appearanceStudioSeg(items, cur, fn) {
   return `<div class="as-seg" role="group">${items.map(([id, label]) => `<button class="${cur === id ? 'on' : ''}" aria-pressed="${cur === id}" onclick="${fn}('${id}')">${esc(label)}</button>`).join('')}</div>`;
 }
 function appearanceStudioSwitch(on, fn, label) { return `<button class="sw ${on ? 'on' : ''}" role="switch" aria-checked="${!!on}" aria-label="${esc(label)}" onclick="${fn}"></button>`; }
-function appearanceStudioSwatchCss(id, gr) {
-  if (id === 'off') return 'background:repeating-linear-gradient(135deg,var(--card) 0 8px,var(--card2) 8px 16px)';
-  const acc = cssVar('--accent');
-  const cols = id === 'accent' ? [acc, `color-mix(in srgb,${acc} 45%,var(--bg))`, `color-mix(in srgb,${acc} 20%,var(--bg))`] : id === 'custom' ? [gr.c1 || '#6d28d9', gr.c2 || '#0ea5e9', `color-mix(in srgb,${gr.c1 || '#6d28d9'} 50%,${gr.c2 || '#0ea5e9'})`] : GRAD_COLORS[id] || ['#333', '#666', '#999'];
-  return `background:linear-gradient(135deg,${cols[0]} 0%,${cols[1]} 55%,${cols[2]} 100%)`;
-}
 function appearanceStudioLevelRow(id, draft) {
   const item = studioLevelItem(id); if (!item) return '';
   const cur = studioLevelOf(draft, id);
@@ -71,7 +65,6 @@ function appearanceStudioRender() {
   const content = $('#asContent');
   if (cur === 'presets') content.innerHTML = appearanceStudioPresetsHtml(draft);
   else if (cur === 'base') content.innerHTML = appearanceStudioBaseHtml(draft);
-  else if (cur === 'accent') content.innerHTML = appearanceStudioColorsHtml(draft);
   else if (cur === 'themes') content.innerHTML = appearanceStudioThemesHtml(draft);
   else content.innerHTML = appearanceStudioEffectsHtml(draft);
   const caption = $('#asCaption'); if (caption) caption.textContent = studioStatus(draft, S.themes, S.faces);
@@ -79,45 +72,35 @@ function appearanceStudioRender() {
 function appearanceStudioPresetsHtml(draft) {
   const cards = APPEARANCE_PRESETS.map(p => {
     const on = draft.appearance_preset === p.id;
-    const changes = studioPresetChanges(p, S.faces).join(' · ');
-    return `<button class="as-preset ${on ? 'on' : ''}" aria-pressed="${on}" onclick="appearanceStudioPreset('${p.id}')"><img src="${appearanceStudioPreviewUrl({ ...draft, ...p.patch })}" alt="Prévia ${esc(p.name)}" loading="lazy" onerror="this.classList.add('bad')"><span class="as-preset-name"><b>${esc(p.name)}</b>${on ? '<em>EM USO</em>' : ''}</span><small>${esc(p.desc)}</small><small class="as-changes">Muda: ${esc(changes)}</small></button>`;
+    const changes = studioPresetChanges(p).join(' · ');
+    return `<button class="as-preset ${on ? 'on' : ''}" aria-pressed="${on}" onclick="appearanceStudioPreset('${p.id}')"><img src="${appearanceStudioPreviewUrl({ ...draft, ...studioPresetPatch(p.id, draft) })}" alt="Prévia ${esc(p.name)}" loading="lazy" onerror="this.classList.add('bad')"><span class="as-preset-name"><b>${esc(p.name)}</b>${on ? '<em>EM USO</em>' : ''}</span><small>${esc(p.desc)}</small><small class="as-changes">Ajusta: ${esc(changes)}. Não muda a base.</small></button>`;
   }).join('');
-  return appearanceStudioHead('Presets', 'Ponto de partida. Depois de escolher, ajuste cada item nas outras abas.') + `<div class="as-presets">${cards}</div><div class="as-reset-row"><button class="btn s sm" onclick="appearanceStudioCopy()">Copiar preset</button><button class="btn s sm" onclick="appearanceStudioPaste()">Colar preset</button><button class="btn s sm" onclick="appearanceStudioReset()">Voltar ao padrão do Ludrix</button></div>`;
+  return appearanceStudioHead('Presets', 'Ajustes prontos de modo e efeitos, inspirados em launchers. Não troca a base.') + `<div class="as-presets">${cards}</div><div class="as-reset-row"><button class="btn s sm" onclick="appearanceStudioCopy()">Copiar preset</button><button class="btn s sm" onclick="appearanceStudioPaste()">Colar preset</button><button class="btn s sm" onclick="appearanceStudioReset()">Voltar ao padrão do Ludrix</button></div>`;
 }
 function appearanceStudioBaseHtml(draft) {
   const faces = S.faces || [];
   const file = studioIsFile(draft.theme);
   const faceChoices = faces.map(f => {
     const on = !file && draft.face === f.id;
-    return `<button class="as-choice ${on ? 'on' : ''}" aria-pressed="${on}" title="${esc(f.description || '')}" onclick="appearanceStudioFace(${jsq(f.id)})"><img src="${appearanceStudioPreviewUrl({ ...draft, face: f.id, theme: studioModeOf(draft) })}" alt="Prévia ${esc(f.name)}" loading="lazy" onerror="this.classList.add('bad')"><span><b>${esc(f.name)}</b><small>${esc(f.description || '')}</small></span>${on ? '<em class="as-badge">ATIVO</em>' : ''}</button>`;
+    return `<button class="as-choice ${on ? 'on' : ''}" aria-pressed="${on}" title="${esc(f.description || '')}" onclick="appearanceStudioFace(${jsq(f.id)})"><img src="${appearanceStudioPreviewUrl({ ...draft, face: f.id, theme: studioModeOf(draft) })}" alt="Prévia ${esc(f.name)}" loading="lazy" onerror="this.classList.add('bad')"><span><b>${esc(f.name)}</b></span></button>`;
   }).join('');
-  return appearanceStudioHead('Base', 'Face e modo. Temas importados ficam na aba Temas.') +
-    `<div class="as-sub"><b>Face</b></div><div class="as-choices">${faceChoices}</div>${faces.length ? '' : '<p class="as-empty">As faces ainda estão carregando. Troque de aba em instantes.</p>'}` +
-    `<div class="as-sub"><b>Modo</b><small>Sistema segue o Windows. Muda o esquema claro ou escuro.</small></div>${appearanceStudioSeg([['system', 'Sistema'], ['dark', 'Escuro'], ['light', 'Claro']], studioModeOf(draft), 'appearanceStudioMode')}` +
-    `<div class="as-sub"><b>Forma</b></div>${appearanceStudioLevelRow('radius', draft)}`;
+  return appearanceStudioHead('Base', 'Muda o visual inteiro do Ludrix. Não muda efeitos nem presets. Temas importados ficam na aba Temas.') +
+    `<div class="as-sub"><b>Face</b><small>Troca a aparência completa. Os ajustes de efeito continuam os mesmos.</small></div><div class="as-choices">${faceChoices}</div>${faces.length ? '' : '<p class="as-empty">As faces ainda estão carregando. Troque de aba em instantes.</p>'}` +
+    `<div class="as-sub"><b>Modo</b><small>Sistema segue o Windows. Muda o esquema claro ou escuro da base.</small></div>${appearanceStudioSeg([['system', 'Sistema'], ['dark', 'Escuro'], ['light', 'Claro']], studioModeOf(draft), 'appearanceStudioMode')}`;
 }
 function studioThemeMeta(t) {
   return [t.face ? 'Escuro e claro' : t.scheme === 'light' ? 'Claro' : 'Escuro', t.author, t.official ? 'oficial' : ''].filter(Boolean).join(' · ');
 }
-function appearanceStudioColorsHtml(draft) {
-  const gr = (S.custom && S.custom.gradient) || {}, grCur = gr.preset || 'off';
-  const swatches = GRAD_PRESETS.map(([id, label]) => `<button class="as-swatch ${grCur === id ? 'on' : ''}" aria-pressed="${grCur === id}" title="${esc(label)}" onclick="appearanceStudioGradient('${id}')"><i style="${appearanceStudioSwatchCss(id, gr)}"></i><span>${esc(label)}</span></button>`).join('');
-  const customColors = grCur === 'custom' ? `<div class="as-colors"><label class="as-color"><input type="color" value="${gr.c1 || '#6d28d9'}" onchange="appearanceStudioGradientColor('c1',this.value)"><span>Cor 1</span></label><label class="as-color"><input type="color" value="${gr.c2 || '#0ea5e9'}" onchange="appearanceStudioGradientColor('c2',this.value)"><span>Cor 2</span></label></div>` : '';
-  const modes = [['theme', 'Automática'], ...(S.config.os === 'windows' ? [['system', 'Do Windows']] : []), ['custom', 'Minha cor']];
-  const accentNow = esc(draft.accent || cssVar('--accent'));
-  const accentPick = draft.accent_mode === 'custom' ? `<div class="as-colors"><label class="as-color"><input type="color" value="${accentNow}" oninput="appearanceStudioUpdate({accent:this.value},true,false)"><span>${accentNow}</span></label></div>` : '';
-  return appearanceStudioHead('Cores', 'Destaque e fundo. Não muda quando você troca de base.') +
-    `<div class="as-tile"><h4>Destaque</h4><p>Automática segue a face ou o tema. Minha cor fica salva mesmo trocando de base.</p>${appearanceStudioSeg(modes, draft.accent_mode || 'theme', 'appearanceStudioAccentMode')}${accentPick}</div>` +
-    `<div class="as-tile"><h4>Cor da capa</h4><p>Usa a cor do jogo em foco por cima do destaque.</p>${appearanceStudioLevelRow('cover', draft)}</div>` +
-    `<div class="as-tile"><h4>Cores de fundo</h4><p>Degradê atrás da moldura. Salva na hora, independente da base e do modo.</p><div class="as-swatches">${swatches}</div>${customColors}</div>`;
-}
 function appearanceStudioEffectsHtml(draft) {
-  return appearanceStudioHead('Efeitos', 'Cada item tem quatro níveis. Um item não muda os outros.') +
-    appearanceStudioLevelRow('glass', draft) + appearanceStudioLevelRow('blur', draft) + appearanceStudioLevelRow('dim', draft) + appearanceStudioLevelRow('motion', draft) +
+  return appearanceStudioHead('Efeitos', 'Cada item tem quatro níveis. Um item não muda os outros, e nada aqui troca a base.') +
+    ['glass', 'blur', 'dim', 'motion', 'radius', 'cover'].map(id => appearanceStudioLevelRow(id, draft)).join('') +
     `<div class="as-tile"><h4>Outros</h4>` +
-    `<div class="as-setting"><span><b>Linhas de scanner</b><small>Textura de linhas sobre a tela. Liga ou desliga.</small></span>${appearanceStudioSwitch(draft.fx_scanlines, `appearanceStudioUpdate({fx_scanlines:${!draft.fx_scanlines}})`, 'Linhas de scanner')}</div>` +
+    `<div class="as-setting"><span><b>Linhas de varredura</b><small>Textura de linhas sobre a tela. Liga ou desliga.</small></span>${appearanceStudioSwitch(draft.fx_scanlines, `appearanceStudioUpdate({fx_scanlines:${!draft.fx_scanlines}})`, 'Linhas de varredura')}</div>` +
     `<div class="as-setting"><span><b>Alto contraste</b><small>Bordas e foco mais fortes para leitura.</small></span>${appearanceStudioSwitch(draft.high_contrast, `appearanceStudioUpdate({high_contrast:${!draft.high_contrast}})`, 'Alto contraste')}</div>` +
-    `<div class="as-setting"><span><b>Arte no topo dos detalhes</b><small>Só a imagem do topo da página de um jogo.</small></span><select class="sel" aria-label="Arte no topo dos detalhes" onchange="appearanceStudioUpdate({detail_art:this.value})"><option value="auto" ${draft.detail_art === 'auto' ? 'selected' : ''}>Desfocada</option><option value="sharp" ${draft.detail_art === 'sharp' ? 'selected' : ''}>Nítida</option><option value="off" ${draft.detail_art === 'off' ? 'selected' : ''}>Desligada</option></select></div></div>`;
+    appearanceStudioDetailArtRow(draft) + `</div>`;
+}
+function appearanceStudioDetailArtRow(draft) {
+  return `<div class="as-setting"><span><b>Arte no topo dos detalhes</b><small>Só a imagem do topo da página de um jogo.</small></span><select class="sel" aria-label="Arte no topo dos detalhes" onchange="appearanceStudioUpdate({detail_art:this.value})"><option value="auto" ${draft.detail_art === 'auto' ? 'selected' : ''}>Desfocada</option><option value="sharp" ${draft.detail_art === 'sharp' ? 'selected' : ''}>Nítida</option><option value="off" ${draft.detail_art === 'off' ? 'selected' : ''}>Desligada</option></select></div>`;
 }
 function appearanceStudioThemesHtml(draft) {
   const imported = (S.themes || []).filter(t => t.id && t.id.startsWith('file:'));
@@ -178,11 +161,6 @@ function appearanceStudioBack() {
   appearanceStudioPreview(); appearanceStudioRender();
   toast('ok', 'Estúdio de Aparência', 'Voltou à aparência atual.');
 }
-function appearanceStudioRange(key, value, outputId) {
-  const number = Math.max(0, Math.min(100, Number(value) || 0));
-  appearanceStudioUpdate({ [key]: number }, true, false);
-  const out = document.getElementById(outputId); if (out) out.textContent = number + '%';
-}
 function appearanceStudioMode(m) {
   if (!S._appearanceDraft) return;
   appearanceStudioUpdate(studioModePatch(S._appearanceDraft, m));
@@ -194,23 +172,6 @@ function appearanceStudioFace(id) {
 function appearanceStudioTheme(id) {
   if (!S._appearanceDraft) return;
   appearanceStudioUpdate(studioThemePatch(S._appearanceDraft, id));
-}
-async function appearanceStudioAccentMode(mode) {
-  const patch = { accent_mode: mode };
-  if (mode === 'system' && S.config.os === 'windows' && !S.sysAccent) {
-    const r = await api.post('/api/window', { cmd: 'sys_accent' });
-    S.sysAccent = (r && r.hex) || '';
-  }
-  if (mode === 'custom' && !S._appearanceDraft.accent) patch.accent = cssVar('--accent') || '#6b93d6';
-  appearanceStudioUpdate(patch);
-}
-async function appearanceStudioGradient(id) {
-  await cset({ gradient: { preset: id } });
-  if (S._appearanceSection === 'accent' && $('#appearanceStudio')) appearanceStudioRender();
-}
-async function appearanceStudioGradientColor(key, value) {
-  await cset({ gradient: { [key]: value } });
-  if (S._appearanceSection === 'accent' && $('#appearanceStudio')) appearanceStudioRender();
 }
 function appearanceStudioPreview() {
   if (!S._appearanceOriginal || !S._appearanceDraft) return;

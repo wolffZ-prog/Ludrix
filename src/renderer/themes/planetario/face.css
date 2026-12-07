@@ -1,4 +1,4 @@
-html body.bs.face.face[data-face=planetario]{--f-brand:"Ludrix · Órbita"}
+html body.bs.face.face[data-face=planetario]{--f-brand:"Ludrix"}
 /* PLANETÁRIO — céu noturno com estrelas, órbita fina atrás da tela e cartões que brilham ao passar o mouse. */
 html body.bs.face.face[data-face=planetario]{--r:18px;background:var(--nebula),var(--stars) 0 0/260px 260px,var(--bg)}
 html body.bs.face.face[data-face=planetario] #app,html body.bs.face.face[data-face=planetario] main{background:transparent}

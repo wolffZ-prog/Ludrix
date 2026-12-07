@@ -50,11 +50,18 @@ test('trocar para tema importado mantém o modo', () => {
 
 test('preset não apaga a cor personalizada', () => {
   const d = { ...base, accent: '#336699', accent_mode: 'custom' };
-  const next = R.studioApplyPreset(d, 'fita-gravada');
+  const next = R.studioApplyPreset(d, 'steam-library');
   assert.equal(next.accent, '#336699');
   assert.equal(next.accent_mode, 'custom');
-  assert.equal(next.appearance_preset, 'fita-gravada');
-  assert.equal(next.face, 'cassete');
+  assert.equal(next.appearance_preset, 'steam-library');
+});
+
+test('preset não troca a base (face nem tema importado)', () => {
+  const d = { ...base, face: 'pixel', theme: 'file:x', theme_mode: 'light' };
+  const next = R.studioApplyPreset(d, 'epic-dark');
+  assert.equal(next.face, 'pixel');
+  assert.equal(next.theme, 'file:x');
+  assert.equal(next.theme_mode, 'dark');
 });
 
 test('preset desconhecido não muda nada', () => {
@@ -92,9 +99,9 @@ test('tema apagado que não estava na base não mexe na base', () => {
   assert.equal(R.studioDropDeletedThemes(d, ['file:gone']), d);
 });
 
-test('linha de status mostra base, modo e destaque', () => {
-  const s = R.studioStatus({ ...base, face: 'pixel', theme: 'light', accent_mode: 'custom', accent_from_cover: true }, [], faces);
-  assert.match(s, /^Base: Pixel · Modo: Claro · Destaque: Minha cor \+ capa$/);
+test('linha de status mostra base, modo e preset', () => {
+  const s = R.studioStatus({ ...base, face: 'pixel', theme: 'light', appearance_preset: 'epic-dark' }, [], faces);
+  assert.equal(s, 'Base: Pixel · Modo: Claro · Preset: Epic Dark');
 });
 
 test('linha de status usa o nome do tema importado', () => {
@@ -102,17 +109,40 @@ test('linha de status usa o nome do tema importado', () => {
   assert.match(s, /^Base: Noite · Modo: Escuro/);
 });
 
-test('resumo do preset lista o que muda', () => {
-  const p = R.APPEARANCE_PRESETS.find(x => x.id === 'fita-gravada');
-  const changes = R.studioPresetChanges(p, faces);
-  assert.ok(changes.some(c => c.startsWith('base ')));
-  assert.ok(changes.includes('animações completas'));
+test('resumo do preset lista o que muda e nunca fala de base', () => {
+  const p = R.APPEARANCE_PRESETS.find(x => x.id === 'steam-library');
+  const changes = R.studioPresetChanges(p);
+  assert.ok(changes.includes('modo Escuro'));
+  assert.ok(changes.includes('vidro médio'));
+  assert.ok(changes.some(c => c.startsWith('cantos')));
+  assert.equal(changes.some(c => c.startsWith('base')), false);
 });
 
-test('todo preset tem patch com face e modo', () => {
+test('todo preset define modo e os seis itens de efeito', () => {
   for (const p of R.APPEARANCE_PRESETS) {
-    assert.ok(p.patch.face, p.id);
-    assert.ok(['system', 'dark', 'light'].includes(p.patch.theme), p.id);
+    assert.ok(['system', 'dark', 'light'].includes(p.mode), p.id);
+    assert.deepEqual(Object.keys(p.levels).sort(), ['blur', 'cover', 'dim', 'glass', 'motion', 'radius'], p.id);
+  }
+});
+
+test('nomes de preset não usam o prefixo Ludrix', () => {
+  for (const p of R.APPEARANCE_PRESETS) assert.equal(/^ludrix\b/i.test(p.name), false, p.name);
+});
+
+test('presets têm ids e nomes únicos', () => {
+  const ids = R.APPEARANCE_PRESETS.map(p => p.id);
+  const names = R.APPEARANCE_PRESETS.map(p => p.name);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(new Set(names).size, names.length);
+  assert.ok(R.APPEARANCE_PRESETS.length >= 12);
+});
+
+test('preset nunca grava face nem tema', () => {
+  for (const p of R.APPEARANCE_PRESETS) {
+    const patch = R.studioPresetPatch(p.id, { theme: 'file:x', theme_mode: 'system' });
+    assert.equal('face' in patch, false, p.id);
+    assert.equal('theme' in patch, false, p.id);
+    assert.equal(patch.theme_mode, p.mode, p.id);
   }
 });
 

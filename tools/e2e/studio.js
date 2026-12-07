@@ -74,11 +74,14 @@ async function main() {
     check('abas não contêm conteúdo', layout.navCards === 0, `${layout.navCards} elementos nas abas`);
     check('conteúdo começa abaixo das abas', layout.contentTop >= layout.navBottom - 1, `content ${layout.contentTop} / abas ${layout.navBottom}`);
 
-    for (const sec of ['base', 'accent', 'effects', 'themes']) {
+    const tabNames = await page.evaluate(() => [...document.querySelectorAll('#asNav .as-tab')].map((b) => b.textContent.trim()));
+    check('abas do Estúdio são Presets, Base, Efeitos e Temas', tabNames.join('|') === 'Presets|Base|Efeitos|Temas', tabNames.join('|'));
+    check('não há aba Cores', !tabNames.some((t) => /cores/i.test(t)));
+    for (const sec of ['presets', 'base', 'effects', 'themes']) {
       await page.evaluate((s) => appearanceStudioSection(s), sec);
       await sleep(300);
       await page.screenshot({ path: path.join(SHOTS, `02-${sec}.png`) });
-      const ok = await page.evaluate(() => !!document.querySelector('#asContent h3') && !document.querySelector('#asNav .as-choice, #asNav .as-setting'));
+      const ok = await page.evaluate(() => { const h = document.querySelector('#asContent h3'); return !!h && h.textContent.trim().length > 0 && !document.querySelector('#asNav .as-choice, #asNav .as-setting'); });
       check(`seção ${sec} renderiza no conteúdo`, ok);
     }
 
@@ -87,12 +90,12 @@ async function main() {
     const baseImported = await page.evaluate(() => document.querySelectorAll('#asContent img[src*="file%3A"], #asContent img[src*="file:"]').length);
     check('aba Base não lista temas importados', baseImported === 0, `${baseImported}`);
     const baseLevels = await page.evaluate(() => document.querySelectorAll('#asContent .as-item').length);
-    check('aba Base tem níveis por item', baseLevels >= 1, `${baseLevels}`);
+    check('aba Base não tem níveis de efeito', baseLevels === 0, `${baseLevels}`);
 
-    await page.evaluate(() => appearanceStudioSection('accent'));
+    await page.evaluate(() => appearanceStudioSection('effects'));
     await sleep(200);
-    const accentFilled = await page.evaluate(() => ({ tiles: document.querySelectorAll('#asContent .as-tile').length, levels: document.querySelectorAll('#asContent .as-levels button').length }));
-    check('aba Cores tem conteúdo real', accentFilled.tiles >= 2 && accentFilled.levels >= 4, JSON.stringify(accentFilled));
+    const effectsLevels = await page.evaluate(() => document.querySelectorAll('#asContent .as-levels button').length);
+    check('aba Efeitos tem seis itens com quatro níveis', effectsLevels === 24, `${effectsLevels}`);
 
     await page.evaluate(() => appearanceStudioSection('effects'));
     const beforeLevel = await page.evaluate(() => ({ blur: S._appearanceDraft.backdrop_blur, dim: S._appearanceDraft.backdrop_dim }));
@@ -128,7 +131,7 @@ async function main() {
     const motionOff = await page.evaluate(() => S._appearanceDraft.animations);
     check('reduzir movimento não apaga a escolha de animações', motionOn.anim === 'full' && motionOn.reduce === true && motionOff === 'full', JSON.stringify(motionOn) + ' / ' + motionOff);
     const status = await page.evaluate(() => (document.querySelector('#asCaption') || {}).textContent || '');
-    check('prévia mostra base, modo e destaque', /Base: .* · Modo: .* · Destaque: /.test(status), status);
+    check('prévia mostra base, modo e preset', /Base: .* · Modo: .* · Preset: /.test(status), status);
     // restaurar padrão: volta ao padrão do app (só no rascunho)
     await page.evaluate(() => appearanceStudioUpdate({ cover_accent_intensity: 10 }, true, false));
     await page.evaluate(() => appearanceStudioReset());

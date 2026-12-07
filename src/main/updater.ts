@@ -6,7 +6,7 @@ import * as cp from 'node:child_process';
 import { dataDirOf } from './dataDir';
 
 const PROTECTED = ['data', 'cache', 'games', 'emulation', 'downloads', 'themes', 'flash', 'bin', 'tools', 'updates'];
-const PUBLIC_KEY = '0271846c4fa9e6b47bd2b2fc89dd282e30531abe9ce1b8d522b44836761a1131';
+export const PUBLIC_KEY = '0271846c4fa9e6b47bd2b2fc89dd282e30531abe9ce1b8d522b44836761a1131';
 const SIG_NAME = 'signature.sig';
 const WIN = process.platform === 'win32';
 
