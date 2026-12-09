@@ -97,6 +97,26 @@ step('7. Rotas chamadas pelo renderer × servidor');
   if (miss.length) warn(`rotas sem match literal (podem ser dinâmicas): ${miss.join(', ')}`); else ok(`${calls.size} rotas conferem`);
 }
 
+step('9. Ids usados pela renderer × elementos existentes');
+{
+  // $('#id') e getElementById('id') com id literal precisam existir no HTML ou ser criados em JS.
+  const files = fs.readdirSync(R('src/renderer')).filter((x) => x.endsWith('.js') || x.endsWith('.html'));
+  const texts = files.map((f) => read('src/renderer/' + f));
+  const known = new Set();
+  for (const t of texts) {
+    for (const m of t.matchAll(/id=\\?["']([\w-]+)\\?["']/g)) known.add(m[1]);
+    for (const m of t.matchAll(/\.id\s*=\s*['"]([\w-]+)['"]/g)) known.add(m[1]);
+  }
+  const used = new Set();
+  for (const t of texts) {
+    for (const m of t.matchAll(/\$\(\s*'#([\w-]+)'\s*\)/g)) used.add(m[1]);
+    for (const m of t.matchAll(/getElementById\(\s*'([\w-]+)'\s*\)/g)) used.add(m[1]);
+  }
+  const miss = [...used].filter((id) => !known.has(id));
+  if (miss.length) bad('ids usados sem elemento: ' + miss.join(', '));
+  else ok(`${used.size} ids conferem`);
+}
+
 if (process.argv.includes('--boot')) {
   step('8. Boot de teste');
   if (!process.env.DISPLAY && process.platform === 'linux') warn('sem DISPLAY — pulei o boot');

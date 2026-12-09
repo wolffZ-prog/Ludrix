@@ -314,32 +314,7 @@ html body.bs[data-face] .h1 .btn.xs,html body.bs[data-face] .h1 .filt>.btn,html 
 html body.bs[data-face] .h1 .btn.xs.p{width:auto;padding:0 10px}
 }
 
-html body.bs[data-face] .nowbar{position:relative;display:flex;gap:16px;align-items:center;height:118px;padding:0 16px 0 0;margin:0 0 20px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);box-sizing:border-box;overflow:hidden}
-html body.bs[data-face] .nowbar.hb{background-image:var(--nbimg);background-size:cover;background-position:center 30%;background-color:var(--card)}
-html body.bs[data-face] .nowbar.hb::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--bg-solid,var(--bg)) 58%,transparent)}
-html body.bs[data-face] .nowbar>*{position:relative;z-index:1}
-html body.bs[data-face] .nowbar .nbcov{position:relative;flex:none;width:78px;height:100%;border-radius:0;overflow:hidden;background:var(--card2);cursor:pointer;border-right:1px solid var(--line)}
-html body.bs[data-face] .nowbar .nbcov:hover img{filter:brightness(1.08)}
-html body.bs[data-face] .nowbar .nbcov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
-html body.bs[data-face] .nowbar .nbcov img.ld{opacity:1}
-html body.bs[data-face] .nowbar .nbcov .ph{position:absolute;inset:0;display:flex;align-items:flex-end;padding:5px;font:600 9px/1.2 var(--font-text);color:var(--muted);overflow:hidden}
-html body.bs[data-face] .nowbar .nbtxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-html body.bs[data-face] .nowbar .nbl{font:500 10.5px/1 var(--font-text);letter-spacing:.6px;text-transform:uppercase;color:var(--muted2)}
-html body.bs[data-face] .nowbar h2{font:600 17px/1.2 var(--font-text);letter-spacing:-.2px;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-html body.bs[data-face] .nowbar h2:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--muted2)}
-html body.bs[data-face] .nowbar .nbsub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html body.bs[data-face] .nowbar .nbacts{display:flex;gap:6px;margin-top:8px;align-items:center}
-html body.bs[data-face] .nowbar .nbacts .btn.xs{height:28px;padding:0 10px;font-size:12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--text);gap:6px}
-html body.bs[data-face] .nowbar .nbacts .btn.xs svg{width:13px;height:13px;color:var(--muted)}
-html body.bs[data-face] .nowbar .nbacts .btn.xs:hover{background:var(--card2);border-color:var(--line2)}
-html body.bs[data-face] .nowbar .nbacts .btn.xs.p{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;padding:0 12px}
-html body.bs[data-face] .nowbar .nbacts .btn.xs.p svg{color:var(--on-accent)}
-html body.bs[data-face] .nowbar .nbacts .btn.xs.p:hover{filter:brightness(1.08)}
-html body.bs[data-face] .nowbar .nbacts .btn.xs.ic{width:28px;padding:0;justify-content:center}
-html body.bs[data-face] .nowbar .nbacts .btn.xs.ic.on svg{fill:#f2b84b;stroke:#f2b84b;color:#f2b84b}
-html body.bs[data-face] .nowbar.nbsw>*{animation:nbIn .28s ease-out both}
 @keyframes nbIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@container (max-width:560px){html body.bs[data-face] .nowbar .nbacts .btn.xs:not(.p):not(.ic) span{display:none}html body.bs[data-face] .nowbar .nbacts .btn.xs:not(.p){width:28px;padding:0;justify-content:center}}
 
 html body.bs[data-face] .thlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;width:100%}
 html body.bs[data-face] .thcard{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border:1px solid var(--line);border-radius:var(--r);background:transparent;cursor:pointer;min-width:0;transition:border-color .15s,background .15s}
@@ -362,7 +337,7 @@ html body.bs[data-face] .card .cov{transition:outline-color .15s,box-shadow .18s
 html body.bs[data-face] .grid:not(.lst) .card:hover .cov{box-shadow:0 10px 24px -8px rgba(0,0,0,.55)}
 html body.bs[data-face] .card .qp{transition:opacity .18s,transform .18s,background .15s}
 html body.bs[data-face] .btn,html body.bs[data-face] .rb,html body.bs[data-face] .chip,html body.bs[data-face] .ib,html body.bs[data-face] .sw{transition:background .15s,border-color .15s,color .15s,transform .12s,filter .15s}
-html body.bs[data-face] .btn:active,html body.bs[data-face] .chip:active,html body.bs[data-face] .ib:active,html body.bs[data-face] .nowbar .nbacts .btn:active{transform:scale(.96)}
+html body.bs[data-face] .btn:active,html body.bs[data-face] .chip:active,html body.bs[data-face] .ib:active{transform:scale(.96)}
 html body.bs[data-face] .gpanel{animation:panelIn .24s ease-out both}
 @keyframes panelIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
 html body.bs[data-face] .gpanel .ghead,html body.bs[data-face] .gpanel .gacts,html body.bs[data-face] .gpanel .gkpi,html body.bs[data-face] .gpanel .gkv,html body.bs[data-face] .gpanel #gpx{animation:nbIn .3s ease-out both}
@@ -453,7 +428,6 @@ html body.bs.acr[data-nav=bottom]>#app>.rail .rb.on,html body.bs.acr[data-nav=bo
 html body.bs.acr .sw::after{background:var(--bg-solid)}
 html body.bs.acr .card .cov{background:var(--card2-solid)}
 html body.bs.acr .h1,html body.bs.acr .ggh{backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15)}
-html body.bs[data-face] #vpop-portal{position:fixed;inset:auto;z-index:720}
 html body.bs.acr .gpanel .glinks{background:var(--bg2)}
 html body.bs[data-face] .sec>.btn,html body.bs[data-face] .sec>div[style*="display:flex"]{margin-top:2px}
 html body.bs[data-face] .sec>p+.btn{margin-top:0}
@@ -477,7 +451,7 @@ html body.bs[data-face] .szoom input{width:92px;height:3px;accent-color:var(--ac
 html body.bs[data-face] .szoom button{all:unset;cursor:pointer;width:16px;height:16px;line-height:16px;text-align:center;border-radius:4px;color:var(--muted);font-size:13px}
 html body.bs[data-face] .szoom button:hover{background:var(--card2);color:var(--text)}
 html body.bs[data-face]{--ease:cubic-bezier(.2,.7,.2,1)}
-html body.bs[data-face] .gpanel,html body.bs[data-face] #modal.on .box,html body.bs[data-face] .modal.on .box,html body.bs[data-face] .toast,html body.bs[data-face] .nowbar.nbsw>*{animation-timing-function:var(--ease)}
+html body.bs[data-face] .gpanel,html body.bs[data-face] #modal.on .box,html body.bs[data-face] .modal.on .box,html body.bs[data-face] .toast{animation-timing-function:var(--ease)}
 html body.bs[data-face] #setBody{animation:viewIn .2s var(--ease) both}
 html body.bs[data-face] .filt .pop,html body.bs[data-face] .bellpop,html body.bs[data-face] .helppop{animation:ctxIn .14s var(--ease) both;transform-origin:top right}
 html body.bs[data-face] .card .cov img{transition:opacity .25s ease-out}
@@ -519,7 +493,6 @@ html body.bs[data-face][data-layout=rail] .rail .rsep{width:20px;margin:4px 0}
 html body.bs[data-face][data-layout=rail] .rail .rbot{margin:0;padding:6px 0 0;border-top:1px solid var(--line);width:36px;align-items:center;gap:2px}
 html body.bs[data-face][data-layout=rail] .rail .rbot .bell{width:36px;height:32px;border-radius:7px;border:0;background:transparent;padding:0;justify-content:center}
 html body.bs[data-face][data-layout=rail] .rail .rbot .bell svg{width:17px;height:17px}
-html body.bs[data-face][data-layout=rail] .rail .rbot #profBtn .pav{width:22px;height:22px;font-size:9.5px}
 html body.bs[data-face][data-layout=rail] .rail .rx{padding:0;gap:1px}
 html body.bs[data-face][data-layout=rail] .rail .rx .rb{height:30px}
 
@@ -591,7 +564,6 @@ html body.bs[data-face][data-layout=top] .rail .search kbd,html body.bs[data-fac
 html body.bs[data-face][data-layout=top] .rail .sp{flex:0 0 0}
 html body.bs[data-face][data-layout=top] .rail .rbot{gap:0;padding-left:4px}
 html body.bs[data-face][data-layout=top] .rail .rbot .bell,html body.bs[data-face][data-layout=top] .rail .rbot .rb{width:36px;height:36px;border-radius:7px}
-html body.bs[data-face][data-layout=top] .rail .rbot #profBtn .pav{width:22px;height:22px;font-size:9.5px}
 html body.bs[data-face][data-layout=top] header.top{display:none!important}
 html body.bs[data-face][data-layout=top] .ggh{top:0}
 html body.bs[data-face][data-layout=top] .h1{padding-top:8px}
@@ -764,10 +736,6 @@ html body.bs[data-face] .btn.s:hover,html body.bs[data-face] .seg button:hover,h
 html body.bs[data-face] .btn:active,html body.bs[data-face] .seg button:active{filter:brightness(.94)}
 html body.bs[data-face]:is([data-layout=rail],[data-layout=top]) .h1 .btn.xs.p{background:linear-gradient(180deg,color-mix(in srgb,var(--text) 86%,var(--bg)),var(--text) 55%,color-mix(in srgb,var(--text) 82%,#000))}
 
-html body.bs[data-face] .nowbar .nbnext{display:flex;align-items:center;gap:6px;flex:none;padding:0 6px}
-html body.bs[data-face] .nowbar .nbnext small{font:500 10.5px/1 var(--font-text);letter-spacing:.6px;text-transform:uppercase;color:var(--muted2);margin-right:4px}
-html body.bs[data-face] .nowbar .nbnext img{width:36px;height:48px;border-radius:6px;object-fit:cover;cursor:pointer;border:1px solid var(--line);transition:transform .15s}
-html body.bs[data-face] .nowbar .nbnext img:hover{transform:translateY(-2px)}
 html body.bs[data-face] .strips{display:flex;flex-direction:column;gap:16px;margin:22px 0 10px}
 html body.bs[data-face] .strip .sh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 html body.bs[data-face] .strip .sh h3{font:600 13.5px/1.2 var(--font-text);letter-spacing:-.1px;margin:0}
@@ -779,7 +747,6 @@ html body.bs[data-face] .strip .si:hover{background:var(--card2)}
 html body.bs[data-face] .strip .si img{width:44px;height:44px;border-radius:8px;object-fit:cover;display:block;background:var(--card2)}
 html body.bs[data-face] .strip .si b{display:block;font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body.bs[data-face] .strip .si small{display:block;color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:1000px){html body.bs[data-face] .nowbar .nbnext{display:none}}
 
 /* detalhes nunca deixam a biblioteca transparecer (em qualquer cara); menus de contexto foscos na cor do tema */
 html body.bs[data-face]:has(.detail.on) #view{visibility:hidden}

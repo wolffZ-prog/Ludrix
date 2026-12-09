@@ -10,6 +10,8 @@ O desinstalador (Configurações › Aplicativos ou o atalho no menu Iniciar) ti
 ### Onde ficam seus dados (4.4+)
 No Windows, ajustes, biblioteca, capas personalizadas, cópias de saves, temas importados, backups e logs ficam em **`%APPDATA%\.ludrixdata`** (`C:\Users\<você>\AppData\Roaming\.ludrixdata`) — fora da pasta do programa, longe de problemas de permissão e de antivírus que implicam com programas gravando na própria pasta. Jogos, emuladores e downloads continuam na pasta do Ludrix. Na primeira abertura da 4.4 o conteúdo de `data\` e `themes\` é movido para lá sozinho, e sobras de versões antigas (`app.old`, `runtime.old`, motor Python…) são apagadas.
 
+Se você já usava uma versão anterior com os dados dentro da pasta do programa (`data\`), eles são movidos sozinhos para `%APPDATA%\.ludrixdata` na primeira abertura. Nada se perde.
+
 Para manter tudo dentro da pasta (pendrive, HD externo), crie um arquivo vazio `portable.txt` ao lado de `Ludrix.exe` antes de abrir: os dados ficam em `data\` como antes. Ajustes › Sistema › Backup mostra qual pasta está em uso e abre as duas.
 
 ## Portátil (zip)

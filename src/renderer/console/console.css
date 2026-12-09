@@ -198,9 +198,6 @@ body.dim::after{content:"";position:fixed;inset:0;z-index:200;background:#000;op
 /* ---- disposição "Console" (abas no alto, capas no meio, título embaixo) ---- */
 [data-theme=noite]{--sel:#4f8cff}
 .stats{display:none}
-.brand .av{position:relative;display:grid;place-items:center;width:calc(40px * var(--u));height:calc(40px * var(--u));border-radius:50%;background:var(--c,#5c6b82);color:#fff;font-weight:800;font-size:calc(16px * var(--u));overflow:hidden;flex:none}
-.brand .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
-.brand .av i{font-style:normal}
 .brand .pn{display:none}
 body[data-layout=console] .brand{width:auto;display:flex;align-items:center;gap:calc(10px * var(--u));height:calc(40px * var(--u));padding-right:calc(6px * var(--u))}
 body[data-layout=console] .brand .pn{display:block;font-size:calc(14px * var(--u));font-weight:700;text-shadow:0 1px 10px rgba(0,0,0,.4);max-width:calc(200px * var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

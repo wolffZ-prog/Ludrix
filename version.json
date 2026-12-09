@@ -1,9 +1,9 @@
 {
-  "version": "4.6.2",
+  "version": "4.6.3",
   "channel": "stable",
-  "date": "2026-09-05",
+  "date": "2026-12-09",
   "name": "LudrixHub",
-  "changelog": "Ícones novos (Ludrix escuro, modo console branco) e página do GitHub refeita.",
+  "changelog": "Personalização chega à tela, Jogar e… pergunta antes de abrir, e código morto removido.",
   "patch_min": "4.0.19",
   "release": "full"
 }

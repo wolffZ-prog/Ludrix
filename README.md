@@ -104,7 +104,6 @@
 - **Dependências:** detecta o que falta (Visual C++, DirectX, .NET, PhysX e outros) e instala em lote. Minecraft: detecta o launcher oficial e as alternativas.
 - **Sessão de jogo:** "Jogando agora" aparece enquanto o jogo roda e some quando ele fecha. Serviços de outros programas na pasta do jogo não prendem a sessão.
 - **Movimento:** telas, botões e cartões têm transições curtas. "Reduzir movimento" desliga tudo.
-- **Perfis locais:** cada pessoa com seu tema, aparência e preferências. Sem senha. Biblioteca, capas, saves e downloads são os mesmos para todos.
 - **Barra de navegação:** no alto (padrão), lateral só com ícones, lateral com nomes, embaixo, ou solta, separada do conteúdo.
 - **Ajustes em tela cheia:** ao abrir Ajustes, o menu recolhe e a página ocupa a moldura inteira. A seta no canto (ou Esc) volta para a tela de origem.
 - **Sistema:** bandeja, iniciar com o Windows (opcional), instância única por pasta, memória do tamanho e da posição da janela, zip de diagnóstico.
@@ -115,7 +114,7 @@
 
 ## Aparência
 
-Tudo que muda o visual fica no **Estúdio de Aparência** (Ajustes › Aparência › Abrir estúdio). Ele tem cinco abas. O modo (Sistema, Escuro ou Claro) fica sempre no topo. Nada é salvo até você confirmar em **Aplicar ao perfil**; as cores de fundo são a exceção e salvam na hora. Cada controle mostra o que muda.
+Tudo que muda o visual fica no **Estúdio de Aparência** (Ajustes › Aparência › Abrir estúdio). Ele tem cinco abas. O modo (Sistema, Escuro ou Claro) fica sempre no topo. Nada é salvo até você confirmar em **Definir como padrão**; as cores de fundo são a exceção e salvam na hora. Cada controle mostra o que muda.
 
 <table>
   <tr>

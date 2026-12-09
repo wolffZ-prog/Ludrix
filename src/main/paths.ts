@@ -22,7 +22,7 @@ function appDir() {
     return path.resolve(__dirname, '..', '..');
 }
 function appRoot() {
-    const home = process.env.LUDRIX_HOME;
+    const home = process.env.LUDRIX_HOME || process.env.LUDRIX_ROOT;
     if (home && home.trim())
         return path.resolve(home.trim());
     const portable = process.env.PORTABLE_EXECUTABLE_DIR;

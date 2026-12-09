@@ -1,0 +1,59 @@
+LUDRIX - SUBIR A PÁGINA DO GITHUB (4.6.3) PELO LUDRIX DEV
+=========================================================
+
+O QUE VEM NESTE ZIP
+-------------------
+Ludrix-git-pack.zip traz só a página: README.md, README.en.md, CONTRIBUTING.md,
+SECURITY.md, LICENSE, CHANGELOG.md, docs/ (com as imagens e as capturas) e .github/.
+Este arquivo LEIA-ME-GITHUB.txt também vem dentro do zip, na raiz da pasta.
+
+ORDEM DOS PASSOS (sem pular nenhum)
+-----------------------------------
+1. Coloque Ludrix-4.6.3-src.zip e Ludrix-git-pack.zip na pasta "entrada" do
+   Ludrix Dev (ou deixe os dois em Downloads).
+
+2. Abra o Ludrix Dev (Ludrix-Dev.bat) e escolha a opção 1 "Importar zip novo".
+   Importe PRIMEIRO o Ludrix-4.6.3-src.zip (código inteiro, ícones e versão).
+   Depois rode a opção 1 de novo e importe o Ludrix-git-pack.zip.
+   ATENÇÃO: importar o git-pack apaga src\docs e src\.github antes de extrair.
+   Por isso ele tem que vir DEPOIS do código, nunca antes.
+
+3. Escolha a opção g "Só enviar o código" (git add, commit "Ludrix 4.6.3",
+   push origin main). No fim ela também atualiza a descrição, o link e os
+   tópicos do repositório pelo gh.
+   Se o push for recusado porque o GitHub tem commits que você não tem aqui,
+   use o terminal na pasta src e rode:
+       git pull --rebase origin main
+   depois rode a opção g de novo.
+
+4. Confira em https://github.com/wolffZ-prog/Ludrix que a página mostra o
+   README novo e as imagens.
+
+5. Só depois disso, se quiser publicar a versão para baixar: opção 6
+   "Lançar tudo" (build, release no GitHub, código e poda). A opção 6 cria a
+   release; a página sozinha não cria. Lançar é uma decisão sua.
+
+PASSOS QUE O LUDRIX DEV NÃO FAZ (faça no site do GitHub)
+--------------------------------------------------------
+A) Foto da conta (avatar): github.com > foto de perfil > Edit profile >
+   trocar a foto. Use a pasta de entrega:
+       github-avatar-ludrix-512.png  (ícone escuro, 512 px)
+
+B) Imagem de pré-visualização (social preview): repositório Ludrix >
+   Settings > General > Social preview > Upload an image. Use:
+       github-social-preview-1280x640.png
+   O ludrix-dev não envia essa imagem: ele só atualiza descrição, link e tópicos.
+
+OS .EXE
+-------
+Os executáveis (Ludrix.exe, LudrixConsole.exe e ludrix-procs.exe) já foram
+recompilados com o ícone novo e a versão 4.6.3. Ficam em
+src\main\assets\bin dentro do Ludrix-4.6.3-src.zip. O envio da página (passos
+acima) não mexe neles.
+Para o instalador e o zip portátil saírem com eles, rode a opção 2 "Só build"
+(ou 6 "Lançar tudo") depois de importar o código.
+
+ÍCONES
+------
+- Ludrix original (launcher, janela, bandeja, instalador, splash, favicon): ESCURO.
+- Modo console (LudrixConsole.exe, janela e favicon do console): BRANCO.

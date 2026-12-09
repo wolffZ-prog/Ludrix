@@ -68,9 +68,6 @@ $TOKENS_DARK$
   & .rail .rbot .bell svg,& .rail .rbot .rb svg{display:block;width:13px;height:13px;flex:none;color:var(--arq-ink3)}
   & .rail .rbot .bell .hl,& .rail .rbot .rb span{display:inline!important;opacity:1;font:inherit;letter-spacing:inherit;text-transform:var(--arq-ltt);white-space:nowrap;color:inherit}
   & .rail .rbot #bellN{position:absolute;right:10px;top:50%;transform:translateY(-50%);left:auto;min-width:0;height:auto;padding:0;border:0;border-radius:var(--arq-r);background:transparent;color:var(--arq-acc);font:400 9px var(--arq-mono);box-shadow:none}
-  & .rail .rbot .pavbtn{order:9;height:46px;margin-top:6px;padding-top:8px;border-top:1px solid var(--arq-hair)}
-  & .rail .rbot .pav{width:26px;height:26px;border:1px solid var(--arq-ink);border-radius:var(--arq-r);background:transparent;color:var(--arq-ink);font:700 11px var(--arq-mono);display:grid;place-items:center;flex:none;margin:0;box-shadow:none}
-  & .rail .rbot .pavbtn .hl{font-weight:700}
 
   /* ---------- cabeçalho: ©LUDRIX · rótulo da aba · busca · janela / MMXXVI · categorias · carimbo ---------- */
   & header.top{height:var(--hdr);min-height:var(--hdr);flex:none;display:grid!important;flex-wrap:nowrap;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:56px 26px;align-items:start;gap:0 22px;padding:18px 28px 0 28px!important;margin:0;background:transparent!important;border:0;box-shadow:none;backdrop-filter:none;position:relative;z-index:6}
@@ -231,10 +228,10 @@ $TOKENS_DARK$
   & .vtile .vt-acts .btn{height:30px;padding:0 12px;font-size:9px}
   & .vtile .vt-acts .btn.ic{width:30px;padding:0;justify-content:center}
   & .vtile .vt-acts .prog{flex:1}
-  & .mcard,& .pcard,& .tcard,& .rcard,& .pk,& .dlcard,& .qcard,& .fcard,& .scard,& .kcard,& .gcard,& .ucard,& .tool,& .item,& .pkg,& .redist,& .src,& .job,& .qrow,& .dlrow,& .nrow,& .hrow,& .prow{background:transparent;border:1px solid var(--arq-hair);box-shadow:none}
-  & .vbody :is(.mcard,.pcard,.tcard,.rcard,.pk,.dlcard,.qcard,.fcard,.scard,.kcard,.gcard,.ucard,.tool,.item,.pkg,.redist,.src,.job):hover{border-color:var(--arq-br);background:var(--arq-pnl2)}
-  & .vbody :is(.mcard,.pcard,.tcard,.rcard,.pk,.dlcard,.qcard,.fcard,.scard,.kcard,.gcard,.ucard,.tool,.item,.pkg,.redist,.src,.job) b:first-child,& .vbody :is(.mcard,.pcard,.pk,.tcard,.redist,.tool) h4,& .vbody :is(.mcard,.pcard,.pk,.tcard,.redist,.tool)>b{font:400 11px/1.3 var(--arq-mono);letter-spacing:calc(1px * var(--arq-lsk));text-transform:var(--arq-ltt);color:var(--arq-ink)}
-  & .vbody :is(.mcard,.pcard,.tcard,.pk,.redist,.tool) small,& .vbody :is(.mcard,.pcard,.tcard,.pk,.redist,.tool) .sub{font:400 9px var(--arq-mono);letter-spacing:.5px;text-transform:var(--arq-ltt);color:var(--arq-ink3)}
+  & .mcard,& .tcard,& .rcard,& .pk,& .dlcard,& .qcard,& .fcard,& .scard,& .kcard,& .gcard,& .ucard,& .tool,& .item,& .pkg,& .redist,& .src,& .job,& .qrow,& .dlrow,& .nrow,& .hrow,& .prow{background:transparent;border:1px solid var(--arq-hair);box-shadow:none}
+  & .vbody :is(.mcard,.tcard,.rcard,.pk,.dlcard,.qcard,.fcard,.scard,.kcard,.gcard,.ucard,.tool,.item,.pkg,.redist,.src,.job):hover{border-color:var(--arq-br);background:var(--arq-pnl2)}
+  & .vbody :is(.mcard,.tcard,.rcard,.pk,.dlcard,.qcard,.fcard,.scard,.kcard,.gcard,.ucard,.tool,.item,.pkg,.redist,.src,.job) b:first-child,& .vbody :is(.mcard,.pk,.tcard,.redist,.tool) h4,& .vbody :is(.mcard,.pk,.tcard,.redist,.tool)>b{font:400 11px/1.3 var(--arq-mono);letter-spacing:calc(1px * var(--arq-lsk));text-transform:var(--arq-ltt);color:var(--arq-ink)}
+  & .vbody :is(.mcard,.tcard,.pk,.redist,.tool) small,& .vbody :is(.mcard,.tcard,.pk,.redist,.tool) .sub{font:400 9px var(--arq-mono);letter-spacing:.5px;text-transform:var(--arq-ltt);color:var(--arq-ink3)}
   & .vbody .tag,& .vbody .badge,& .vbody .pill,& .vbody .arch{font:400 8.5px var(--arq-mono);letter-spacing:calc(1.5px * var(--arq-lsk));text-transform:var(--arq-ltt);border:1px solid var(--arq-line);background:transparent;color:var(--arq-ink2);padding:2px 6px;box-shadow:none}
   & .vbody .pill.on,& .vbody .tag.on,& .vbody .badge.on{background:var(--arq-fill);color:var(--arq-onfill);border-color:var(--arq-fill)}
   & .vbody .ico,& .vbody .mi,& .vbody .ti,& .vbody .pi{background:var(--arq-pnl2);border:1px solid var(--arq-hair);color:var(--arq-ink);box-shadow:none}
@@ -258,9 +255,9 @@ $TOKENS_DARK$
 
   & .vbody h4,& .tsec h4{font:$H_W$ 13px/1.2 var(--font-disp);letter-spacing:$H_LS$;text-transform:$H_TT$;margin:18px 0 10px;color:var(--arq-ink)}
   & .vbody h4 span,& .tsec h4 span{font:400 8.5px var(--arq-mono);letter-spacing:calc(1.5px * var(--arq-lsk));color:var(--arq-ink3);background:transparent;border:1px solid var(--arq-hair);padding:1px 6px;margin-left:8px}
-  & .vbody :is(.toolc,.tile,.fcard,.dlc,.srcc,.repo,.qitem,.hitem,.nitem,.job,.pcard,.mcard) {background:transparent;border:1px solid var(--arq-hair);box-shadow:none;transition:border-color .16s,background .16s}
-  & .vbody :is(.toolc,.tile,.fcard,.dlc,.srcc,.repo,.qitem,.pcard,.mcard):hover{border-color:var(--arq-br);background:var(--arq-pnl2);transform:none}
-  & .vbody :is(.toolc .th,.tile .tt)>b,& .vbody :is(.toolc .th,.tile .tt) b,& .vbody .fcard>b,& .vbody :is(.toolc,.tile,.fcard,.dlc,.srcc,.repo,.qitem,.pcard,.mcard)>div:first-child>div>b{font:400 11px/1.3 var(--arq-mono);letter-spacing:calc(1px * var(--arq-lsk));text-transform:var(--arq-ltt);color:var(--arq-ink)}
+  & .vbody :is(.toolc,.tile,.fcard,.dlc,.srcc,.repo,.qitem,.hitem,.nitem,.job,.mcard) {background:transparent;border:1px solid var(--arq-hair);box-shadow:none;transition:border-color .16s,background .16s}
+  & .vbody :is(.toolc,.tile,.fcard,.dlc,.srcc,.repo,.qitem,.mcard):hover{border-color:var(--arq-br);background:var(--arq-pnl2);transform:none}
+  & .vbody :is(.toolc .th,.tile .tt)>b,& .vbody :is(.toolc .th,.tile .tt) b,& .vbody .fcard>b,& .vbody :is(.toolc,.tile,.fcard,.dlc,.srcc,.repo,.qitem,.mcard)>div:first-child>div>b{font:400 11px/1.3 var(--arq-mono);letter-spacing:calc(1px * var(--arq-lsk));text-transform:var(--arq-ltt);color:var(--arq-ink)}
   & .vbody :is(.toolc .th,.tile .tt) small,& .vbody .fcard>small,& .vbody :is(.toolc,.tile,.fcard)>div:first-child small{font:400 9px var(--arq-mono);letter-spacing:.5px;text-transform:var(--arq-ltt);color:var(--arq-ink3)}
   & .vbody :is(.toolc,.tile,.fcard) p,& .vbody .tile .td,& .vbody .toolc .for{font-size:11.5px;line-height:1.5;color:var(--arq-ink2)}
   & .vbody .toolc .th svg,& .vbody .tile .tt svg{color:var(--arq-ink)}

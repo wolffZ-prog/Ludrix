@@ -263,7 +263,7 @@ async function routePost2(res, p, b, be, getWindow, port) {
     if (p === '/api/integrity/repair')
         return server.sendJson(res, front.integrityRepair()), true;
     if (p === '/api/console/swap')
-        return server.sendJson(res, be.consoleSwap(String(b?.to || 'console'), Boolean(b?.force))), true;
+        return server.sendJson(res, be.consoleSwap(String(b?.to || 'console'), Boolean(b?.force), String(b?.open || ''))), true;
     if (p === '/api/linux')
         return server.sendJson(res, be.linuxStatus()), true;
     if (p === '/api/linux/prepare')

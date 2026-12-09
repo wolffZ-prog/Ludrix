@@ -92,7 +92,6 @@ const DEFAULT_CONFIG = {
     detail_art: 'auto',
     look: 0,
     reduce_motion: false,
-    nav_collapse: true,
     acrylic: false,
     glass_alpha: 34,
     parallax: true,
@@ -171,7 +170,7 @@ const DEFAULT_CONFIG = {
     notifications: [],
     notif_seen: [],
     notif_hidden: [],
-    animations: 'light',
+    animations: 'full',
     fx_scanlines: false,
     fx_grain: 0,
     card_radius: 'padrao',
@@ -239,20 +238,6 @@ function coerce(key, value, def) {
         return value && typeof value === 'object' && !Array.isArray(value) ? value : def;
     return value;
 }
-const PROFILE_KEYS = new Set([
-    'theme', 'theme_mode', 'face', 'accent', 'accent_from_cover', 'cover_accent_intensity', 'cover_accent_contrast', 'appearance_preset', 'accent_mode', 'theme_schedule', 'theme_light_from', 'theme_light_to',
-    'look', 'glass', 'glass_alpha', 'fx_scanlines', 'fx_grain', 'card_radius', 'focus_ring', 'animations', 'anim_speed', 'anim_cascade', 'anim_press', 'anim_screens', 'reduce_motion', 'parallax', 'high_contrast', 'frameless', 'custom',
-    'ui_scale', 'text_size', 'density', 'card_size', 'view_mode', 'list_cols', 'card_ribbons', 'card_playtime', 'card_origin', 'cover_slideshow', 'cover_slideshow_secs',
-    'game_backdrop', 'backdrop_blur', 'backdrop_dim', 'detail_art', 'hero_enabled', 'home_spot', 'fav_first', 'store_hide_installed',
-    'group_by', 'sort_by', 'group_store', 'sort_store', 'filter_panel', 'filter_presets', 'settings_adv',
-    'layout', 'nav', 'nav_layout', 'nav_collapse', 'nav_hidden', 'nav_order', 'rail_icons', 'status_position', 'clock',
-    'language', 'popups', 'notify_sound', 'ui_sounds', 'ui_sounds_level', 'launch_splash', 'keymap', 'gamepad_speed', 'sofa_zoom',
-    'discord_enabled', 'discord_app_id', 'favorites',
-    'console_theme', 'console_sound', 'console_hint', 'console_card_size', 'console_layout', 'console_clock24', 'console_start_view', 'console_vibrate', 'console_dim_idle', 'console_confirm_quit', 'console_sort', 'console_dl_pill',
-]);
-const PROFILE_COLORS = ['#5c6b82', '#c0392b', '#d68910', '#1e8449', '#1f618d', '#7d3c98', '#117a65', '#884ea0'];
-type Profile = { id: string; name: string; color: string; created: number; avatar?: number };
-type Profiles = { active: string; ask: boolean; list: Profile[] };
 function sanitizeConfig(raw: Record<string, any>, fixed?: string[]) {
     const out = { ...raw };
     for (const k of Object.keys(DEFAULT_CONFIG)) {
@@ -267,184 +252,33 @@ function sanitizeConfig(raw: Record<string, any>, fixed?: string[]) {
 }
 class Store {
     config: Record<string, any>;
-    base: Record<string, any>;
-    overlay: Record<string, any> = {};
-    profiles: Profiles = { active: '', ask: true, list: [] };
     library: Record<string, any>;
     configFixed: string[] = [];
     dirty: Set<string> = new Set();
     timer: any = null;
-    static PROFILES_FILE = () => path.join(P.DATA, 'profiles.json');
-    static profileFile = (id: string) => path.join(P.DATA, 'profiles', `${id}.json`);
     constructor() {
-        this.base = { ...DEFAULT_CONFIG, ...sanitizeConfig(util.readJson(P.CONFIG_FILE, {}), this.configFixed) };
-        this.config = this.base;
-        this.syncHttpEnv();
+        this.config = { ...DEFAULT_CONFIG, ...sanitizeConfig(util.readJson(P.CONFIG_FILE, {}), this.configFixed) };
         this.migrateLook();
+        this.migrateProfiles();
+        this.syncHttpEnv();
         this.library = util.readJson(P.LIBRARY_FILE, {});
         this.migrateSchema();
-        this.loadProfiles();
     }
-    loadProfiles() {
-        const raw = util.readJson(Store.PROFILES_FILE(), null) as any;
-        const list: Profile[] = Array.isArray(raw?.list) ? raw.list.filter((x) => x && typeof x.id === 'string' && /^[a-z0-9]{4,24}$/.test(x.id)).map((x) => ({
-            id: x.id, name: String(x.name || '').slice(0, 32) || 'Perfil', color: /^#[0-9a-f]{6}$/i.test(String(x.color)) ? String(x.color) : PROFILE_COLORS[0], created: Number(x.created) || 0,
-            ...(Number(x.avatar) > 0 ? { avatar: Number(x.avatar) } : {}),
-        })) : [];
-        this.profiles = { active: '', ask: raw ? raw.ask !== false : true, list };
-        const active = String(raw?.active || '');
-        if (list.some((x) => x.id === active))
-            this.activate(active);
-    }
-    activate(id: string) {
-        this.profiles.active = id;
-        const file = util.readJson(Store.profileFile(id), {}) as any;
-        const raw = sanitizeConfig(file);
-        this.overlay = {};
-        for (const k of Object.keys(raw))
-            if (PROFILE_KEYS.has(k))
-                this.overlay[k] = raw[k];
-        const look = Number(file && file.look || 0);
-        if (look < Store.OVERLAY_LOOK) {
-            for (const [target, patch] of Store.OVERLAY_STEPS)
-                if (look < target)
-                    for (const [k, v] of Object.entries(patch))
-                        if (PROFILE_KEYS.has(k))
-                            this.overlay[k] = v;
-            if (['padrao', 'vidro'].includes(String(this.overlay.face || '')))
-                this.overlay.face = 'arquivo';
-            this.overlay.look = Store.OVERLAY_LOOK;
-            this.writeOverlay();
-        }
-        this.config = { ...this.base, ...this.overlay };
-    }
-    static OVERLAY_STEPS: [number, Record<string, any>][] = [
-        [13, { home_spot: false, card_origin: false, detail_art: 'off' }],
-        [14, { nav_layout: 'top', view_mode: 'mural' }],
-        [15, { face: 'grafite' }],
-        [16, { face: 'vidro', home_spot: true, nav_layout: 'top', group_by: '' }],
-        [17, { face: 'padrao', nav_layout: '' }],
-        [18, { face: 'arquivo', nav_layout: '' }],
-        [19, {}],
-        [20, { detail_art: 'auto' }],
-        [21, { nav_layout: '' }],
-    ];
-    static OVERLAY_LOOK = 21;
-    writeOverlay() {
-        if (!this.profiles.active)
+    migrateProfiles() {
+        const legacy = path.join(P.DATA, 'profiles.json');
+        const dir = path.join(P.DATA, 'profiles');
+        if (!fs.existsSync(legacy) && !fs.existsSync(dir))
             return;
-        fs.mkdirSync(path.dirname(Store.profileFile(this.profiles.active)), { recursive: true });
-        util.writeJson(Store.profileFile(this.profiles.active), { ...this.overlay, look: Store.OVERLAY_LOOK });
-    }
-    profileInfo() {
-        const { active, ask, list } = this.profiles;
-        return { active, ask, language: String(this.config.language || 'pt-BR'), list: list.map((x) => ({ ...x })) };
-    }
-    saveProfiles() {
-        util.writeJson(Store.PROFILES_FILE(), this.profiles);
-    }
-    profileCreate(name: string, color?: string) {
-        name = String(name || '').trim().slice(0, 32);
-        if (!name)
-            return { error: 'Dê um nome ao perfil.' };
-        if (this.profiles.list.length >= 8)
-            return { error: 'Limite de 8 perfis.' };
-        const id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
-        const used = new Set(this.profiles.list.map((x) => x.color));
-        const pick = PROFILE_COLORS.find((c) => !used.has(c)) || PROFILE_COLORS[this.profiles.list.length % PROFILE_COLORS.length];
-        const prof: Profile = { id, name, color: /^#[0-9a-f]{6}$/i.test(String(color)) ? String(color) : pick, created: Date.now() };
-        const seed: Record<string, any> = {};
-        for (const k of PROFILE_KEYS)
-            seed[k] = JSON.parse(JSON.stringify(this.config[k] ?? DEFAULT_CONFIG[k]));
-        fs.mkdirSync(path.dirname(Store.profileFile(id)), { recursive: true });
-        util.writeJson(Store.profileFile(id), seed);
-        this.profiles.list.push(prof);
-        if (!this.profiles.active) {
-            this.flush();
-            this.activate(id);
+        const id = String((util.readJson(legacy, {}) as any)?.active || '');
+        const file = /^[a-z0-9]{4,24}$/.test(id) ? util.readJson(path.join(dir, `${id}.json`), null) as any : null;
+        if (file && typeof file === 'object') {
+            for (const k of Object.keys(file))
+                if (k in DEFAULT_CONFIG && k !== 'look')
+                    this.config[k] = coerce(k, file[k], DEFAULT_CONFIG[k]);
+            util.writeJson(P.CONFIG_FILE, this.config);
         }
-        this.saveProfiles();
-        return { ok: true, profile: { ...prof } };
-    }
-    profileUpdate(id: string, patch: { name?: string; color?: string }) {
-        const prof = this.profiles.list.find((x) => x.id === id);
-        if (!prof)
-            return { error: 'Perfil não encontrado.' };
-        if (typeof patch.name === 'string' && patch.name.trim())
-            prof.name = patch.name.trim().slice(0, 32);
-        if (typeof patch.color === 'string' && /^#[0-9a-f]{6}$/i.test(patch.color))
-            prof.color = patch.color;
-        this.saveProfiles();
-        return { ok: true, profile: { ...prof } };
-    }
-    profileRemove(id: string) {
-        const i = this.profiles.list.findIndex((x) => x.id === id);
-        if (i < 0)
-            return { error: 'Perfil não encontrado.' };
-        const wasActive = this.profiles.active === id;
-        if (wasActive)
-            this.flush();
-        this.profiles.list.splice(i, 1);
-        for (const f of [Store.profileFile(id), Store.avatarFile(id)]) {
-            try {
-                fs.rmSync(f, { force: true });
-            }
-            catch { }
-        }
-        if (wasActive) {
-            const next = this.profiles.list[0];
-            if (next)
-                this.activate(next.id);
-            else {
-                this.profiles.active = '';
-                this.overlay = {};
-                this.config = this.base;
-            }
-        }
-        this.saveProfiles();
-        return { ok: true, reload: wasActive };
-    }
-    static avatarFile = (id: string) => path.join(P.DATA, 'profiles', `${id}.png`);
-    profileAvatar(id: string, png: Buffer | null) {
-        const p = this.profiles.list.find((x) => x.id === id);
-        if (!p)
-            return { error: 'Perfil não encontrado.' };
-        const file = Store.avatarFile(id);
-        if (!png) {
-            try {
-                fs.rmSync(file, { force: true });
-            }
-            catch { }
-            delete p.avatar;
-            this.saveProfiles();
-            return { ok: true };
-        }
-        if (png.length < 24 || png.readUInt32BE(0) !== 0x89504e47 || png.toString('ascii', 12, 16) !== 'IHDR')
-            return { error: 'O arquivo precisa ser um PNG.' };
-        const w = png.readUInt32BE(16), h = png.readUInt32BE(20);
-        if (w > 64 || h > 64)
-            return { error: `A imagem tem ${w}×${h}; o máximo é 64×64.` };
-        if (png.length > 256 * 1024)
-            return { error: 'PNG grande demais (máximo 256 KB).' };
-        fs.mkdirSync(path.dirname(file), { recursive: true });
-        fs.writeFileSync(file, png);
-        p.avatar = Date.now();
-        this.saveProfiles();
-        return { ok: true };
-    }
-    profileAsk(ask: boolean) {
-        this.profiles.ask = Boolean(ask);
-        this.saveProfiles();
-        return { ok: true };
-    }
-    profileSwitch(id: string) {
-        if (!this.profiles.list.some((x) => x.id === id))
-            return { error: 'Perfil não encontrado.' };
-        this.flush();
-        if (id !== this.profiles.active)
-            this.activate(id);
-        this.saveProfiles();
-        return { ok: true, active: id, language: String(this.config.language || 'pt-BR') };
+        fs.rmSync(legacy, { force: true });
+        fs.rmSync(dir, { recursive: true, force: true });
     }
     static SCHEMA = 1;
     static SCHEMA_FILE = () => path.join(P.DATA, 'schema.json');
@@ -546,6 +380,8 @@ class Store {
             [20, () => { this.config.detail_art = 'auto'; }],
             [21, () => { this.config.nav_layout = ''; }],
             [22, () => { if (this.config.backdrop_blur === 10 && this.config.backdrop_dim === 42) { this.config.backdrop_blur = 28; this.config.backdrop_dim = 0; } }],
+            // 23 (4.6.3): menu volta a ficar aberto (sem recolher) e animações completas por padrão.
+            [23, () => { delete this.config.nav_collapse; this.config.animations = 'full'; }],
         ];
         for (const [target, fn] of (steps as any)) {
             if (Number(this.config.look || 0) < target) {
@@ -577,12 +413,6 @@ class Store {
             const nv = coerce(k, v, DEFAULT_CONFIG[k]);
             if (JSON.stringify(this.config[k]) !== JSON.stringify(nv)) {
                 this.config[k] = nv;
-                if (this.config !== this.base) {
-                    if (PROFILE_KEYS.has(k) && this.profiles.active)
-                        this.overlay[k] = nv;
-                    else
-                        this.base[k] = nv;
-                }
                 changed.push(k);
             }
         }
@@ -669,9 +499,7 @@ class Store {
         if (this.frozen)
             return;
         if (which === 'config') {
-            util.writeJson(P.CONFIG_FILE, this.base);
-            if (this.profiles.active)
-                this.writeOverlay();
+            util.writeJson(P.CONFIG_FILE, this.config);
         }
         else
             util.writeJson(P.LIBRARY_FILE, this.library);
@@ -695,11 +523,10 @@ class Store {
         c.os = process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'mac' : 'linux';
         c.appimage = Boolean(process.env.APPIMAGE);
         c.frameless = RUNTIME.frameless ?? Boolean(this.config.frameless);
-        c.profiles = this.profileInfo();
         c.acrylic_on = RUNTIME.acrylic;
         c.win11 = process.platform === 'win32' && Number((require('node:os').release().split('.')[2] || '0')) >= 22000;
         return { ...c, ...extra };
     }
 }
 
-export { setRuntimeFrameless, setRuntimeAcrylic, DEFAULT_CONFIG, PROFILE_KEYS, PROFILE_COLORS, Store };
+export { setRuntimeFrameless, setRuntimeAcrylic, DEFAULT_CONFIG, Store };

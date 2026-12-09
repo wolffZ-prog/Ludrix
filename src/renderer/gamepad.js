@@ -13,7 +13,7 @@ function gpFocusables() {
   if (S.view === 'settings') return gpVisible([...document.querySelectorAll('#toasts .toast.act button, #view .stabs button, #view .stoc a, #view .stoc button, #view .setfoot button, #view .setfoot .sw, #setBody ' + GP_ANY.split(', ').join(', #setBody '))]);
   return gpVisible([...document.querySelectorAll('#toasts .toast.act button, #view .card, #view .sf, #view .btn, #view .chip, #view select, #view input[type=range], #view input[type=checkbox], #view .src, #view .site, #view .tool .btn, #view .brow .btn, #view .radio label, #view .sw, #view .theme, #view .swatch, #view .seg button, #view .tabs button, #view button.lnk')]);
 }
-function gpSet(el) { if (GP.focus) GP.focus.classList.remove('gp-focus'); GP.focus = el; if (el) { el.classList.add('gp-focus'); el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); if (el.dataset.sk && el.dataset.sk !== S.stageKey) stageSet(el.dataset.sk); } }
+function gpSet(el) { if (GP.focus) GP.focus.classList.remove('gp-focus'); GP.focus = el; if (el) { el.classList.add('gp-focus'); el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); } }
 function gpFocusFirst(sel) { const el = document.querySelector(sel); if (el) gpSet(el); }
 function gpClear() { gpEdit(null); gpSet(null); $('.gphint')?.classList.remove('on'); GP.active = false; }
 function gpEdit(el) { if (GP.edit) { GP.edit.classList.remove('gp-edit'); if (GP.edit.tagName === 'SELECT') GP.edit.blur(); } GP.edit = el; if (el) el.classList.add('gp-edit'); gpHint(); }

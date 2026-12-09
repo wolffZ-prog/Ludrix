@@ -258,7 +258,7 @@ async function main() {
     await sleep(500);
     check('Escape fecha o Estúdio', !(await page.evaluate(() => !!document.querySelector('#appearanceStudio'))));
 
-    // aplicar grava no perfil temporário
+    // aplicar grava na pasta de dados temporária
     await page.evaluate(() => appearanceStudio());
     await page.waitForSelector('#appearanceStudio .as-window', { timeout: 10000 });
     await page.evaluate((id) => appearanceStudioPreset(id), pick);

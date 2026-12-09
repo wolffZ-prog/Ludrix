@@ -4,7 +4,6 @@ const TOKEN = (m => { const t = m?.content || ''; m?.remove(); return t; })(docu
 const api = (p, body) => fetch(p, body ? {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Ludrix-Token': TOKEN}, body: JSON.stringify(body)} : {headers: {'X-Ludrix-Token': TOKEN}}).then(r => r.json());
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const LOGO = '<img src="/ui/console/icon.png" alt="">';
-const brandHtml = pr => !pr ? LOGO : `<span class="av" style="--c:${esc(pr.color || '#5c6b82')}">${pr.avatar ? `<img src="/api/profiles/avatar/${esc(pr.id)}?v=${pr.avatar}" alt="" onerror="this.remove()">` : ''}<i>${esc((pr.name || '?').trim().charAt(0).toUpperCase())}</i></span><b class="pn">${esc(pr.name || '')}</b>`;
 const IC = {
   coll: '<svg viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="M17 18.781v2.238c-.043.98-.917 1.726-1.902 1.447a1.5 1.5 0 0 1-.48-.235L10.5 19.236l-4.118 2.995c-.296.197-.617.31-.976.286c-.808-.053-1.372-.714-1.406-1.498V8c.046-1.356.866-2.526 2.202-2.893c.347-.095.44-.083.798-.107c.024-.358.012-.451.107-.798C7.474 2.866 8.644 2.046 10 2h7c.933.031 1.796.418 2.375 1.167c.413.535.603 1.163.625 1.833v13.019c-.043.98-.917 1.726-1.902 1.447c-.411-.117-.77-.446-1.098-.685M9 5h5c1.708.057 2.943 1.292 3 3v8.309l1 .727V5a1.04 1.04 0 0 0-.22-.625c-.197-.246-.473-.357-.78-.375h-7c-.615.035-.932.413-1 1"/></g></svg>',
   down: '<svg viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="M5.5 19.5h13V16c.054-.956.855-1.686 1.834-1.462c.703.16 1.127.767 1.166 1.462v4a2.6 2.6 0 0 1-.659 1.686c-.469.524-1.147.794-1.841.814H5c-.44-.013-.86-.12-1.245-.336c-.782-.438-1.23-1.282-1.255-2.164v-4c.039-.695.463-1.302 1.166-1.462c.979-.224 1.78.506 1.834 1.462Zm5-7.464V3c.047-.83.634-1.5 1.5-1.5s1.453.67 1.5 1.5v9.036l1.682-1.682c.259-.232.542-.391.893-.43c1.239-.14 2.101 1.232 1.438 2.288l-.21.263l-4.242 4.243c-.259.231-.542.39-.893.429c-.47.053-.884-.122-1.229-.429l-4.242-4.243l-.21-.263c-.663-1.056.199-2.428 1.438-2.288c.351.039.634.198.893.43Z"/></g></svg>',
@@ -86,7 +85,7 @@ async function load(first) {
   const pad = $('#padInd'); const pn = padCount(); pad.classList.toggle('on', pn > 0); $('#padN').textContent = pn;
   if (first) {
     if (VIEWS.includes(d.config.console_start_view) && d.config.console_start_view !== 'library') S.view = d.config.console_start_view;
-    $('#brand').innerHTML = brandHtml(d.profile);
+    $('#brand').innerHTML = LOGO;
     $('#brand').onclick = () => confirmQuit();
     legend(padCount() > 0);
     render();
@@ -409,6 +408,7 @@ function renderSettings() {
     <h2>Programa</h2>
     ${swRow('console_confirm_quit', 'Confirmar antes de sair', 'Pergunta antes de fechar o Modo Console pelo botão ou pelo ícone.')}
     ${actRow('updates', 'Atualizações', 'Procura uma versão nova do LudrixHub. A instalação é feita pelo Ludrix em janela.', 'Procurar', IC.info)}
+    ${actRow('customize', 'Personalizar', 'Cores, fundo e ícones por cima do tema. Abre a janela do Ludrix direto nessa aba.', 'Abrir', IC.info)}
     ${actRow('to_window', 'Voltar para a janela', 'Fecha o Modo Console e abre o Ludrix normal, com todas as abas (Loja, Emuladores, Central…).', 'Abrir', IC.win)}
     ${actRow('quit', 'Sair', 'Fecha o Modo Console.', 'Sair', IC.power, true)}
     <div class="about">LudrixHub Console ${esc(S.data.version)} · ${S.data.count} jogos instalados</div>
@@ -425,6 +425,7 @@ async function setTheme(id) {
 async function rowAct(r, v) {
   const k = r.dataset.k, c = S.data.config;
   if (k === 'to_window') return toWindow();
+  if (k === 'customize') return toWindow('custom');
   if (k === 'quit') return confirmQuit();
   if (k === 'check') { toast('Verificando jogos…', ''); const x = await api('/api/library/check', {}); const bad = (x.items || []).filter(i => i.status && i.status !== 'ok'); toast(bad.length ? `${bad.length} com problema` : 'Tudo certo', bad.length ? bad.slice(0, 3).map(i => i.title).join(', ') + (bad.length > 3 ? '…' : '') + ' — veja no Ludrix em janela.' : `${x.total || S.data.count} jogos conferidos.`, bad.length ? 'err' : ''); return; }
   if (k === 'refetch') { await api('/api/metadata/refetch_all', {}); toast('Atualizando', 'Capas e dados em segundo plano.'); return; }
@@ -603,9 +604,9 @@ function confirmQuit() {
     <button class="opt danger" data-a="quit">${IC.power}<span>Sair</span></button>
     <button class="opt" data-a="cancel">${IC.back}<span>Não fazer nada</span></button></div>`, a => { closeLayer(); if (a === 'quit') api('/api/window', {cmd: 'quit'}); if (a === 'window') toWindow(); });
 }
-async function toWindow() {
+async function toWindow(open = '') {
   toast('Abrindo a janela', 'O Modo Console vai fechar.');
-  const r = await api('/api/console/swap', {to: 'window'});
+  const r = await api('/api/console/swap', {to: 'window', open});
   if (r.error) toast('Não foi possível', r.error, 'err');
 }
 

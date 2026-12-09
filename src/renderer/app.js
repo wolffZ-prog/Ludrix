@@ -395,7 +395,6 @@ function bandMix(c, pct, base) {
 function applyChrome() {
   document.body.classList.toggle('frameless', !!S.config.frameless);
   document.body.classList.toggle('sqwin', !S.config.win11);
-  document.body.classList.toggle('nav-collapse', S.config.nav_collapse !== false);
   applyGlass();
   applyRailIcons(); applyNavItems(); applyMotion(); applyClock();
   document.body.dataset.status = S.config.status_position === 'top' ? 'top' : 'bottom';
@@ -624,7 +623,6 @@ async function loadCatalog(refresh) {
   const d = await api.get('/api/catalog' + (refresh ? '?refresh=1' : ''));
   S.config = d.config || S.config;
   if (!S.loaded && !S._splInt) { const it = S.config.integrity || {}; if (it.status && it.status !== 'skipped') { S._splInt = 1; splashStep(it.status === 'damaged' ? 'arquivos do launcher alterados' : it.status === 'repaired' ? 'arquivos restaurados' : 'arquivos conferidos', 42); } }
-  if (d.config && d.config.profiles) profSet(d.config.profiles);
   if (!S.loaded) { const v = $('#spv'); if (v && S.config.version) v.textContent = 'v' + S.config.version; if (d.loading) { if (!S._splScan) { S._splScan = 1; splashStep('procurando jogos', 58); } } else splashStep('biblioteca · ' + pl((d.games || []).filter(g => g.installed).length, 'jogo', 'jogos'), 72); } S.torrent = !!d.torrent_available; S.torrentEngine = d.torrent_engine || ''; S.systems = d.systems || {};
   await initLang(S.config.language);
   document.documentElement.style.setProperty('--cw', (S.config.card_size || 136) + 'px'); applyScale();
@@ -693,7 +691,7 @@ function setView(v) {
   document.body.classList.toggle('setfull', v === 'settings');
   if (v !== 'home') gameFocus(null);
   document.querySelectorAll('.rb').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  $('#view').scrollTop = 0; guideDismiss();
+  $('#view').scrollTop = 0;
   renderView();
   zoomVis();
 }
@@ -709,13 +707,13 @@ function renderView() {
   applyQPlaceholder();
   $('#helppop').classList.remove('on');
   if (S.view === 'home') renderLibrary();
-  else if (S.view === 'store') { if (S.tab.store === 'sources') renderSources(); else { renderLibrary(); guide('store'); } }
+  else if (S.view === 'store') { if (S.tab.store === 'sources') renderSources(); else renderLibrary(); }
   else if (S.view === 'mods') renderMods();
-  else if (S.view === 'emulation') renderEmulation().then(() => guide('emulation'));
-  else if (S.view === 'downloads') renderDownloads().then(() => guide('downloads'));
+  else if (S.view === 'emulation') renderEmulation();
+  else if (S.view === 'downloads') renderDownloads();
   else if (S.view === 'flash') renderFlash();
   else if (S.view === 'central') renderCentral();
-  else if (S.view === 'settings') renderSettings(true).then(() => guide('settings'));
+  else if (S.view === 'settings') renderSettings(true);
   requestAnimationFrame(fitChips);
 }
 const QRO = typeof ResizeObserver === 'function' ? new ResizeObserver(es => es.forEach(e => { const q = e.target.classList.contains('qchips') ? e.target : e.target.querySelector('.qchips'); if (q) q.classList.toggle('ov', q.scrollWidth > q.clientWidth + 1); })) : null;
@@ -868,7 +866,7 @@ const LIST_W = { year: 36, genre: 120, dev: 120, system: 70, size: 64, playtime:
 function lmWidth() { const c = listCols(); return c.reduce((a, id) => a + (LIST_W[id] || 60), 0) + (c.length - 1) * 14; }
 const LIST_SORT = { year: 'year', size: 'size', playtime: 'most', last: 'recent', count: 'count', added: 'added', score: 'score', dev: 'dev' };
 function listCols() { const c = Array.isArray(S.config.list_cols) ? S.config.list_cols.filter(id => LIST_COLS.some(x => x[0] === id)) : null; return c && c.length ? c : ['year', 'genre', 'size', 'playtime', 'last', 'status']; }
-function toggleListCol(id) { const cur = listCols(); const next = cur.includes(id) ? cur.filter(x => x !== id) : LIST_COLS.map(x => x[0]).filter(x => cur.includes(x) || x === id); if (!next.length) return; setCfg({ list_cols: next }).then(() => { renderLibrary(); const f = $('#vpop'); if (f) f.classList.add('on'); }); }
+function toggleListCol(id) { const cur = listCols(); const next = cur.includes(id) ? cur.filter(x => x !== id) : LIST_COLS.map(x => x[0]).filter(x => cur.includes(x) || x === id); if (!next.length) return; setCfg({ list_cols: next }).then(() => { renderLibrary(); }); }
 function listCell(g, id) {
   switch (id) {
     case 'year': return esc(g.year || '');
@@ -967,7 +965,6 @@ function selectGame(key) {
   document.querySelectorAll(`#view .card[data-key="${CSS.escape(key)}"]`).forEach(c => c.classList.add('sel'));
   S.nowKey = key;
   S.stageKey = key; gameFocus(key);
-  nowbarFill();
 }
 function showPanel(key) { if (!S.byKey[key]) return; selectGame(key); if (S.view === 'home') panelOpen(key); else openGame(key); }
 const PANEL = {};
@@ -975,7 +972,7 @@ function panelOpen(key) {
   if (S.panelKey === key && $('#gpanel')) return;
   S.panelKey = key;
   const wrap = $('#view .libwrap');
-  if (wrap && wrap.classList.contains('pw')) { const old = $('#gpanel'); if (old) old.outerHTML = gpanelHtml(key); gpanelFill(key); nowbarFill(); return; }
+  if (wrap && wrap.classList.contains('pw')) { const old = $('#gpanel'); if (old) old.outerHTML = gpanelHtml(key); gpanelFill(key); return; }
   renderLibrary();
 }
 function panelClose() { S.panelKey = ''; S.nowKey = ''; document.querySelectorAll('#view .card.sel').forEach(c => c.classList.remove('sel')); renderLibrary(); }
@@ -1366,7 +1363,6 @@ async function openGame(key) {
     if (data.error) { toast('err', 'Não foi possível concluir', data.error); return; }
     S.det = data; renderDetail();
   }
-  guide('detail');
   if (!data.meta && S.config.auto_metadata && data.kind !== 'emulator') fetchMeta(key, false, true);
 }
 function closeDetail() { if (!S.current) return closeDetailNow(); uiSound('back'); closeDetailNow(); }
@@ -1482,7 +1478,7 @@ async function installNow(key, torrent, picked, where) {
   S.jobs[key] = { stage: 'download', fraction: 0, detail: 'Iniciando…' }; qfabSync();
   if (S.det && S.det.key === key) renderDetail(); pollSoon();
 }
-async function play(key, after, emulator, _unused, force) {
+async function play(key, after, emulator, force) {
   const mode = S.config.after_launch || 'ask';
   if (!after && mode === 'ask') return askAfter(key);
   S._after = after;
@@ -1495,7 +1491,7 @@ async function play(key, after, emulator, _unused, force) {
   if (r.missing) return missingDialog(key, r);
   if (r.running) return toast('warn', 'Já está aberto', (S.byKey[key] || {}).title || '', [{ label: 'Encerrar o jogo', fn: () => stopGame(key) }, { label: 'OK', fn: () => {} }]);
   if (r.need_mc_launcher) return mcNeedLauncher(r); if (r.mc_missing === 'bedrock') return mcNeedBedrock(r);
-  if (r.choose_emulator) { return chooseEmulator(key, r.choose_emulator, r.default, r.missing_default); } if (r.error === 'emu_missing') { modal({ title: 'Emulador necessário', text: r.message, ok: 'Ir para Emuladores', cancel: 'Não fazer nada', onOk: () => setView('emulation') }); } else if (r.error === 'needs_setup') { modal({ title: 'Falta configurar o emulador', text: r.message, ok: 'Abrir guia', cancel: 'Não fazer nada', onOk: () => emuGuide(r.system, () => {}), buttons: [{ label: 'Abrir mesmo assim', fn: () => play(key, after, emulator, optimize, true) }] }); } else if (r.error && r.linux_runner) { modal({ title: 'Falta um componente do sistema', text: r.error, ok: 'Ajustes', cancel: 'Fechar', onOk: () => { openSettings('play'); } }); } else if (r.error) toast('err', 'Não foi possível abrir', r.error); else if (r.preparing) { toast('info', 'Preparando o Proton', r.hint, [{ label: 'Ver fila', fn: () => setView('queue') }]); } else { toast('ok', 'Jogo aberto', r.hint || (r.tracked ? 'Contando o tempo de jogo…' : '')); S.sessions = S.sessions || {}; S.sessions[key] = { since: Date.now() / 1000 }; applyPlaying(); if (S.det && S.det.key === key) renderDetail(); pollSoon(); } }
+  if (r.choose_emulator) { return chooseEmulator(key, r.choose_emulator, r.default, r.missing_default); } if (r.error === 'emu_missing') { modal({ title: 'Emulador necessário', text: r.message, ok: 'Ir para Emuladores', cancel: 'Não fazer nada', onOk: () => setView('emulation') }); } else if (r.error === 'needs_setup') { modal({ title: 'Falta configurar o emulador', text: r.message, ok: 'Abrir guia', cancel: 'Não fazer nada', onOk: () => emuGuide(r.system, () => {}), buttons: [{ label: 'Abrir mesmo assim', fn: () => play(key, after, emulator, true) }] }); } else if (r.error && r.linux_runner) { modal({ title: 'Falta um componente do sistema', text: r.error, ok: 'Ajustes', cancel: 'Fechar', onOk: () => { openSettings('play'); } }); } else if (r.error) toast('err', 'Não foi possível abrir', r.error); else if (r.preparing) { toast('info', 'Preparando o Proton', r.hint, [{ label: 'Ver fila', fn: () => setView('queue') }]); } else { toast('ok', 'Jogo aberto', r.hint || (r.tracked ? 'Contando o tempo de jogo…' : '')); S.sessions = S.sessions || {}; S.sessions[key] = { since: Date.now() / 1000 }; applyPlaying(); if (S.det && S.det.key === key) renderDetail(); pollSoon(); } }
 
 async function linuxStatus() {
   const el = $('#lxst'); if (!el) return; const st = await api.get('/api/linux'); if (!st || !st.linux) return;
@@ -2206,7 +2202,7 @@ async function qAct(action, key) {
 function themesHtml(c) {
   return `
   <div class="sec"><h3>Tema</h3>
-    <div class="frow"><div class="l"><b>Estúdio de Aparência</b><span>Pré-visualize faces, temas e presets sem gravar; confirme quando estiver pronto. As escolhas são salvas no perfil ativo. Preset atual: <b style="display:inline">${esc(appearancePresetTitle(c.appearance_preset || 'custom'))}</b></span></div><button class="btn p sm" onclick="appearanceStudio()">${I.spark} Abrir estúdio</button></div>
+    <div class="frow"><div class="l"><b>Estúdio de Aparência</b><span>Pré-visualize faces, temas e presets sem gravar; confirme quando estiver pronto. As escolhas são salvas neste dispositivo. Preset atual: <b style="display:inline">${esc(appearancePresetTitle(c.appearance_preset || 'custom'))}</b></span></div><button class="btn p sm" onclick="appearanceStudio()">${I.spark} Abrir estúdio</button></div>
     <div class="frow"><div class="l"><b>Claro ou escuro</b><span><b style="display:inline;font-size:12px">Sistema</b> acompanha o ${OSN()}</span></div>
       ${(c.theme || 'system').startsWith('file:') ? cfgSel('theme_mode', [['system', 'Sistema'], ['dark', 'Escuro'], ['light', 'Claro']], c.theme_mode || 'system') : cfgSel('theme', [['system', 'Sistema'], ['dark', 'Escuro'], ['light', 'Claro']], c.theme || 'system')}</div>
     ${modeIsSystem() ? `<div class="frow"><div class="l"><b>Quando "Sistema"</b><span>Seguir o ${OSN()} troca junto com o modo claro/escuro dele; por horário usa as horas abaixo</span></div>
@@ -2235,8 +2231,6 @@ function applyCustom() {
   const l = $('#customLink'); if (l) l.href = '/api/custom.css?v=' + (++customV);
   applyAnim();
 }
-const GRAD_PRESETS = [['off', 'Nenhum'], ['accent', 'Da cor de destaque'], ['aurora', 'Aurora'], ['crepusculo', 'Crepúsculo'], ['oceano', 'Oceano'], ['brasa', 'Brasa'], ['floresta', 'Floresta'], ['neblina', 'Neblina'], ['uva', 'Uva'], ['custom', 'Minhas cores']];
-const GRAD_COLORS = { aurora: ['#6d28d9', '#0ea5e9', '#10b981'], crepusculo: ['#f97316', '#db2777', '#312e81'], oceano: ['#0c4a6e', '#0369a1', '#22d3ee'], brasa: ['#7f1d1d', '#ea580c', '#facc15'], floresta: ['#052e16', '#15803d', '#a3e635'], neblina: ['#1e293b', '#64748b', '#cbd5e1'], uva: ['#3b0764', '#a21caf', '#f472b6'] };
 function customHtml(k) {
   const on = !!k.on, fx = k.fx || {}, nav = k.nav || {}, win = k.window || {}, cards = k.cards || {}, cols = k.colors || {}, gr = k.gradient || {};
   const dis = on ? '' : 'style="opacity:.45;pointer-events:none"';
@@ -2321,7 +2315,6 @@ async function setCfg(patch) {
     if ('nav_hide_playing' in patch) applyPlaying();
     if ('nav_hidden' in patch || 'nav_order' in patch) applyNavItems();
     if ('nav_layout' in patch) { applyChrome(); renderView(); }
-    if ('nav_collapse' in patch) applyChrome();
     if ('watch_dirs' in patch) api.post('/api/dirs/watch', {});
     if ('reduce_motion' in patch || 'detail_art' in patch || 'high_contrast' in patch || 'settings_adv' in patch) applyMotion();
     if ('clock' in patch) applyClock();
@@ -2537,7 +2530,7 @@ async function handleEvent(ev) {
   } else if (ev.type === 'meta_ready' || ev.type === 'library_warm') {
     metaReloadSoon();
     const g = S.byKey[ev.key]; if (g) { g.cv = ev.cv; g.has_meta = true; if (ev.genres && ev.genres.length) g.genres = ev.genres; if (ev.year) g.year = ev.year; if (ev.creator) g.creator = ev.creator; if (ev.hero_ok) g.hero_ok = true; }
-    if (ev.hero_ok) { const nb = $('#nowbar'); if (nb && nb.dataset.key === ev.key) { nb.dataset.cv = ''; nowbarFill(); } if (S.det && S.det.key === ev.key && $('#detail').classList.contains('on')) { const h = $('#dHero'); if (h && !h.classList.contains('himg')) { const d = await api.get('/api/game/' + enc(ev.key)); S.det = d; renderDetail(); } } }
+    if (ev.hero_ok) { if (S.det && S.det.key === ev.key && $('#detail').classList.contains('on')) { const h = $('#dHero'); if (h && !h.classList.contains('himg')) { const d = await api.get('/api/game/' + enc(ev.key)); S.det = d; renderDetail(); } } }
     if (S.home && S.home.games && S.home.games[ev.key]) S.home.games[ev.key].cv = ev.cv;
     TH.err.delete(ev.key); TH.tries[ev.key] = 0;
     if (ev.found === false && ev.mine && S.config.auto_metadata !== false && !S._askedMeta?.has(ev.key)) {
@@ -2574,7 +2567,6 @@ async function handleEvent(ev) {
 
 let modalGen = 0;
 function modal(o) {
-  guideDismiss();
   const m = $('#modal'), b = $('#modalBox'), gen = ++modalGen;
   b.classList.toggle('wide', !!o.wide); b.classList.remove('ged-box');
   b.innerHTML = `<h3>${esc(o.title)}</h3>${o.text ? `<p>${esc(o.text)}</p>` : ''}${o.html || ''}
@@ -2993,7 +2985,6 @@ function sortForView(v) { const k = v === 'store' ? 'sort_store' : 'sort_by', de
 function homeTop() {
   const hm = S.home;
   let h = `<div id="homeTop">`;
-  if (hm && stageOn()) h += stageHtml(hm);
   if (hm) {
     const playing = hm.sections.playing || [];
     h += playing.map(k => { const g = hm.games[k], sess = S.sessions[k] || {}; if (!g) return ''; return `<div class="now"><img src="/thumb/${enc(k)}?v=${g.cv || 0}" onerror="this.remove()"><div style="flex:1"><b>${esc(g.title)}</b><span>Jogando agora · sessão de ${fmtTime(Date.now() / 1000 - (sess.since || Date.now() / 1000))} · total ${fmtTime(g.playtime)}</span></div><button class="btn s sm" onclick="openGame(${jsq(k)})">Detalhes</button><button class="btn d sm" onclick="stopGame(${jsq(k)})">Fechar jogo</button></div>`; }).join('');
@@ -3004,7 +2995,6 @@ const stageOn = () => S.config.home_spot !== false;
 const short = (t, n = 220) => { t = (t || '').replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; const cut = t.slice(0, n), i = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? ')); return i > 80 ? cut.slice(0, i + 1) : cut.replace(/\s\S*$/, '') + '…'; };
 function gotoGrid() { if (S.view !== 'home') { setView('home'); setTimeout(gotoGrid, 350); return; } const g = $('#grid'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function playLbl(key) { const g = S.byKey[key]; return g && g.missing ? `${I.search} Localizar arquivo` : `${I.play} Jogar`; }
-function stageHtml(hm) { return ''; }
 function nowKey(hm) {
   hm = hm || S.home;
   const sk = S.panelKey || S.nowKey;
@@ -3015,34 +3005,6 @@ function nowKey(hm) {
   return any ? [any.key, 'Da biblioteca'] : ['', ''];
 }
 function newSpam() { if (S._nsG !== S.games) { S._nsG = S.games; const now = Date.now() / 1000; S._nsV = (S.games || []).filter(g => g.added_at && now - g.added_at < 7 * 86400 && !g.playtime).length > 12; } return S._nsV; }
-function stageInner(key, label) {
-  const g = S.byKey[key]; if (!g) return '';
-  const live = S.sessions && S.sessions[key], sys = g.system && g.system !== 'pc' ? (S.systems[g.system] || g.system) : 'PC';
-  const lp = g.last_played ? new Date(g.last_played * 1000) : null;
-  const sess = live ? 'jogando agora' : lp ? `última sessão ${lastPlayedText(g.last_played)}, ${String(lp.getHours()).padStart(2, '0')}:${String(lp.getMinutes()).padStart(2, '0')}` : 'nunca jogado';
-  const meta = [sys, g.playtime >= 60 ? fmtTime(g.playtime) : '', sess].filter(Boolean).join(' · ');
-  const total = ((S.home || {}).stats || {}).playtime || 0, pct = total && g.playtime ? Math.max(1, Math.round(g.playtime / total * 100)) : 0;
-  const primary = !g.installed && g.avail ? `<button class="btn p" onclick="openGame(${jsq(g.avail)})">${I.dl} Baixar da Loja</button>` : `<button class="btn p" onclick="play(${jsq(key)})">${live ? I.x + ' Encerrar' : g.missing ? I.search + ' Localizar' : I.play + (g.last_played ? ' Continuar' : ' Jogar')}</button>`;
-  const next = (((S.home || {}).sections || {}).recent || []).filter(k => k !== key && S.byKey[k] && S.byKey[k].installed).slice(0, 3);
-  return `<img class="ncov" src="/thumb/${enc(key)}?v=${g.cv || 0}" alt="" decoding="async" onclick="openGame(${jsq(key)})" onerror="this.style.visibility='hidden'">
-    <div class="nt"><b title="${esc(g.title)}" onclick="openGame(${jsq(key)})">${esc(g.title)}</b><small>${esc(meta)}</small>${pct ? `<div class="pr"><i style="--v:${pct}%"></i><span>${pct} %</span></div>` : `<div class="pr"><span class="lbl">${esc(label || '')}</span></div>`}</div>
-    ${next.length ? `<div class="nnext"><small>Depois</small>${next.map(k => { const n = S.byKey[k]; return `<img src="/thumb/${enc(k)}?v=${n.cv || 0}" alt="" title="${esc(n.title)}" decoding="async" onclick="selectGame(${jsq(k)})" ondblclick="openGame(${jsq(k)})" onerror="this.remove()">`; }).join('')}</div>` : '<span></span>'}
-    <div class="nacts"><button class="btn ic" title="Mais" onclick="ctxMenu(${jsq(key)},event.clientX,event.clientY)">${I.dots}</button><button class="btn" onclick="openGame(${jsq(key)})">${I.info}<span>Detalhes</span></button>${primary}</div>`;
-}
-function nowbarInner(key, label) {
-  if (vidroFace()) return stageInner(key, label);
-  const g = S.byKey[key]; if (!g) return '';
-  const live = S.sessions && S.sessions[key], sys = g.system && g.system !== 'pc' ? (S.systems[g.system] || g.system) : 'PC';
-  const sub = [g.last_played ? cap(lastPlayedText(g.last_played)) : 'Nunca jogado', g.playtime >= 60 ? fmtTime(g.playtime) : '', sys, g.year || ''].filter(Boolean).join(' · ');
-  return `<div class="nbcov" onclick="openGame(${jsq(key)})"><div class="ph">${esc(g.title)}</div><img src="/thumb/${enc(key)}?v=${g.cv || 0}" alt="" decoding="async" onload="this.classList.add('ld')" onerror="this.remove()"></div>
-    <div class="nbtxt"><small class="nbl">${label}</small><h2 onclick="openGame(${jsq(key)})" title="${esc(g.title)}">${esc(g.title)}</h2><div class="nbsub">${esc(sub)}</div>
-      <div class="nbacts">${!g.installed && g.avail ? `<button class="btn p xs" onclick="openGame(${jsq(g.avail)})">${I.dl} Baixar da Loja</button>` : `<button class="btn p xs" onclick="play(${jsq(key)})">${live ? I.x + ' Encerrar' : playLbl(key)}</button>`}<button class="btn s xs" onclick="openGame(${jsq(key)})">${I.info}<span>Detalhes</span></button><button class="btn s xs" onclick="openPath(${jsq(g.dir || '')},${jsq(key)})">${I.folder}<span>Pasta</span></button><button class="btn s xs ic ${g.fav ? 'on' : ''}" title="Favorito" onclick="toggleFav(${jsq(key)});this.classList.toggle('on')">${I.star}</button></div></div>${nbNext(key)}`;
-}
-function nbNext(key) {
-  const ks = (((S.home || {}).sections || {}).recent || []).filter(k => k !== key && S.byKey[k] && S.byKey[k].installed).slice(0, 3);
-  if (!ks.length) return '';
-  return `<div class="nbnext"><small>Depois</small>${ks.map(k => { const g = S.byKey[k]; return `<img src="/thumb/${enc(k)}?v=${g.cv || 0}" alt="" title="${esc(g.title)}" decoding="async" onclick="selectGame(${jsq(k)})" ondblclick="openGame(${jsq(k)})" onerror="this.remove()">`; }).join('')}</div>`;
-}
 const STRIPS = [['recent', 'Continuar', g => g.last_played ? cap(lastPlayedText(g.last_played)) : ''], ['added', 'Novos na biblioteca', g => g.system && g.system !== 'pc' ? (S.systems[g.system] || g.system) : (g.year || 'PC')], ['most', 'Mais jogados', g => g.playtime >= 60 ? fmtTime(g.playtime) : '']];
 function syncStrips() {
   const lp = $('#view .libpanel'); if (!lp) return;
@@ -3063,17 +3025,6 @@ function homeStrips() {
     return `<div class="strip" data-s="${id}"><div class="sh"><h3>${title}</h3><small>${ks.length}</small></div><div class="sr">${ks.map(k => { const g = S.byKey[k]; return `<div class="si" data-key="${esc(k)}" data-ctx="game" onclick="selectGame(${jsq(k)})" ondblclick="openGame(${jsq(k)})"><img src="/thumb/${enc(k)}?v=${g.cv || 0}" alt="" decoding="async" onerror="this.remove()"><div><b>${esc(g.title)}</b><small>${esc(sub(g) || '')}</small></div></div>`; }).join('')}</div></div>`;
   }).filter(Boolean);
   return rows.length ? `<div class="strips">${rows.join('')}</div>` : '';
-}
-function nbHero(key) { const g = S.byKey[key]; return g && g.hero_ok ? `--nbimg:url('/hero/${enc(key)}?v=${g.cv || 0}')` : ''; }
-function nowbarFill() {
-  const nb = $('#nowbar'); if (!nb || S.view !== 'home') return;
-  const [key, label] = nowKey(); if (!key) return;
-  const cvNow = String((S.byKey[key] || {}).cv || 0);
-  if (nb.dataset.key === key && nb.dataset.label === label && nb.dataset.cv === cvNow) return;
-  nb.dataset.key = key; nb.dataset.label = label; nb.dataset.cv = cvNow;
-  const h = nbHero(key); nb.style.cssText = h; nb.classList.toggle('hb', !!h);
-  nb.classList.remove('nbsw'); void nb.offsetWidth; nb.classList.add('nbsw');
-  nb.innerHTML = nowbarInner(key, label);
 }
 const W_ART = {
   lib: `<svg viewBox="0 0 320 180"><rect x="18" y="26" width="92" height="128" rx="10" class="f1"/><rect x="26" y="34" width="76" height="92" rx="6" class="f2"/><rect x="34" y="132" width="60" height="12" rx="6" class="acc"/><g class="f1"><rect x="128" y="26" width="52" height="70" rx="6"/><rect x="190" y="26" width="52" height="70" rx="6"/><rect x="252" y="26" width="52" height="70" rx="6"/><rect x="128" y="106" width="52" height="48" rx="6"/><rect x="190" y="106" width="52" height="48" rx="6"/><rect x="252" y="106" width="52" height="48" rx="6"/></g><rect x="190" y="26" width="52" height="70" rx="6" class="sel"/></svg>`,
@@ -3308,7 +3259,7 @@ async function ctxDo(key, id) {
   if (id.startsWith('coll:')) return collToggle(id.slice(5), key);
   switch (id) {
     case 'play': return play(key);
-    case 'play_opt': return play(key, S.config.after_launch === 'ask' ? undefined : S.config.after_launch, undefined, true);
+    case 'play_opt': return askAfter(key);
     case 'play_with': { const d = await api.get('/api/game/' + enc(key)); const opts = d.emu?.installed_options || []; if (opts.length < 2) return toast('', 'Só um emulador', 'Vincule outro em Emuladores → ⚙ do console.'); return chooseEmulator(key, opts, d.emu.emulator); }
     case 'stop': return stopGame(key);
     case 'install': return openGame(key);
@@ -3592,103 +3543,11 @@ async function loadModsFor(key) {
     <div class="sites">${r.sites.map(s => `<button class="site ${s.specific ? 'sp' : ''}" onclick="api.post('/api/open_url',{url:${jsq(s.url)}})" title="${esc(s.desc)}">${I.ext} ${esc(s.name)}</button>`).join('')}</div>`;
 }
 
-const PROF = { list: [], active: '', ask: true };
-function profInitials(name) { return String(name || '').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?'; }
-function profAvatar(p, cls = '') { return `<i class="pav ${cls}${p.avatar ? ' img' : ''}" style="--pc:${esc(p.color || '#5c6b82')}">${p.avatar ? `<img src="/api/profiles/avatar/${esc(p.id)}?v=${p.avatar}" alt="">` : esc(profInitials(p.name))}</i>`; }
-async function profPhoto(id, clear) {
-  const r = await api.post('/api/profiles', { op: clear ? 'avatar_clear' : 'avatar', id });
-  if (!r || r.error) return toast('err', 'Perfis', (r || {}).error || '');
-  if (r.cancelled) return;
-  profSet(r.profiles); profRail(); if (S.view === 'settings') renderSettings(true);
-}
-function profSet(info) { if (!info || !Array.isArray(info.list)) return; PROF.list = info.list; PROF.active = info.active || ''; PROF.ask = info.ask !== false; S.config.profiles = { active: PROF.active, ask: PROF.ask, list: PROF.list }; profRail(); }
-function profActive() { return PROF.list.find(p => p.id === PROF.active) || null; }
-function profRail() {
-  const bot = $('#railBot'); if (!bot) return;
-  let b = $('#profBtn');
-  if (!PROF.list.length) { if (b) b.remove(); return; }
-  if (!b) { b = document.createElement('button'); b.className = 'bell pavbtn'; b.id = 'profBtn'; b.onclick = e => profMenu(e); bot.prepend(b); }
-  const p = profActive() || { name: '—', color: '#5c6b82' };
-  b.title = `Perfil: ${p.name}`; b.innerHTML = `${profAvatar(p)}<span class="hl">${esc(p.name)}</span>`;
-}
-function profMenu(e) {
-  if (e) e.stopPropagation();
-  const r = e && e.currentTarget ? e.currentTarget.getBoundingClientRect() : { right: 80, top: 80 };
-  const items = PROF.list.map(p => ({ label: p.name, icon: p.id === PROF.active ? 'check' : 'user', hint: p.id === PROF.active ? 'ativo' : '', fn: () => profSwitch(p.id) }));
-  items.push({ sep: true }, { label: 'Novo perfil…', icon: 'plus', fn: () => profNew() }, { label: 'Gerenciar perfis…', icon: 'cog', fn: () => { openSettings('general', 'Perfis'); } });
-  showCtxLocal(items, r.right + 6, r.top, 'Perfis');
-}
-async function profSwitch(id) {
-  if (!id || id === PROF.active) return;
-  const r = await api.post('/api/profiles', { op: 'switch', id });
-  if (!r || r.error) return toast('err', 'Perfis', (r || {}).error || '');
-  location.reload();
-}
-function profNew(fromPicker) {
-  modal({ title: 'Novo perfil', text: 'Nome de quem vai usar este perfil. Tema, aparência e preferências ficam separados; a biblioteca é a mesma para todos.', input: '', ok: 'Criar', wait: true, onOk: async v => {
-    if (!v) return;
-    const r = await api.post('/api/profiles', { op: 'create', name: v });
-    if (!r || r.error) return toast('err', 'Perfis', (r || {}).error || '');
-    profSet(r.profiles);
-    if (fromPicker) return profPickerRender();
-    if (S.view === 'settings') renderSettings(true);
-    toast('ok', 'Perfil criado', r.profile.name, PROF.list.length > 1 ? [{ label: 'Usar agora', fn: () => profSwitch(r.profile.id) }] : null);
-  } });
-}
-function profRename(id) {
-  const p = PROF.list.find(x => x.id === id); if (!p) return;
-  modal({ title: 'Renomear perfil', input: p.name, ok: 'Salvar', wait: true, onOk: async v => {
-    if (!v) return; const r = await api.post('/api/profiles', { op: 'update', id, name: v });
-    if (!r || r.error) return toast('err', 'Perfis', (r || {}).error || ''); profSet(r.profiles); if (S.view === 'settings') renderSettings(true);
-  } });
-}
-async function profColor(id, color) { const r = await api.post('/api/profiles', { op: 'update', id, color }); if (!r || r.error) return toast('err', 'Perfis', (r || {}).error || ''); profSet(r.profiles); if (S.view === 'settings') renderSettings(true); }
-function profRemove(id) {
-  const p = PROF.list.find(x => x.id === id); if (!p) return;
-  modal({ title: 'Apagar perfil', text: `Apagar “${p.name}”? Só as preferências desse perfil somem; jogos, capas e saves continuam.${id === PROF.active ? ' É o perfil em uso: o Ludrix reabre ' + (PROF.list.length > 1 ? 'em outro perfil.' : 'sem perfis.') : ''}`, ok: 'Apagar', danger: true, onOk: async () => {
-    const r = await api.post('/api/profiles', { op: 'remove', id });
-    if (!r || r.error) return toast('err', 'Perfis', (r || {}).error || '');
-    if (r.reload) return location.reload();
-    profSet(r.profiles); if (S.view === 'settings') renderSettings(true);
-  } });
-}
-async function profAsk(on) { const r = await api.post('/api/profiles', { op: 'ask', ask: !!on }); if (!r || r.error) return toast('err', 'Perfis', (r || {}).error || ''); profSet(r.profiles); if (S.view === 'settings') renderSettings(true); }
-let profPickDone = null;
-function profPickerRender() {
-  let el = $('#profpick'); if (!el) { el = document.createElement('div'); el.id = 'profpick'; el.className = 'profpick'; document.body.append(el); }
-  el.innerHTML = `<div class="pfbox"><div class="pflogo">${logoSvg()}</div><h2>Quem vai jogar?</h2><div class="pflist">${PROF.list.map(p => `<button class="pfp" data-id="${esc(p.id)}">${profAvatar(p, 'lg')}<span>${esc(p.name)}</span></button>`).join('')}</div><div class="pffoot"><button class="btn s sm" onclick="profNew(true)">+ Novo perfil</button></div></div>`;
-  el.querySelectorAll('.pfp').forEach(b => b.onclick = () => profPick(b.dataset.id));
-  const cur = el.querySelector(`.pfp[data-id="${PROF.active}"]`) || el.querySelector('.pfp'); if (cur) cur.focus();
-  requestAnimationFrame(() => el.classList.add('on'));
-}
-async function profPick(id) {
-  const el = $('#profpick'); if (!el) return;
-  if (id !== PROF.active) {
-    const r = await api.post('/api/profiles', { op: 'switch', id });
-    if (!r || r.error) return toast('err', 'Perfis', (r || {}).error || '');
-    if (L.on !== Boolean(r.language && r.language !== 'pt-BR')) return location.reload();
-    profSet(r.profiles);
-  }
-  el.classList.remove('on'); setTimeout(() => el.remove(), 350);
-  const done = profPickDone; profPickDone = null; if (done) done();
-}
-async function profileGate() {
-  let info = null; try { info = await api.get('/api/profiles'); } catch (e) { return; }
-  if (!info || info.error) return;
-  profSet(info);
-  if (info.list.length < 2 || info.ask === false) return;
-  await initLang(info.language);
-  await new Promise(resolve => { profPickDone = resolve; profPickerRender(); });
-}
-document.addEventListener('keydown', e => {
-  const el = $('#profpick'); if (!el || !el.classList.contains('on')) return;
-  const list = [...el.querySelectorAll('.pfp')]; if (!list.length) return;
-  const i = list.indexOf(document.activeElement);
-  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); list[(i + 1) % list.length].focus(); }
-  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
-});
-
-applyAnim(); applyVisualFx(); profileGate().then(() => { loadCatalog(false); poll(); });
+applyAnim(); applyVisualFx(); poll();
+Promise.resolve(loadCatalog(false))
+  .then(() => api.get('/api/open_tab'))
+  .then(r => { if (r && r.tab === 'custom') openSettings('custom'); })
+  .catch(e => console.warn('Abrir aba inicial:', e));
 
 const GB = n => n ? (n / 2 ** 30).toFixed(n > 2 ** 30 * 100 ? 0 : 1) + ' GB' : '—';
 const MB = n => !n ? '—' : n >= 2 ** 30 ? (n / 2 ** 30).toFixed(1) + ' GB' : Math.round(n / 2 ** 20) + ' MB';
@@ -4097,9 +3956,6 @@ function redistsHtml(r) {
 async function redistInstall(id) { const r = await api.post('/api/redist/install', { id }); if (r.error) return toast('err', 'Não foi possível concluir', r.error); S.jobs['redist:' + id] = { stage: 'download', fraction: 0, detail: 'Iniciando…' }; renderCentral(); pollSoon(); }
 async function redistBundle(id) { const r = await api.post('/api/redist/bundle', { id }); if (r.error) return toast('err', 'Não foi possível concluir', r.error); if (r.queued === 0) return toast('ok', 'Já está tudo instalado', ''); S.jobs['redist:bundle:' + id] = { stage: 'download', fraction: 0, detail: 'Iniciando…' }; renderCentral(); pollSoon(); }
 
-const G = { id: null, i: 0, el: null };
-function guide() { }
-function guideDismiss() { }
 
 function hashStr(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
 async function installFlash(id) { const r = await api.post('/api/flash/install', { id }); if (r.error) return toast('err', 'Não foi possível concluir', r.error); S.jobs['flash:' + id] = { stage: 'download', fraction: 0, detail: 'Iniciando…' }; qfabSync(); renderFlash(); pollSoon(); }
@@ -4235,15 +4091,6 @@ function baseChrome() {
   if (st) { st.before(bot); bot.appendChild(st); } else rail.appendChild(bot);
 }
 baseChrome();
-(() => {
-  const rail = $('#rail'); if (!rail) return;
-  const open = () => document.body.classList.add('nav-open');
-  const close = () => { if (!rail.matches(':hover') && !rail.contains(document.activeElement)) document.body.classList.remove('nav-open'); };
-  rail.addEventListener('mouseenter', open);
-  rail.addEventListener('mouseleave', close);
-  rail.addEventListener('focusin', open);
-  rail.addEventListener('focusout', () => setTimeout(close, 0));
-})();
 
 /* Atalhos: Ctrl +/−/0 mudam "Tamanho de tudo"; Shift+R sorteia um jogo instalado. */
 const ZOOM_STEPS = [80, 90, 100, 115, 130, 150];

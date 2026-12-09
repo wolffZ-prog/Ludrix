@@ -5,11 +5,11 @@ import stream from 'node:stream';
 import zlib from 'node:zlib';
 import * as P from './paths';
 
-export const DATA_FILES = ['config.json', 'library.json', 'repos.json', 'downloads.json', 'sources_state.json', 'profiles.json'];
+export const DATA_FILES = ['config.json', 'library.json', 'repos.json', 'downloads.json', 'sources_state.json'];
 /** nomes gerados: Ludrix-backup-<data>.zip (manual) e Ludrix-backup-auto-<data>.zip; os antigos Ludrix-dados-*.zip continuam sendo aceitos */
 export const ANY_NAME = /^Ludrix-(backup|dados)-.*\.zip$/i;
 export const AUTO_NAME = /^Ludrix-(backup-auto|dados)-.*\.zip$/i;
-export const DATA_DIRS = ['covers', 'custom', 'save_backups', 'profiles'];
+export const DATA_DIRS = ['covers', 'custom', 'save_backups'];
 export const MANIFEST = 'ludrix-backup.json';
 const MAX_IMPORT = 4 * 1024 ** 3;
 const BAD_EXT = ['.exe', '.dll', '.bat', '.cmd', '.ps1', '.sh', '.py', '.js', '.html', '.htm'];

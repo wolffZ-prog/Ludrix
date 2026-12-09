@@ -9,8 +9,7 @@ function appearanceStudio() {
   S._appearanceOriginal = JSON.parse(JSON.stringify(S.config || {}));
   S._appearanceDraft = JSON.parse(JSON.stringify(S._appearanceOriginal));
   S._appearanceSection = 'presets';
-  const profile = (PROF.list || []).find(p => p.id === PROF.active);
-  const savedTo = profile ? `Perfil ${esc(profile.name)}` : 'Preferências deste dispositivo';
+  const savedTo = 'Preferências deste dispositivo';
   const root = document.createElement('div');
   root.id = 'appearanceStudio'; root.className = 'astudio';
   root.innerHTML = `<section class="as-window" role="dialog" aria-modal="false" aria-labelledby="asTitle" tabindex="-1">

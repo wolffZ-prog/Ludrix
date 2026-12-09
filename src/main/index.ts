@@ -472,7 +472,7 @@ function updateGuard() {
 /**
  * 4.4.0 — migração única: dados saem da pasta do programa (data\, themes\) para %APPDATA%\.ludrixdata e os restos de
  * versões antigas são apagados. Roda antes de tudo (ensureDirs/log/boot). Devolve linhas para o log.
- * TODO(4.6): remover esta função e o arquivo migrated-4.4.json — todo mundo já terá passado pela 4.4.
+ * Fica enquanto houver instalações antigas com data\ e themes\ na pasta do programa (4.0 a 4.3). Não remover sem checar isso.
  */
 function migrateData44(): string[] {
     const out: string[] = [];

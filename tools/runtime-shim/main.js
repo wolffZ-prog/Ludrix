@@ -4,8 +4,6 @@ let root = process.env.LUDRIX_ROOT || '';
 if (!root || !fs.existsSync(path.join(root, 'app', 'main', 'boot.js')))
     root = path.resolve(path.dirname(process.execPath), '..');
 process.env.LUDRIX_ROOT = root;
-if (!process.env.LUDRIX_HOME)
-    process.env.LUDRIX_HOME = root;
 process.env.LUDRIX_APP = path.join(root, 'app');
 const entry = path.join(root, 'app', 'main', 'boot.js');
 if (!fs.existsSync(entry)) {

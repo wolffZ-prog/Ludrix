@@ -678,50 +678,6 @@ class Backend {
             void (this as any).warmUp?.();
         return this.publicConfig();
     }
-    async profileAvatarPick(id: string) {
-        const file = await dialogs.pickFile('png');
-        if (!file)
-            return { ok: false, cancelled: true, profiles: this.store.profileInfo() };
-        let buf: Buffer;
-        try {
-            buf = await fs.promises.readFile(file);
-        }
-        catch (e: any) {
-            return { error: `Não deu para ler o arquivo: ${e?.message || e}` };
-        }
-        return { ...this.store.profileAvatar(id, buf), profiles: this.store.profileInfo() };
-    }
-    profileAction(b: any) {
-        const op = String(b.op || '');
-        const id = String(b.id || '');
-        if (op === 'create')
-            return { ...this.store.profileCreate(String(b.name || ''), b.color), profiles: this.store.profileInfo() };
-        if (op === 'update')
-            return { ...this.store.profileUpdate(id, { name: b.name, color: b.color }), profiles: this.store.profileInfo() };
-        if (op === 'remove') {
-            const r = this.store.profileRemove(id);
-            if (r.ok && r.reload)
-                this.favorites = new Set(this.store.config.favorites || []);
-            return { ...r, profiles: this.store.profileInfo() };
-        }
-        if (op === 'avatar_clear')
-            return { ...this.store.profileAvatar(id, null), profiles: this.store.profileInfo() };
-        if (op === 'ask')
-            return { ...this.store.profileAsk(Boolean(b.ask)), profiles: this.store.profileInfo() };
-        if (op === 'switch') {
-            const r = this.store.profileSwitch(id);
-            if (r.error)
-                return r;
-            this.favorites = new Set(this.store.config.favorites || []);
-            if (!this.discord.enabled())
-                void this.discord.set(null);
-            else if (this.sessions.active.size)
-                void this.presenceFor([...this.sessions.active.values()][0]);
-            log.info('perfil ativo: %s', id);
-            return { ...r, profiles: this.store.profileInfo() };
-        }
-        return { ok: true, profiles: this.store.profileInfo() };
-    }
     resetConfig(keys) {
         const list = (keys || []).filter((k: any) => typeof k === 'string' && k in DEFAULT_CONFIG && !['language', 'welcome_done'].includes(k));
         if (!list.length)
@@ -909,10 +865,10 @@ class Backend {
         this.store.setConfig({ autostart: enable });
         return { ok: true, ...this.autostart() };
     }
-    async play(key: string, after: string | null = null, emulator: string | null = null, _optimize: boolean | null = null, force = false): Promise<any> {
+    async play(key: string, after: string | null = null, emulator: string | null = null, force = false): Promise<any> {
         const op = this.emu.beginOp(key);
         try {
-            return await this.playGame(key, after, emulator, _optimize, force, op);
+            return await this.playGame(key, after, emulator, force, op);
         }
         catch (e: any) {
             if (op.aborted || e instanceof CancelledError || e?.name === 'CancelledError')
@@ -923,7 +879,7 @@ class Backend {
             this.emu.endOp(key, op);
         }
     }
-    private async playGame(key: string, after: string | null = null, emulator: string | null = null, _optimize: boolean | null = null, force = false, op: any = null): Promise<any> {
+    private async playGame(key: string, after: string | null = null, emulator: string | null = null, force = false, op: any = null): Promise<any> {
         if (this.sessions.has(key))
             return { error: 'Este jogo já está aberto', running: true, key };
         this.sessions.nextAfter = ['none', 'minimize', 'close'].includes(String(after)) ? String(after) : null;
@@ -2589,7 +2545,6 @@ class Backend {
                 console_volume: Number.isFinite(Number(c.console_volume)) ? Number(c.console_volume) : 60,
                 console_layout: get('console_layout', 'console'),
             },
-            profile: (() => { const pi = this.store.profileInfo(); const pr = pi.list.find((x: any) => x.id === pi.active) || pi.list[0]; return pr ? { id: pr.id, name: pr.name, color: pr.color, avatar: Number(pr.avatar) || 0 } : null; })(),
             collections: this.collections(),
             playing: this.sessions.keys().length > 0, version: VERSION, count: games.length,
         };
@@ -2601,12 +2556,14 @@ class Backend {
         const head = electron.app.isPackaged ? [process.execPath] : [process.execPath, appPath];
         return [...head, ...args, ...(mode === 'console' ? ['--console'] : [])];
     }
-    consoleSwap(to: string, _force = false) {
+    consoleSwap(to: string, _force = false, openTab = '') {
         if (to !== 'window' && to !== 'console')
             return { error: 'modo desconhecido' };
         const cmd = this.consoleCommand(to);
+        // openTab: só 'custom' (Ajustes › Personalizar). A janela lê uma vez via /api/open_tab.
+        const env = { ...process.env, LUDRIX_SWAP_FROM: String(process.pid), LUDRIX_OPEN_TAB: openTab === 'custom' ? 'custom' : '' };
         try {
-            const child = cp.spawn(cmd[0], cmd.slice(1), { cwd: P.ROOT, detached: true, stdio: 'ignore', windowsHide: false, env: { ...process.env, LUDRIX_SWAP_FROM: String(process.pid) } });
+            const child = cp.spawn(cmd[0], cmd.slice(1), { cwd: P.ROOT, detached: true, stdio: 'ignore', windowsHide: false, env });
             child.unref();
         }
         catch (e: any) {

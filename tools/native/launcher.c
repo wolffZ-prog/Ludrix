@@ -25,7 +25,6 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE hPrev, LPWSTR lpCmdLine, int nSho
         fail(L"A pasta app\\ não foi encontrada ao lado do Ludrix.exe.\n\nExtraia o pacote completo (Ludrix-<versão>.zip) de novo por cima desta pasta.");
         return 2;
     }
-    SetEnvironmentVariableW(L"LUDRIX_HOME", dir);
     SetEnvironmentVariableW(L"LUDRIX_ROOT", dir);
     wchar_t cmd[32768];
     swprintf_s(cmd, 32768, L"\"%s\"%s%s%s", exe, CONSOLE_MODE ? L" --console" : L"", (lpCmdLine && *lpCmdLine) ? L" " : L"", (lpCmdLine && *lpCmdLine) ? lpCmdLine : L"");

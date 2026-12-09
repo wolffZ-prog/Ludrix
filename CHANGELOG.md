@@ -1,10 +1,26 @@
 # Changelog
 
-## 4.6.2 — 2026-09-05 (Ícones novos e página do GitHub refeita)
+## 4.6.3 — 2026-12-09 (Personalização na tela e correções)
+
+- **Menu lateral fixo de novo.** O menu recolhível saiu por completo: ele virava só ícones, expandia no mouse e reajustava a biblioteca a cada passagem, o que travava. Não há mais a opção. Quem estava com o menu recolhido volta ao menu aberto.
+- **Animações completas por padrão.** O padrão passa de Leves para Completas (migração única; uma escolha feita depois fica como está). Os cartões sobem e ampliam a capa no hover, os ícones da navegação e os botões respondem ao mouse, e a entrada das telas dura um pouco mais. Só usam transform e opacity; "Desligadas" e "Reduzir movimento" continuam valendo.
+- **Hover dos cartões corrigido.** A cascata e a entrada das telas deixavam o último estado da animação preso, o que anulava a elevação no hover. Agora não.
+- **Pacotes de temas.** O pacote Remaster foi adaptado (assinatura removida, caras com nomes únicos, fundo branco puro corrigido) e saiu um pacote de 10 temas novos, em arquivos separados do programa.
+- **Personalização chega à tela.** As cores e o fundo de Ajustes › Personalizar eram salvos, mas a página nunca carregava o CSS personalizado. Agora carrega. Um teste ponta a ponta (`tools/e2e/personalizar.js`) confere a cor na página e o retorno ao tema ao desligar.
+- **"Abrir mesmo assim" funciona.** O botão gerava um erro interno (variável inexistente) e não abria o jogo.
+- **Modo Console leva a Personalizar.** Ajustes do Modo Console ganhou "Personalizar", que abre a janela do Ludrix direto na aba Personalizar. Antes só dava para voltar à janela e procurar a aba.
+- **Jogar e… pergunta antes de abrir.** Antes, a opção abria o jogo igual a Jogar quando o padrão já estava definido. Agora sempre mostra as três opções: minimizar, fechar o launcher ou só abrir o jogo.
+- **Barra do jogo atual removida.** Ela já não aparecia na tela desde a 4.6.1 (o elemento não existia mais). O código e o CSS dela saíram.
+- **Código morto removido.** Ganchos vazios de guia, a opção de otimizar que não fazia nada, constantes sem uso, um seletor de colunas que apontava para um elemento inexistente e um ramo do controle que nunca executava.
+- **Verificação mais dura.** `node tools/check.js` confere se todo id usado pela tela existe no HTML, e `npm run test:e2e` inclui o teste de personalização.
+
+## 4.6.2 — 2026-12-09 (Ícones novos e página do GitHub refeita)
 
 - **Ícone novo do Ludrix.** O Ludrix original usa o ícone escuro. Vale no executável, na janela, na bandeja, no instalador, na tela de carregamento, nos logos da interface e no favicon.
 - **Modo console com ícone branco.** `LudrixConsole.exe`, a janela e o favicon do modo console usam o ícone branco, para diferenciar do launcher.
 - **Página do GitHub refeita.** README em português e inglês reorganizados, com o ícone novo, imagem de pré-visualização social e capturas atuais.
+- **Perfis locais removidos.** O recurso saiu por completo: seletor "Quem vai jogar?", seção Perfis em Ajustes, rota e avatar de perfil. Na primeira abertura, as preferências do perfil que estava ativo viram as do Ludrix e os arquivos de perfil são apagados, uma vez só. Biblioteca, capas, saves e downloads não mudam.
+- **Dados no lugar certo.** Na instalação, ajustes, biblioteca, capas, backups e logs ficam em `%APPDATA%\.ludrixdata`, como a documentação já dizia. Antes, o launcher forçava a pasta `data\` ao lado do programa, e o atualizador usava `%APPDATA%`, então cada parte olhava um lugar. Na primeira abertura, a pasta `data\` antiga é movida para `%APPDATA%\.ludrixdata`. Com `portable.txt`, nada muda: os dados continuam dentro da pasta.
 
 ## 4.6.1 — 2026-09-05 (Botões de voltar, fundo do jogo e instalador silencioso)
 

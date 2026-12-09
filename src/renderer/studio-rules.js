@@ -57,7 +57,6 @@ function studioLevelHelp(id, level) {
 const APPEARANCE_CONFIG_KEYS = new Set([...APPEARANCE_STUDIO_KEYS, 'fx_scanlines', 'fx_grain', 'card_radius', 'focus_ring', 'frameless', 'status_position', 'clock', 'layout', 'nav', 'nav_hidden', 'nav_order', 'rail_icons', 'ui_scale', 'card_size', 'density', 'acrylic', 'cover_slideshow_secs', 'detail_art']);
 const STUDIO_MODES = ['system', 'dark', 'light'];
 const STUDIO_MODE_LABEL = { system: 'Sistema', dark: 'Escuro', light: 'Claro' };
-const STUDIO_ANIM_LABEL = { full: 'completas', light: 'leves', off: 'desligadas' };
 function appearancePresetTitle(id) { return (APPEARANCE_PRESETS.find(p => p.id === id) || {}).name || 'Personalizado'; }
 function studioIsFile(theme) { return String(theme || '').startsWith('file:'); }
 function studioModeOf(d) {
