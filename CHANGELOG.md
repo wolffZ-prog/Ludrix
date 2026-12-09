@@ -1,10 +1,24 @@
 # Changelog
 
+## 4.6.2 — 2026-09-05 (Ícones novos e página do GitHub refeita)
+
+- **Ícone novo do Ludrix.** O Ludrix original usa o ícone escuro. Vale no executável, na janela, na bandeja, no instalador, na tela de carregamento, nos logos da interface e no favicon.
+- **Modo console com ícone branco.** `LudrixConsole.exe`, a janela e o favicon do modo console usam o ícone branco, para diferenciar do launcher.
+- **Página do GitHub refeita.** README em português e inglês reorganizados, com o ícone novo, imagem de pré-visualização social e capturas atuais.
+
+## 4.6.1 — 2026-09-05 (Botões de voltar, fundo do jogo e instalador silencioso)
+
+- **Botões de voltar da tela de detalhes alinhados.** O "Voltar" flutuante e o da barra fixa ficam na mesma margem da capa, em todos os layouts e faces. Antes mudavam de posição conforme o menu lateral.
+- **Desfoque e escurecimento do fundo do jogo funcionam.** Na face Arquivo e nas demais faces (exceto Grafite), o fundo ignorava as configurações e ficava sempre no mesmo desfoque. Agora segue Ajustes e Estúdio, e muda na hora ao ajustar. O padrão continua igual à aparência anterior (28 px, sem escurecimento). Instalações que ainda estavam no padrão antigo de 10 px e 42% voltam para o padrão novo ao abrir. Consequência: o Grafite também passa a usar 28 px e sem escurecimento quando estiver no padrão.
+- **Instalador silencioso não recria o atalho da área de trabalho.** Atualizações pelo Ludrix não voltam a criar o atalho que você apagou.
+- **Versão alinhada.** O utilitário de execução (`tools/runtime-shim`) passa a usar a mesma versão.
+
 ## 4.6.0 — 2026-09-05 (Estúdio refeito, efeitos auditados, animações e atualizador por instalador)
 
 - **Base e Presets separados.** Base troca o visual inteiro do Ludrix (face ou tema importado) e não mexe em efeitos. Preset só ajusta modo e efeitos e nunca troca a base.
 - **Presets com nomes de launchers.** Catorze presets em inglês, inspirados em Steam, Epic, Xbox, PlayStation, GOG, Battle.net, EA, Ubisoft, Rockstar, Playnite, Amazon, itch e alto contraste. Cada um mostra o que ajusta.
-- **Aba Cores removida.** Sem aba vazia. A cor de destaque continua em Ajustes › Aparência.
+- **Aba Cores removida.**
+- **Presets e prévia corrigidos.** As miniaturas dos presets eram sempre a mesma imagem da face; agora mostram vidro, desfoque, escurecimento, cantos, linhas de varredura e cor da capa de cada preset. A prévia e o botão Definir como padrão passaram a aplicar linhas de varredura e cantos (antes só valiam depois de reabrir o app). Sem aba vazia. A cor de destaque continua em Ajustes › Aparência.
 - **Efeitos verificados um a um.** Linhas de varredura, grão e anel de foco não faziam nada; agora fazem. O vidro (transparência) não tinha efeito fora do modo acrílico; agora vale em todos os casos. Cantos dos cartões passam a valer nos cartões e capas.
 - **Animações configuráveis.** Ajustes › Aparência tem velocidade (lenta, normal, rápida), cascata nos cartões, feedback de clique e transição entre telas. Não depende das animações do Windows.
 - **Menu recolhível em todos os layouts laterais.** O menu padrão também recolhe para só ícones e expande ao passar o mouse.

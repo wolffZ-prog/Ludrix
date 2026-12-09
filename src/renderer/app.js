@@ -1047,7 +1047,7 @@ function gameFocus(key) {
     if (!key || !mode || (S.view !== 'home' && !vd)) { S._bdKey = ''; bd.classList.remove('on'); if (S.config.cover_slideshow && S.view === 'home') slideshowStart(); else slideshowStop(); }
     else {
       slideshowStop();
-      bd.style.setProperty('--bdblur', vd ? '28px' : hz ? '0px' : (S.config.backdrop_blur ?? 10) + 'px'); bd.style.setProperty('--bddim', hz || vd ? '0' : String((S.config.backdrop_dim ?? 42) / 100));
+      bd.style.setProperty('--bdblur', hz ? '0px' : (S.config.backdrop_blur ?? 28) + 'px'); bd.style.setProperty('--bddim', hz ? '0' : String((S.config.backdrop_dim ?? 0) / 100));
       const url = (mode === 'hero' ? '/hero/' : '/cover/') + enc(key) + '?v=' + (g.cv || 0);
       if (S._bdKey === url) { bd.classList.add('on'); return dynAccent(S._focusKey && S.config.accent_from_cover && S.view === 'home' ? S._focusKey : null); }
       S._bdKey = url;
@@ -2317,7 +2317,7 @@ async function setCfg(patch) {
     if ('language' in patch) { location.reload(); return r; }
     applyTheme(); applyAnim(); applyScale();
     if ('rail_icons' in patch) applyRailIcons();
-    if ('game_backdrop' in patch || 'accent_from_cover' in patch || 'cover_accent_intensity' in patch || 'cover_accent_contrast' in patch || 'cover_slideshow' in patch || 'cover_slideshow_secs' in patch) gameFocus(S._focusKey || S.stageKey || null);
+    if ('game_backdrop' in patch || 'backdrop_blur' in patch || 'backdrop_dim' in patch || 'accent_from_cover' in patch || 'cover_accent_intensity' in patch || 'cover_accent_contrast' in patch || 'cover_slideshow' in patch || 'cover_slideshow_secs' in patch) gameFocus(S._focusKey || S.stageKey || null);
     if ('nav_hide_playing' in patch) applyPlaying();
     if ('nav_hidden' in patch || 'nav_order' in patch) applyNavItems();
     if ('nav_layout' in patch) { applyChrome(); renderView(); }

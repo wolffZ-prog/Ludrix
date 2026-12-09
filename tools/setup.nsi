@@ -139,6 +139,7 @@ Section "LudrixHub (obrigatório)" SecMain
 SectionEnd
 
 Section "Atalho na área de trabalho" SecDesktop
+  IfSilent +2 0
   CreateShortcut "$DESKTOP\LudrixHub.lnk" "$INSTDIR\Ludrix.exe"
 SectionEnd
 

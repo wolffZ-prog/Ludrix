@@ -70,8 +70,8 @@ const DEFAULT_CONFIG = {
     view_mode: 'mural',
     list_cols: ['year', 'genre', 'size', 'playtime', 'last', 'status'],
     game_backdrop: '',
-    backdrop_blur: 10,
-    backdrop_dim: 42,
+    backdrop_blur: 28,
+    backdrop_dim: 0,
     accent_from_cover: true,
     cover_accent_intensity: 100,
     cover_accent_contrast: true,
@@ -545,6 +545,7 @@ class Store {
             [19, () => { if (['padrao', 'vidro'].includes(String(this.config.face))) this.config.face = 'arquivo'; }],
             [20, () => { this.config.detail_art = 'auto'; }],
             [21, () => { this.config.nav_layout = ''; }],
+            [22, () => { if (this.config.backdrop_blur === 10 && this.config.backdrop_dim === 42) { this.config.backdrop_blur = 28; this.config.backdrop_dim = 0; } }],
         ];
         for (const [target, fn] of (steps as any)) {
             if (Number(this.config.look || 0) < target) {

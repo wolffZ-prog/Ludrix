@@ -69,11 +69,23 @@ function appearanceStudioRender() {
   else content.innerHTML = appearanceStudioEffectsHtml(draft);
   const caption = $('#asCaption'); if (caption) caption.textContent = studioStatus(draft, S.themes, S.faces);
 }
+function studioPresetThumb(draft, id) {
+  const d = { ...draft, ...studioPresetPatch(id, draft) };
+  const isLight = studioModeOf(d) === 'light' || (studioModeOf(d) === 'system' && document.documentElement.dataset.light === '1');
+  const blur = Math.round((Number(d.backdrop_blur) || 0) * 0.35);
+  const dim = Math.max(0, Math.min(1, (Number(d.backdrop_dim) || 0) / 100));
+  const panelA = d.glass === false ? 1 : Math.max(0.1, Math.min(1, (74 - (Number(d.glass_alpha) || 0)) / 100));
+  const radius = ({ reto: 3, suave: 8, padrao: 12, redondo: 18 })[d.card_radius] ?? 12;
+  const panel = isLight ? `rgba(246,246,248,${panelA.toFixed(2)})` : `rgba(18,20,26,${panelA.toFixed(2)})`;
+  const cover = d.accent_from_cover ? Math.max(0, Math.min(1, (Number(d.cover_accent_intensity) || 0) / 100)) : 0;
+  const scan = d.fx_scanlines ? 'repeating-linear-gradient(to bottom,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)' : 'none';
+  return `<span class="as-thumb"><img src="${appearanceStudioPreviewUrl(d)}" alt="Prévia ${esc(id)}" loading="lazy" style="filter:blur(${blur}px)" onerror="this.classList.add('bad')"><i class="as-thumb-dim" style="background:rgba(0,0,0,${dim.toFixed(2)})"></i><i class="as-thumb-panel" style="background:${panel};border-radius:${radius}px"></i><i class="as-thumb-cover" style="opacity:${cover.toFixed(2)}"></i><i class="as-thumb-scan" style="background:${scan}"></i></span>`;
+}
 function appearanceStudioPresetsHtml(draft) {
   const cards = APPEARANCE_PRESETS.map(p => {
     const on = draft.appearance_preset === p.id;
     const changes = studioPresetChanges(p).join(' · ');
-    return `<button class="as-preset ${on ? 'on' : ''}" aria-pressed="${on}" onclick="appearanceStudioPreset('${p.id}')"><img src="${appearanceStudioPreviewUrl({ ...draft, ...studioPresetPatch(p.id, draft) })}" alt="Prévia ${esc(p.name)}" loading="lazy" onerror="this.classList.add('bad')"><span class="as-preset-name"><b>${esc(p.name)}</b>${on ? '<em>EM USO</em>' : ''}</span><small>${esc(p.desc)}</small><small class="as-changes">Ajusta: ${esc(changes)}. Não muda a base.</small></button>`;
+    return `<button class="as-preset ${on ? 'on' : ''}" aria-pressed="${on}" onclick="appearanceStudioPreset('${p.id}')">${studioPresetThumb(draft, p.id)}<span class="as-preset-name"><b>${esc(p.name)}</b>${on ? '<em>EM USO</em>' : ''}</span><small>${esc(p.desc)}</small><small class="as-changes">Ajusta: ${esc(changes)}. Não muda a base.</small></button>`;
   }).join('');
   return appearanceStudioHead('Presets', 'Ajustes prontos de modo e efeitos, inspirados em launchers. Não troca a base.') + `<div class="as-presets">${cards}</div><div class="as-reset-row"><button class="btn s sm" onclick="appearanceStudioCopy()">Copiar preset</button><button class="btn s sm" onclick="appearanceStudioPaste()">Colar preset</button><button class="btn s sm" onclick="appearanceStudioReset()">Voltar ao padrão do Ludrix</button></div>`;
 }
@@ -176,13 +188,13 @@ function appearanceStudioTheme(id) {
 function appearanceStudioPreview() {
   if (!S._appearanceOriginal || !S._appearanceDraft) return;
   S.config = { ...S._appearanceOriginal, ...S._appearanceDraft };
-  applyTheme(); applyMotion(); applyAnim(); applyScale(); applyChrome(); applyRailIcons(); applyClock();
+  applyTheme(); applyMotion(); applyAnim(); applyScale(); applyChrome(); applyRailIcons(); applyClock(); applyVisualFx();
   if (typeof gameFocus === 'function') gameFocus(S._focusKey || S.stageKey || null);
   if (['home', 'store'].includes(S.view)) renderLibrary();
 }
 function appearanceStudioRestore(config) {
   S.config = config;
-  applyTheme(); applyMotion(); applyAnim(); applyScale(); applyChrome(); applyRailIcons(); applyClock();
+  applyTheme(); applyMotion(); applyAnim(); applyScale(); applyChrome(); applyRailIcons(); applyClock(); applyVisualFx();
   if (typeof gameFocus === 'function') gameFocus(S._focusKey || S.stageKey || null);
   if (['home', 'store'].includes(S.view)) renderLibrary();
   if (S.view === 'settings') renderSettings();

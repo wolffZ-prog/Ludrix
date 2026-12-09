@@ -112,6 +112,17 @@ async function main() {
     check('preset escolhido vira prévia', draftPreset === pick, `draft=${draftPreset}`);
     const liveDuringPreview = await page.evaluate(() => S.config.appearance_preset);
     check('prévia aplica ao vivo', liveDuringPreview === pick, `config=${liveDuringPreview}`);
+    await page.evaluate(() => appearanceStudioSection('presets'));
+    await sleep(200);
+    const thumbSig = await page.evaluate(() => [...document.querySelectorAll('#asContent .as-preset .as-thumb')].map((t) => t.innerHTML.replace(/\s+/g, '')));
+    check('miniaturas dos presets mostram efeitos diferentes', new Set(thumbSig).size >= 10, `${new Set(thumbSig).size} de ${thumbSig.length}`);
+    await page.evaluate(() => appearanceStudioPreset('rockstar-noir'));
+    await sleep(250);
+    check('preset com linhas de varredura liga na prévia', await page.evaluate(() => document.body.classList.contains('fx-scan')));
+    await page.evaluate(() => appearanceStudioPreset('playstation-home'));
+    await sleep(250);
+    const radiusVar = await page.evaluate(() => document.body.style.getPropertyValue('--cr'));
+    check('preset com cantos redondos muda o raio na prévia', radiusVar === '16px', `--cr=${radiusVar}`);
 
     // regras do Estúdio (só no rascunho, sem gravar)
     await page.evaluate(() => { appearanceStudioUpdate({ face: 'pixel', theme: 'dark', nav_layout: 'rail', accent_mode: 'custom', accent: '#336699', animations: 'full' }, true, false); });

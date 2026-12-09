@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/img/ludrix-256.png" width="120" alt="Ludrix">
+  <img src="docs/img/ludrix-256.png" width="128" alt="Ludrix">
 </p>
 
 <h1 align="center">Ludrix</h1>
@@ -12,16 +12,17 @@
 <p align="center">
   <a href="https://github.com/wolffZ-prog/Ludrix/releases/latest"><img alt="Versão" src="https://img.shields.io/github/v/release/wolffZ-prog/Ludrix?label=vers%C3%A3o&color=7c4dff"></a>
   <a href="https://github.com/wolffZ-prog/Ludrix/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/wolffZ-prog/Ludrix/total?color=7c4dff"></a>
-  <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-7c4dff">
+  <img alt="Windows 10/11 x64" src="https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-7c4dff">
   <img alt="Electron" src="https://img.shields.io/badge/Electron-44-7c4dff">
   <a href="LICENSE"><img alt="Licença" src="https://img.shields.io/github/license/wolffZ-prog/Ludrix?color=7c4dff"></a>
 </p>
 
 <p align="center">
   <a href="#download">Download</a> ·
-  <a href="#destaques">Destaques</a> ·
-  <a href="#aparência-e-estúdio">Aparência</a> ·
+  <a href="#o-que-tem">O que tem</a> ·
+  <a href="#aparência">Aparência</a> ·
   <a href="#fontes-de-jogos">Fontes</a> ·
+  <a href="#modo-console">Modo Console</a> ·
   <a href="#compilar">Compilar</a> ·
   <a href="docs/">Documentação</a> ·
   <a href="README.en.md">English</a>
@@ -37,23 +38,23 @@
 
 | Arquivo | Para quem |
 |---|---|
-| **`LudrixHub-Setup-<versão>-x64.exe`** | Instalador simples para Windows 64 bits: escolhe a pasta (padrão `C:\Users\<você>\Ludrix`), cria atalhos, sem pedir administrador. Jogos ficam dentro da pasta escolhida; ajustes, biblioteca e backups em `%APPDATA%\.ludrixdata`. |
-| **`Ludrix-<versão>.zip`** | Portátil. Extrai em qualquer pasta e abre `Ludrix.exe`. Nada é instalado no sistema. Para pendrive/HD externo, crie um `portable.txt` vazio ao lado do exe e tudo fica dentro da pasta. |
-| `ludrix-<versão>-patch.lxup` | Atualização. O Ludrix baixa e aplica sozinho em **Ajustes → Sistema → Checar atualizações**; também pode ser arrastado para a janela. |
-| `ludrix-<versão>-full.lxup` | Atualização completa (programa + runtime). Só aparece quando o runtime muda. |
+| **`LudrixHub-Setup-<versão>-x64.exe`** | Instalador para Windows 64 bits. Escolhe a pasta (padrão `C:\Users\<você>\Ludrix`), cria atalhos e não pede administrador. Os jogos ficam na pasta escolhida; ajustes, biblioteca e backups ficam em `%APPDATA%\.ludrixdata`. |
+| **`Ludrix-<versão>.zip`** | Portátil. Extraia em qualquer pasta e abra `Ludrix.exe`. Nada é instalado no sistema. Para pendrive ou HD externo, crie um `portable.txt` vazio ao lado do exe e tudo fica dentro da pasta. |
+| `ludrix-<versão>-patch.lxup` | Atualização. O Ludrix baixa e aplica sozinho em **Ajustes → Sistema → Checar atualizações**, ou você pode arrastar o arquivo para a janela. |
+| `ludrix-<versão>-full.lxup` | Atualização completa (programa e runtime). Aparece só quando o runtime muda. |
 | `LudrixHub-<versão>-x86_64.AppImage` | Linux (experimental). Dados em `~/.local/share/Ludrix`. |
 
-Última versão: **[Releases](https://github.com/wolffZ-prog/Ludrix/releases/latest)**. Histórico completo em [CHANGELOG.md](CHANGELOG.md). Só as duas releases mais recentes ficam publicadas; versões antigas são removidas.
+Última versão: **[Releases](https://github.com/wolffZ-prog/Ludrix/releases/latest)**. Histórico completo em [CHANGELOG.md](CHANGELOG.md). Só as duas releases mais recentes ficam publicadas; as antigas são removidas.
 
-Requisitos: Windows 10 ou 11, 64 bits. Sem conta, login, WebView2 ou instalação — o runtime vem dentro da pasta.
+**Requisitos:** Windows 10 ou 11, 64 bits. Sem conta, sem login, sem WebView2 e sem instalação extra: o runtime vem dentro da pasta.
 
-## Destaques
+## O que tem
 
 <table>
   <tr>
     <td width="50%" valign="top">
       <h3>Uma biblioteca só</h3>
-      Jogos de PC, ROMs e jogos rápidos (Flash/HTML5) juntos, em grade alfabética com capas, categorias e filtros. Busca por sistema, ano e última vez jogada.
+      Jogos de PC, ROMs e jogos rápidos (Flash e HTML5) juntos, numa grade com capas, categorias e filtros. Busca por sistema, ano e última vez jogada.
     </td>
     <td width="50%" valign="top">
       <h3>Store por fontes</h3>
@@ -72,8 +73,8 @@ Requisitos: Windows 10 ou 11, 64 bits. Sem conta, login, WebView2 ou instalaçã
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>Modo sofá e Modo Console</h3>
-      Navegação por controle, capas grandes e um executável separado (<code>LudrixConsole.exe</code>) para TV.
+      <h3>Modo Console</h3>
+      Navegação por controle, capas grandes e um executável separado, <code>LudrixConsole.exe</code>, para TV.
     </td>
     <td width="50%" valign="top">
       <h3>Aparência sua</h3>
@@ -93,27 +94,26 @@ Requisitos: Windows 10 ou 11, 64 bits. Sem conta, login, WebView2 ou instalaçã
 </table>
 
 <details>
-<summary><b>Tudo que o Ludrix faz</b></summary>
+<summary><b>Lista completa</b></summary>
 
 - **Biblioteca:** importa de Playnite, Steam, Epic, GOG, Ubisoft Connect, EA app, Battle.net, Amazon Games, itch.io, Heroic, ES-DE, LaunchBox, Pegasus e atalhos do Windows. Nomes digitados por você nunca são alterados.
 - **Metadados:** capas, arte de fundo, descrição, ano, desenvolvedora, screenshots e requisitos buscados automaticamente (Steam, GOG, Wikipedia, Wikidata, sem chave de API). Tudo editável.
 - **Organização:** status (planejo, jogando, zerado, 100 %, em espera, abandonado), nota de 1 a 10, favoritos, etiquetas, coleções e grupos. Busca com prefixos `dev:`, `ano:`, `gen:`, `sis:`, `origem:` e `tag:`.
-- **Botão direito num jogo:** jogar, abrir pasta, trocar capa, mods, saves, atalho na área de trabalho, verificar arquivos, mover pasta do jogo, Requisitos × PC.
-- **Dados:** duplicatas detectadas e nunca mostradas duas vezes. Backup automático de saves. Exportar e importar a biblioteca inteira em um arquivo; exportar para a Steam.
-- **Dependências:** detecta o que falta (Visual C++, DirectX, .NET, PhysX…) e instala em lote. Minecraft: detecta o launcher oficial e as alternativas.
+- **Botão direito num jogo:** jogar, abrir pasta, trocar capa, mods, saves, atalho na área de trabalho, verificar arquivos, mover a pasta do jogo e Requisitos × PC.
+- **Dados:** duplicatas detectadas e nunca mostradas duas vezes. Backup automático de saves. Exporta e importa a biblioteca inteira em um arquivo, e exporta para a Steam.
+- **Dependências:** detecta o que falta (Visual C++, DirectX, .NET, PhysX e outros) e instala em lote. Minecraft: detecta o launcher oficial e as alternativas.
 - **Sessão de jogo:** "Jogando agora" aparece enquanto o jogo roda e some quando ele fecha. Serviços de outros programas na pasta do jogo não prendem a sessão.
 - **Movimento:** telas, botões e cartões têm transições curtas. "Reduzir movimento" desliga tudo.
-- **Perfis locais:** cada pessoa com seu tema, aparência e preferências. Sem senha. A biblioteca, capas, saves e downloads são os mesmos para todos.
+- **Perfis locais:** cada pessoa com seu tema, aparência e preferências. Sem senha. Biblioteca, capas, saves e downloads são os mesmos para todos.
 - **Barra de navegação:** no alto (padrão), lateral só com ícones, lateral com nomes, embaixo, ou solta, separada do conteúdo.
-- **Ajustes em tela cheia:** ao abrir Ajustes, o menu recolhe e a página ocupa a moldura inteira. A seta no canto (ou Esc) volta para a tela de onde você entrou.
-- **Modo Console:** `LudrixConsole.exe` para TV e controle, com capas grandes, navegação por analógico e D-pad, e as mesmas abas do launcher. Só consulta o controle com a janela em foco.
-- **Sistema:** bandeja, iniciar com o Windows (opcional), instância única por pasta, memória do tamanho e posição da janela, zip de diagnóstico.
+- **Ajustes em tela cheia:** ao abrir Ajustes, o menu recolhe e a página ocupa a moldura inteira. A seta no canto (ou Esc) volta para a tela de origem.
+- **Sistema:** bandeja, iniciar com o Windows (opcional), instância única por pasta, memória do tamanho e da posição da janela, zip de diagnóstico.
 - **Atualizações assinadas (Ed25519):** pacote sem assinatura válida não é aplicado. Se uma atualização não abrir duas vezes seguidas, o Ludrix volta sozinho para a versão anterior.
-- **Em português do Brasil e inglês**, com tudo que é adicionado chegando nos dois idiomas ao mesmo tempo.
+- **Português do Brasil e inglês**, com tudo que é adicionado chegando nos dois idiomas ao mesmo tempo.
 
 </details>
 
-## Aparência e Estúdio
+## Aparência
 
 Tudo que muda o visual fica no **Estúdio de Aparência** (Ajustes › Aparência › Abrir estúdio). Ele tem cinco abas. O modo (Sistema, Escuro ou Claro) fica sempre no topo. Nada é salvo até você confirmar em **Aplicar ao perfil**; as cores de fundo são a exceção e salvam na hora. Cada controle mostra o que muda.
 
@@ -131,7 +131,7 @@ Tudo que muda o visual fica no **Estúdio de Aparência** (Ajustes › Aparênci
   </tr>
 </table>
 
-As oito faces embutidas ficam sobre a mesma moldura do Ludrix (menu lateral, cabeçalho e cartões). Cada face tem paleta, fundo e peças próprias.
+As oito faces embutidas ficam sobre a mesma moldura do Ludrix (menu, cabeçalho e cartões). Cada face tem paleta, fundo e peças próprias.
 
 | Face | Ideia |
 |---|---|
@@ -157,16 +157,20 @@ A Store só mostra o que as fontes trazem. Tipos aceitos em **Store → Fontes**
 | Pasta local | jogos que já existem em outro disco |
 | Listas no formato Hydra | compatível |
 
-Pacotes prontos acompanham as releases: `Colecoes.zip` com **PC Collections**, **ROMs Collection** e **Recomps** (recompilações/ports com build Windows, baseado no [Recompendium](https://github.com/Nio03/unricopie)).
+Pacotes prontos acompanham as releases: `Colecoes.zip` com **PC Collections**, **ROMs Collection** e **Recomps** (recompilações e ports com build Windows, baseado no [Recompendium](https://github.com/Nio03/unricopie)).
 
 ## Temas importados
 
 Além das oito faces, o Ludrix aceita temas de terceiros em dois formatos:
 
-- **Pacote de cara** (`.lxtheme` com `theme.json` + `face.css` + `dark.css` + `light.css` + `preview.png`): um front end completo, com a própria disposição, escuro e claro.
+- **Pacote de cara** (`.lxtheme` com `theme.json`, `face.css`, `dark.css`, `light.css` e `preview.png`): um front-end completo, com a própria disposição, escuro e claro.
 - **Tema de cores** (`theme.json` com `vars`, destaque, layout da barra, ícones e, se quiser, `extra.css`, papéis de parede e fontes): o formato clássico, por cima da Padrão. Formato completo em [docs/TEMAS.md](docs/TEMAS.md).
 
-Importa-se em **Estúdio de Aparência › Temas** (ou soltando o arquivo na janela).
+Importe em **Estúdio de Aparência › Temas**, ou solte o arquivo na janela.
+
+## Modo Console
+
+`LudrixConsole.exe` é o modo para TV e controle: capas grandes, navegação por analógico e D-pad, e as mesmas abas do launcher. Ele só consulta o controle com a janela em foco. Usa o ícone branco, para diferenciar do launcher.
 
 ## Compilar
 
@@ -177,14 +181,14 @@ build.bat                     :: instala o Node se faltar, baixa as dependência
 node tools\build.js all       :: pasta + zip + patch + full + src + feed (assinados, se a chave existir)
 ```
 
-Precisa de Windows e Node.js 20+ (`build.bat` instala pelo winget se não tiver). `node tools\check.js` roda tsc, confere sintaxe do renderer, JSONs, tradução, rotas e chaves de configuração — é o portão antes de qualquer release. `npm run test:unit` roda os testes (RetroArch, operações e sessões de jogo). Detalhes em [docs/COMPILAR.md](docs/COMPILAR.md).
+Precisa de Windows e Node.js 20 ou mais novo (`build.bat` instala pelo winget se não tiver). `node tools\check.js` roda tsc, confere sintaxe do renderer, JSONs, traduções, rotas e chaves de configuração: é o portão antes de qualquer release. `npm run test:unit` roda os testes (RetroArch, operações e sessões de jogo). Detalhes em [docs/COMPILAR.md](docs/COMPILAR.md).
 
 Estrutura:
 
 ```
 src/main/        processo principal (TypeScript): servidor local, biblioteca, Store, emuladores, atualizador, bandeja
-src/main/assets/ catálogos (emuladores, dependências, categorias), ícones, executáveis nativos
-src/renderer/    interface (HTML/CSS/JS), aparências (themes/), modo console, traduções
+src/main/assets/ catálogos (emuladores, dependências, categorias), ícones e executáveis nativos
+src/renderer/    interface (HTML, CSS e JS), aparências (themes/), modo console, traduções
 tools/build.js   build, empacotamento, assinatura, feed de atualização, publicação
 tools/check.js   verificações de integridade do código
 tools/test/      testes unitários
@@ -194,25 +198,25 @@ docs/            documentação e imagens
 
 ## Atualizações
 
-O Ludrix consulta este repositório (`releases/latest/download/ludrix-updates.json`). Quando sai versão nova, avisa; aceita-se, ele baixa, confere a assinatura, aplica e reabre. Correções rápidas (`-hfN`) chegam pelo mesmo caminho e trocam só os arquivos alterados. Também é possível apontar um endereço `https` próprio ou aplicar um `.lxup` manualmente. Mais em [docs/ATUALIZACOES.md](docs/ATUALIZACOES.md).
+O Ludrix consulta este repositório (`releases/latest/download/ludrix-updates.json`). Quando sai versão nova, ele avisa; se você aceitar, baixa, confere a assinatura, aplica e reabre. Correções rápidas (`-hfN`) chegam pelo mesmo caminho e trocam só os arquivos alterados. Também é possível apontar um endereço `https` próprio ou aplicar um `.lxup` manualmente. Mais detalhes em [docs/ATUALIZACOES.md](docs/ATUALIZACOES.md).
 
 ## Segurança
 
-- Servidor local só em `127.0.0.1`, porta estável por pasta, token por sessão, checagem de origem, lista de caminhos permitidos e CSP; renderer em sandbox.
-- Pacotes de atualização assinados com Ed25519; a chave privada nunca está no código.
+- Servidor local só em `127.0.0.1`, porta estável por pasta, token por sessão, checagem de origem, lista de caminhos permitidos e CSP. O renderer roda em sandbox.
+- Pacotes de atualização assinados com Ed25519. A chave privada nunca está no código.
 - Torrent sem DHT, UPnP, NAT-PMP ou descoberta local.
 - Sem telemetria, sem conta, sem anúncios, sem plugins, sem IA.
 
-Achou um problema? Veja [SECURITY.md](SECURITY.md).
+Encontrou um problema? Veja [SECURITY.md](SECURITY.md).
 
 ## Contribuir
 
-Issues e pull requests são bem-vindos — leia [CONTRIBUTING.md](CONTRIBUTING.md) antes. Regras curtas: código sem comentários nem docstrings, interface direta e sem narração, tudo em pt-BR e inglês ao mesmo tempo, nada roda em segundo plano sem o usuário ligar.
+Issues e pull requests são bem-vindos. Leia [CONTRIBUTING.md](CONTRIBUTING.md) antes. Regras curtas: código sem comentários nem docstrings, interface direta e sem narração, tudo em pt-BR e inglês ao mesmo tempo, e nada roda em segundo plano sem o usuário ligar.
 
 ## Créditos
 
-**WOLFFZ — criador e idealizador do projeto.**
+**WOLFFZ**: criador e idealizador do projeto.
 
-Bibliotecas: [Electron](https://www.electronjs.org/), [TypeScript](https://www.typescriptlang.org/), [webtorrent](https://webtorrent.io/), [adm-zip](https://github.com/cthackers/adm-zip), [electron-log](https://github.com/megahertz/electron-log). Ícones baseados em [Tabler Icons](https://tabler.io/icons). Fonte [Rubik](https://fonts.google.com/specimen/Rubik).
+Bibliotecas: [Electron](https://www.electronjs.org/), [TypeScript](https://www.typescriptlang.org/), [webtorrent](https://webtorrent.io/), [adm-zip](https://github.com/cthackers/adm-zip) e [electron-log](https://github.com/megahertz/electron-log). Ícones baseados em [Tabler Icons](https://tabler.io/icons). Fonte [Rubik](https://fonts.google.com/specimen/Rubik).
 
 Licença [MIT](LICENSE). Os jogos, capas e marcas pertencem aos seus donos; o Ludrix não distribui jogos.

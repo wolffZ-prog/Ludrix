@@ -2219,6 +2219,13 @@ html body .prow .pav{width:28px;height:28px;font-size:11px}
 .as-preset-name{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .as-preset-name em,.as-badge{font-style:normal;font-size:10px;letter-spacing:.06em;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:1px 6px}
 .as-preset small{color:var(--muted);font-size:12px;line-height:1.35}
+.as-thumb{position:relative;display:block;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--card2)}
+.as-thumb img{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);max-width:none;aspect-ratio:auto;object-fit:cover;border-radius:0}
+.as-thumb i{position:absolute;display:block;pointer-events:none}
+.as-thumb-dim{inset:0}
+.as-thumb-panel{left:12%;right:12%;bottom:18%;height:44%;border:1px solid rgba(255,255,255,.08)}
+.as-thumb-cover{left:0;right:0;bottom:0;height:9%;background:var(--accent)}
+.as-thumb-scan{inset:0}
 .as-changes{color:var(--muted)}
 .as-reset-row{display:flex;justify-content:flex-start}
 .as-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
