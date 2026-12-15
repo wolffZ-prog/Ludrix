@@ -1994,7 +1994,7 @@
     "Buscar (tecla rápida)": "Search (quick key)",
     "Recarregar a biblioteca": "Reload the library",
     "Desfazer remoção": "Undo removal",
-    "Selecionar todos (Biblioteca)": "Select all (Library)",
+    "Selecionar todos": "Select all",
     "Favoritar o jogo em destaque": "Favorite the featured game",
     "Lista de atalhos": "Shortcut list",
     "Jogar o jogo selecionado": "Play the selected game",
@@ -3537,7 +3537,21 @@
     "Usar capas grandes dos jogos de fundo": "Use large game covers as background",
     "Com a opção ligada, um clique numa capa na Biblioteca põe essa capa como fundo do Ludrix, borrada. Clique em outra capa para trocar": "With this on, a click on a cover in the Library sets that cover as the Ludrix background, blurred. Click another cover to change it",
     "Transições entre telas, painéis e botões. Completas: todas. Leves: só as essenciais. Desligadas: nada se move. \"Reduzir movimento\" também desliga tudo": "Transitions between screens, panels and buttons. Full: all of them. Light: only essentials. Off: nothing moves. \"Reduce motion\" also turns everything off",
-    "Seus dados ficam em {…}{…}. O backup é um zip com configurações, biblioteca, capas personalizadas, fontes, temas importados, perfis, cópias de saves e jogos rápidos adicionados por você — sem jogos nem caches. Restaurar substitui o que existe hoje pelo que está no zip e reabre o Ludrix; antes disso, o estado atual é guardado em {…}{…}updates. Os Ludrix-dados-*.zip de versões anteriores também são aceitos.": "Your data is in {…}{…}. The backup is a zip with settings, library, custom covers, fonts, imported themes, profiles, save copies and quick games you added — no games or caches. Restoring replaces what exists today with what is in the zip and reopens Ludrix; before that, the current state is saved in {…}{…}updates. Ludrix-dados-*.zip files from earlier versions are also accepted."
+    "Seus dados ficam em {…}{…}. O backup é um zip com configurações, biblioteca, capas personalizadas, fontes, temas importados, perfis, cópias de saves e jogos rápidos adicionados por você — sem jogos nem caches. Restaurar substitui o que existe hoje pelo que está no zip e reabre o Ludrix; antes disso, o estado atual é guardado em {…}{…}updates. Os Ludrix-dados-*.zip de versões anteriores também são aceitos.": "Your data is in {…}{…}. The backup is a zip with settings, library, custom covers, fonts, imported themes, profiles, save copies and quick games you added — no games or caches. Restoring replaces what exists today with what is in the zip and reopens Ludrix; before that, the current state is saved in {…}{…}updates. Ludrix-dados-*.zip files from earlier versions are also accepted.",
+    "não verificadas neste PC": "not checked on this PC",
+    "todas instaladas": "all installed",
+    "Bibliotecas que jogos antigos pedem. Faltando, os jogos podem fechar na hora.": "Libraries that older games need. If one is missing, games may close right away.",
+    "edição encontrada": "edition found",
+    "edições encontradas": "editions found",
+    "Edições e launchers encontrados neste PC.": "Editions and launchers found on this PC.",
+    "Espaço livre somado nos discos onde há jogos do Ludrix.": "Free space added up across the disks that hold Ludrix games.",
+    "nos discos com jogos": "on disks with games",
+    "Procurar biblioteca…": "Search library…",
+    "Instaladas": "Installed",
+    "dependência faltando": "dependency missing",
+    "dependências faltando": "dependencies missing",
+    "calculando": "calculating",
+    "nenhuma edição": "no edition"
   },
   "patterns": [
     [
@@ -4831,6 +4845,14 @@
     [
       "^Perfil (ALTO|MÉDIO|BÁSICO|\\?)$",
       "Tier $1"
+    ],
+    [
+      "^· (.*) para baixar$",
+      "· $1 to download"
+    ],
+    [
+      "^Apagar os (.*) importados$",
+      "Delete the $1 imported"
     ]
   ],
   "Velocidade das animações": "Animation speed",

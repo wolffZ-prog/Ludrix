@@ -122,7 +122,7 @@ function createWindow(url, recreate = false) {
     mainUrl = url;
     const iconPath = path.join(P.UI, 'icon.png');
     const icon = fs.existsSync(iconPath) ? electron.nativeImage.createFromPath(iconPath) : undefined;
-    const frameless = Boolean(backend?.store.config.frameless ?? true) && process.platform === 'win32';
+    const frameless = Boolean(backend?.store.config.frameless ?? false) && process.platform === 'win32';
     store.setRuntimeFrameless(frameless);
     const winBuild = process.platform === 'win32' ? Number((os.release().split('.')[2] || '0')) : 0;
     const acrylic = process.platform === 'win32' && winBuild >= 22621 && Boolean(backend?.store.config.acrylic);

@@ -16,7 +16,7 @@ export const FACES: Record<string, { name: string; description: string; accent: 
     grafite: { name: 'Grafite', description: 'Cinza médio no escuro e cinza claro com cartões brancos no claro. Sólida, sem brilho, com a moldura atual.', accent: '#6c9bd2', layout: 'rail', swatch: { dark: ['#1b1d21', '#272a30'], light: ['#e7e9ee', '#ffffff'] } },
 };
 export const DEFAULT_FACE = 'arquivo';
-const FRAMED = new Set(['grafite', 'ardosia', 'nevoa']);
+const FRAMED = new Set<string>();
 const SLUG = /^[a-z0-9][a-z0-9._-]{0,60}$/;
 const THEME_FILES = /^(theme\.json|extra\.css|face\.css|dark\.css|light\.css|wallpaper\.(jpg|jpeg|png|webp)|preview\.(png|jpg|jpeg|webp)|thumb\.png|LEIA-?ME\.txt|README\.(txt|md)|[A-Za-z0-9_.-]+\.(woff2|woff|ttf|png|webp|svg))$/i;
 

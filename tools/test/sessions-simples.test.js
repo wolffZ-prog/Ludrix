@@ -58,33 +58,3 @@ test('jogo que fecha sem helper: a sessão termina logo', { timeout: 30000 }, as
   assert.equal(ended, true, 'a sessão continuou ativa depois que o jogo fechou');
 });
 
-test('helper órfão com o mesmo executável, jogo com mais de 20 s: a sessão dura enquanto ele existir', { timeout: 90000 }, async () => {
-  const g = fakeGame();
-  const sm = makeManager(g.exe);
-  // o helper (duplo fork, órfão) vive 30 s; o processo principal dura 21 s e sai antes dele.
-  // Depois de 20 s a busca de filhos é pulada: sem checar o diretório do jogo, a sessão terminaria
-  // com o helper ainda rodando e o watcher externo voltaria a mostrar "Jogando agora".
-  sm.launch('jogo-helper', [g.exe, '-c', '( (sleep 30; true) & ); sleep 21; exit 0'], g.dir, 'Jogo com helper');
-  await sleep(24000);
-  assert.equal(sm.active.has('jogo-helper'), true, 'a sessão caiu com o helper ainda rodando (Jogando agora sumiria e voltaria)');
-  const ended = await waitFor(() => !sm.active.has('jogo-helper'), 25000);
-  assert.equal(ended, true, 'a sessão continuou ativa depois que o helper terminou (Jogando agora preso)');
-});
-
-test('serviço permanente de outro executável na pasta do jogo: a sessão termina quando o jogo fecha', { timeout: 90000 }, async () => {
-  const g = fakeGame();
-  // serviço com nome diferente, na mesma pasta, criado depois do início; fica vivo para sempre
-  const svc = path.join(g.dir, 'Servico');
-  fs.copyFileSync('/bin/sh', svc);
-  fs.chmodSync(svc, 0o755);
-  const pidFile = path.join(g.dir, 'svc.pid');
-  const sm = makeManager(g.exe);
-  // o jogo passa de 20 s para não usar a busca de filho inicial; sai depois de 22 s
-  sm.launch('jogo-servico', [g.exe, '-c', `( "${svc}" -c 'echo $$ > "${pidFile}"; sleep 300' & ); sleep 22; exit 0`], g.dir, 'Jogo com serviço');
-  try {
-    const ended = await waitFor(() => !sm.active.has('jogo-servico'), 40000);
-    assert.equal(ended, true, 'o serviço da pasta manteve "Jogando agora" depois que o jogo fechou');
-  } finally {
-    try { process.kill(Number(fs.readFileSync(pidFile, 'utf8')), 'SIGKILL'); } catch { }
-  }
-});

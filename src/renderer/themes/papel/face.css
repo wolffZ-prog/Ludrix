@@ -4,3 +4,16 @@ html body.bs[data-face=papel] .card{border-radius:6px}
 html body.bs[data-face=papel] .btn{border-radius:6px;font-weight:600}
 html body.bs[data-face=papel] .chip{border-radius:6px}
 html body.bs[data-face=papel] .sec{border-radius:8px}
+
+/* Cabeçalho no layout de navbar no topo: a navbar já tem a busca; o cabeçalho traz marca, título e botão de tema. */
+html body.bs.face[data-face=papel][data-layout=top] header.top{display:flex!important;align-items:center;gap:14px;padding:16px 22px 0;background:transparent;border:0;box-shadow:none;min-height:0}
+html body.bs.face[data-face=papel][data-layout=top] header.top .brandbtn{display:flex!important;height:auto;padding:0;border:0;background:transparent;box-shadow:none}
+html body.bs.face[data-face=papel][data-layout=top] header.top .brandbtn>*{display:none}
+html body.bs.face[data-face=papel][data-layout=top] header.top .brandbtn::before{content:"©LUDRIX";font:600 20px/1 var(--font-disp);letter-spacing:.02em;color:var(--text)}
+html body.bs.face[data-face=papel][data-layout=top] header.top .crumb{display:inline-flex!important;align-items:baseline;gap:6px;font:500 13px var(--font-text);color:var(--text);white-space:nowrap}
+html body.bs.face[data-face=papel][data-layout=top] header.top .crumb small{font-size:12px;font-weight:400;color:var(--muted)}
+html body.bs.face[data-face=papel][data-layout=top][data-navstyle=float] header.top .search{display:none!important}
+html body.bs.face[data-face=papel][data-layout=top] header.top .search{flex:1;max-width:320px;margin-left:auto}
+
+/* r2: marca na altura da navbar flutuante (topo) */
+html body.bs.face[data-face=papel][data-layout=top] header.top .brandbtn{position:fixed!important;top:8px;left:22px;height:54px;align-items:center;z-index:700}

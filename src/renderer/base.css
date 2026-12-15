@@ -894,3 +894,19 @@ html[data-appbg] body,html[data-appbg] body.bs[data-face],html[data-appbg] body.
 html[data-appbg=fosco] #appbg{display:block;background:var(--bg)}
 html[data-appbg=fosco] #appbg i{display:none}
 html[data-appbg=fosco] #appbg::after{content:"";position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+/* r4: sino e ajuda na navbar do topo: maiores, sino vermelho com tremor, contador em bolinha clara */
+html body.bs[data-layout=top] #bell,html body.bs[data-layout=top] #helpBtn{width:36px!important;height:36px!important;min-width:36px;padding:0!important;display:grid!important;place-items:center!important;border-radius:10px;position:relative}
+html body.bs[data-layout=top] #bell svg,html body.bs[data-layout=top] #helpBtn svg{width:20px!important;height:20px!important;transform-origin:50% 12%}
+html body.bs[data-layout=top] #bell .hl{display:none!important}
+html body.bs[data-layout=top] #bell.alerta,html body.bs[data-layout=top] #bell.alerta svg{color:#e5484d!important;stroke:none}
+html body.bs[data-layout=top] #bell.sacode svg{animation:bellShake .9s ease-in-out}
+@keyframes bellShake{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-7deg)}75%{transform:rotate(3deg)}}
+html body.bs[data-layout=top] #bell #bellN,html body.bs[data-layout=top] header.top #bell #bellN{position:absolute!important;top:-5px!important;right:-5px!important;left:auto!important;min-width:18px!important;height:18px!important;padding:0 5px!important;border:0!important;border-radius:9px!important;background:#f2f2f2!important;color:#1a1a1a!important;font:700 10px/18px var(--font-text)!important;text-align:center!important;box-shadow:0 0 0 2px var(--bg)!important;box-sizing:border-box!important;transform:none!important}
+
+/* r8: rodapé "fim da lista" oculto (validado na r7) */
+html body.bs[data-face] .endlist{display:none!important}
+/* r8: capa inteira, com fundo borrado da própria capa (sem corte) */
+html body.bs[data-face] .card .cov{position:relative;isolation:isolate}
+html body.bs[data-face] .card .cov::before{content:"";position:absolute;inset:-12px;z-index:0;background:var(--cov-bg,none) center/cover no-repeat;filter:blur(14px) saturate(1.15);opacity:.6;pointer-events:none}
+html body.bs[data-face] .card .cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:5px;box-sizing:border-box;z-index:1;background:transparent}

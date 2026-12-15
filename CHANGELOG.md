@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.6.8 — 2026-12-15 (moldura nativa e correção de layout dos temas)
+
+- **Windows: moldura nativa como padrão.** A barra de título e os botões do sistema voltam a ser os do Windows. A barra própria do Ludrix continua disponível em Configurações. Quem já tinha a configuração salva é migrado para a moldura nativa.
+- **Ardósia, Névoa, Papel e Grafite corrigidos com a navbar no topo.** Esses temas não usam mais a moldura compartilhada, que quebrava o cabeçalho e a navbar. Agora têm cabeçalho próprio, com ©LUDRIX, título da página e botão claro/escuro.
+- **Configurações: abas em chips.** Menu principal e subseções seguem o estilo das abas da Biblioteca, sem bordas.
+- **Sobre separado.** Aba própria com versão, novidades, repositório, licença, autor e pasta. O ícone ficou maior. "Verificar arquivos" foi para Ferramentas › Verificar jogos.
+- **Seu PC em Início.** O perfil de hardware saiu de Sistema e aparece na tela Início.
+- **Central:** cards de Dependências, Minecraft e Espaço, com balões e filtros; o card Dependências não marca mais como instalado o que não foi verificado.
+- **Atalho "Selecionar todos"** renomeado; o texto não corta mais.
+- **Desenvolvimento:** `npm run test:unit` roda em paralelo (~32 s, antes ~80 s).
+
 ## 4.6.7 — 2026-12-15 (fonte Manrope, cabeçalho e correção de layout)
 
 - **Tema novo: Papel.** Tinta e papel: tons quentes e fosco, linhas finas e cantos discretos, sem brilho, vidro nem cor forte; destaque de ocre. Escuro e claro (o claro não é branco puro). Aparece na galeria de Configurações › Aparência › Temas.
@@ -12,7 +23,7 @@
 - **Chip ativo no claro do Padrão:** texto escuro sobre superfície clara.
 - **Créditos corrigidos.** O "Sobre" cita a Manrope, que agora está no app.
 - **Fontes removidas do pacote:** Outfit, Inter e Hanken. Rubik fica só para o modo console.
-- **Desenvolvimento mais rápido:** compilação TypeScript incremental (recompilação sem mudanças: ~2,4 s, antes ~7 s).
+- **Desenvolvimento mais rápido:** compilação TypeScript incremental (recompilação sem mudanças: ~3,5 s, antes ~7 s). Testes unitários rodam em paralelo e o teste de sessões foi dividido em três arquivos: `npm run test:unit` caiu de ~80 s para ~32 s.
 
 ## 4.6.6 — 2026-12-15 (animações do Padrão, interface e desempenho)
 

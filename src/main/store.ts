@@ -196,7 +196,7 @@ const DEFAULT_CONFIG = {
     custom: {},
     minecraft_auto: true,
     save_auto_backup: true,
-    frameless: true,
+    frameless: false,
 }
 function coerce(key, value, def) {
     if (def === null || def === undefined)
@@ -386,6 +386,8 @@ class Store {
             [23, () => { delete this.config.nav_collapse; this.config.animations = 'full'; }],
             // 24 (4.6.6): fundo novo padrão, liso (Fosco); quem tinha o fundo do tema passa para ele
             [24, () => { if (!this.config.app_bg || this.config.app_bg === 'tema') this.config.app_bg = 'fosco'; }],
+            // 25 (4.6.7): moldura nativa do Windows por padrão; a barra própria do Ludrix fica como opção
+            [25, () => { this.config.frameless = false; }],
         ];
         for (const [target, fn] of (steps as any)) {
             if (Number(this.config.look || 0) < target) {

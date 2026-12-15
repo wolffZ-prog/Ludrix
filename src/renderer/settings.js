@@ -11,7 +11,6 @@ function settingsData(fresh) {
   }
   const tab = S.tab.settings || 'general';
   if (tab === 'tools' && !S._cache && !S._cacheReq) S._cacheReq = api.get('/api/cache').then(d => { S._cacheReq = null; S._cache = d || {}; settingsCacheFill(); }).catch(() => { S._cacheReq = null; });
-  if (tab === 'system' && !S.hw && !S._hwReq) S._hwReq = api.get('/api/hardware').then(d => { S._hwReq = null; S.hw = d || { error: 'sem resposta' }; if (S.view === 'settings' && (S.tab.settings || 'general') === 'system') { const el = $('#s-pc'); if (el) el.outerHTML = hwHtml(S.hw); else renderSettings(); } }).catch(() => { S._hwReq = null; });
   return { themes: S.themes || [], repos: S.repos || [], cache: S._cache || null, hw: S.hw || null };
 }
 function settingsCacheFill() {
@@ -34,10 +33,11 @@ async function renderSettings(fresh) {
     ['play', 'Ao jogar', 'play', ['ao_abrir', 'discord', 'linux', 'saves', 'emuladores', 'controle', 'console']],
     ['store', 'Store e downloads', 'dl', ['fontes', 'store', 'instalacao', 'torrent']],
     ['tools', 'Ferramentas', 'wrench', ['verificar', 'importar', 'exportar', 'diagnostico', 'limpeza']],
-    ['system', 'Sistema', 'cpu', ['pc', 'segundo_plano', 'atualizacoes', 'dados', 'perigo', 'sobre']],
+    ['system', 'Sistema', 'cpu', ['segundo_plano', 'atualizacoes', 'dados', 'perigo']],
+    ['about', 'Sobre', 'info', ['sobre']],
   ];
   S._settingsTabs = TABS;
-  const TAB_MAP = { updates: 'system', about: 'system', downloads: 'store' }; if (TAB_MAP[S.tab.settings]) { S._settingsJump = S._settingsJump || (S.tab.settings === 'updates' ? 'Atualizações' : S.tab.settings === 'about' ? 'Sobre' : ''); S.tab.settings = TAB_MAP[S.tab.settings]; }
+  const TAB_MAP = { updates: 'system', downloads: 'store' }; if (TAB_MAP[S.tab.settings]) { S._settingsJump = S._settingsJump || (S.tab.settings === 'updates' ? 'Atualizações' : S.tab.settings === 'about' ? 'Sobre' : ''); S.tab.settings = TAB_MAP[S.tab.settings]; }
   const sec = (id, title, rows, o = {}) => { const main = rows.filter(Boolean).join(''), adv = (o.adv || []).filter(Boolean).join(''); if (!main && !adv) return ''; return `<div class="sec${o.cls ? ' ' + o.cls : ''}${!main ? ' advonly' : ''}" id="s-${id}" data-sec="${esc(title)}"><h3>${title}${o.help ? ' ' + help(o.help) : ''}</h3>${o.p ? `<p>${o.p}</p>` : ''}${main}${adv ? `<div class="adv">${adv}</div>` : ''}</div>`; };
   const SEC = {
     idioma: () => sec('idioma', 'Idioma', [`
@@ -184,6 +184,7 @@ async function renderSettings(fresh) {
     verificar: () => sec('verificar', 'Verificar jogos', [`
     <div class="frow"><div class="l"><b>Procurar jogos que sumiram</b><span>Confere se a pasta, o executável ou a ROM de cada jogo ainda existem. Para os que mudaram de lugar, dá para apontar a pasta nova sem perder capa, tempo jogado e saves${S.config.last_lib_check ? ` · última verificação ${ago(S.config.last_lib_check)}` : ''}</span></div><button class="btn s sm" onclick="libraryCheck()">${I.search} Verificar</button></div>
     <div class="frow"><div class="l"><b>Jogos duplicados</b><span>Procura entradas com o mesmo nome ou o mesmo executável, comum depois de importar de dois lugares. A remoção não apaga arquivos do disco</span></div><button class="btn s sm" onclick="libraryDupes()">${I.search} Procurar</button></div>
+    <div class="frow"><div class="l"><b>Arquivos do launcher</b><span>${integrityLine(c.integrity)}</span></div><button class="btn s sm" onclick="integrityCheck()">${I.check} Verificar arquivos</button></div>
     <div class="frow"><div class="l"><b>Avisar ao abrir</b><span>Mostra um aviso ao iniciar quando algum jogo da biblioteca está com arquivo não encontrado</span></div><button class="sw ${S.config.warn_missing !== false ? 'on' : ''}" onclick="setCfg({warn_missing:!(S.config.warn_missing!==false)})"></button></div>`]),
     importar: () => sec('importar', 'Importar de outro launcher', [`
     <button class="btn p sm" onclick="importWizard()">${I.import} Importar biblioteca…</button>`], { p: 'Traz sua biblioteca do Playnite (pasta ou backup .zip), Heroic, Steam, Epic, GOG Galaxy, RetroBat / EmulationStation, LaunchBox, Pegasus ou atalhos da área de trabalho. Você confere a lista antes de adicionar.' }),
@@ -204,7 +205,6 @@ async function renderSettings(fresh) {
     <div class="frow" style="margin-top:10px"><div class="l"><b>Imagens órfãs</b><span>Capas e miniaturas de jogos que não estão mais em nenhuma fonte nem na biblioteca (com mais de 30 dias). O Ludrix faz essa limpeza sozinho uma vez por semana</span></div><button class="btn s sm" onclick="imgGc(this)">${I.trash} Conferir</button></div>
     <div class="frow"><div class="l"><b>Restos de atualizações</b><span>Pacotes já aplicados, cópias temporárias do runtime, arquivos .old e caches vencidos. Roda sozinho depois de cada atualização; jogos, saves e capas nunca entram</span></div><button class="btn s sm" onclick="sweepCheck(this)">${I.trash} Conferir</button></div>
     <div style="margin-top:12px;display:flex;gap:8px"><button class="btn d sm" onclick="clearCache()">${I.trash} Limpar selecionados</button><button class="btn s sm" onclick="openPath(${jsq(c.root)})">${I.folder} Abrir pasta do app</button></div>`], { cls: 'wide', help: 'Tudo o que o launcher guarda aqui (capas, listas, informações) serve apenas para abrir mais rápido. Pode apagar sem receio: é baixado de novo quando necessário. Seus jogos e configurações não são afetados.', p: 'Tudo o que o launcher cria fica dentro da própria pasta. Selecione o que apagar:' }),
-    pc: () => hwHtml(hw),
     segundo_plano: () => sec('segundo_plano', 'Em segundo plano', [`
     ${sw('bg_warmup', 'Completar capas e informações ao abrir', 'Ao abrir, busca em lote as capas e descrições que faltam na biblioteca e no início da Store. Desligado, cada jogo é buscado apenas quando aparece na tela')}`], { help: 'Tudo aqui vem desligado. Sem nada ligado, o Ludrix parado não faz nada: nenhuma busca, nenhum acesso à internet, nenhuma tarefa em execução. Ele só responde ao que você pede.' }),
     atualizacoes: () => updatesHtml(),
@@ -212,12 +212,8 @@ async function renderSettings(fresh) {
     <p>Resetar o launcher apaga <b>tudo</b> que ele criou — jogos baixados, ROMs, emuladores, fontes, temas, configurações — e reabre como se fosse a primeira vez. Não tem volta.</p>
     <button class="btn d sm" onclick="factoryReset()">${I.trash} Resetar o Ludrix de fábrica…</button>`], { cls: 'danger', help: 'Volta o Ludrix ao estado de primeira execução. Apaga permanentemente: configurações, biblioteca, fontes, caches, metadados, temas importados, downloads e as pastas games/ e emulation/ (jogos baixados e ROMs). O que estiver fora da pasta do Ludrix não é tocado.' }),
     sobre: () => `
-  <div class="sec about" id="s-sobre" data-sec="Sobre"><div class="abt"><div class="abtlogo">${logoSvg()}</div><div><h3>LudrixHub</h3><p>Criado e idealizado por <b>WOLFFZ</b></p></div></div>
-    <p>Um lugar só para os seus jogos: os de PC, os emulados, os atalhos e os Flash, com capa, tempo jogado e favoritos. Portátil — a pasta inteira vai com você.</p>
-    <p>O launcher não hospeda nem distribui jogos. Ele organiza o que você tem e lê as fontes que você adiciona.</p>
-    <div class="kv" style="margin-top:14px"><b>Versão</b><span>${esc(c.version || '')}${c.version_date ? ` <small style="color:var(--muted)">(${esc(c.version_date)})</small>` : ''} ${c.version_changelog ? `<a href="#" onclick="whatsNew();return false" style="color:var(--accent2);margin-left:8px">novidades</a>` : ''}</span><b>Pasta</b><span>${esc(c.root)}</span><b>Motor da janela</b><span>${esc(c.engine || '')}</span></div>
-    <div class="frow" style="margin-top:12px"><div class="l"><b>Arquivos do launcher</b><span>${integrityLine(c.integrity)}</span></div><div class="ta"><button class="btn s sm" onclick="integrityCheck()">${I.check} Verificar arquivos</button></div></div>
-    <p class="mut" style="margin-top:12px;font-size:11.5px">Ícones: Tabler, Phosphor e Pixelarticons (licença MIT). Fonte: Manrope (SIL Open Font License).</p>
+  <div class="sec about" id="s-sobre" data-sec="Sobre"><div class="abt"><div class="abtlogo">${logoSvg()}</div><div><h3>Ludrix</h3><p>Um lugar só para os seus jogos: os de PC, os emulados, os atalhos e os Flash, com capa, tempo jogado e favoritos. Portátil: a pasta inteira vai com você.</p></div></div>
+    <div class="kv" style="margin-top:18px"><b>Versão</b><span>${esc(c.version || '')}${c.version_date ? ` · ${esc(c.version_date)}` : ''}</span><b>Novidades</b><span>${c.version_changelog ? `<a href="#" onclick="whatsNew();return false">Ver o que mudou nesta versão</a>` : 'Sem notas para esta versão'}</span><b>Repositório</b><span><a href="#" onclick="api.post('/api/open_url',{url:'https://github.com/wolffZ-prog/Ludrix'});return false">github.com/wolffZ-prog/Ludrix</a></span><b>Licença</b><span>MIT</span><b>Autor</b><span>WOLFFZ</span><b>Pasta</b><span>${esc(c.root)}</span><b>Motor da janela</b><span>${esc(c.engine || '')}</span></div>
   </div>`,
   };
   const APP_SUBS = [['visual', 'Visual'], ['temas', 'Temas']];

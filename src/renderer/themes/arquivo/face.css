@@ -203,8 +203,8 @@ html body.bs.face.face[data-face=arquivo]{
   & .card.gp-focus{outline:1px solid var(--arq-ink);outline-offset:0}
   & .card .cov{border-radius:var(--arq-r);box-shadow:none;background:var(--arq-pnl3)}
   & .card:hover .cov{box-shadow:none}
-  & .card h4{font:400 9.5px/1.3 var(--arq-mono);letter-spacing:.5px;text-transform:var(--arq-ltt);text-align:left;padding:10px 4px 0;margin:0;color:var(--arq-ink)}
-  & .card .sub{font:400 8.5px/1.3 var(--arq-mono);color:var(--arq-ink3);justify-content:flex-start;padding:4px 4px 6px;text-transform:var(--arq-ltt);letter-spacing:.3px}
+  & .card h4{font:400 9.5px/1.3 var(--arq-mono);letter-spacing:.5px;text-transform:var(--arq-ltt);text-align:left;padding:10px 0 0;margin:0;color:var(--arq-ink)}
+  & .card .sub{font:400 8.5px/1.3 var(--arq-mono);color:var(--arq-ink3);justify-content:flex-start;padding:4px 0 6px;text-transform:var(--arq-ltt);letter-spacing:.3px}
   & .card .sub .g{color:var(--arq-ink3)}
   & .card .ph{border-radius:var(--arq-r);font:400 9px var(--arq-mono);letter-spacing:calc(1px * var(--arq-lsk));text-transform:var(--arq-ltt)}
   & .card.sk{border-color:var(--arq-hair)}
@@ -564,3 +564,101 @@ html body.bs[data-face] #view .libwrap.pw .gpanel{position:sticky!important;top:
 
 /* claro: chip ativo com texto escuro sobre superfície clara (antes saía branco sobre cinza-claro) */
 html[data-light="1"] body.bs[data-face=arquivo] .chip.on,html[data-light="1"] body.bs[data-face=arquivo] .h1 .chip.on{color:#15181d!important;background:#e4dfd9!important;border-color:rgba(21,24,29,.28)!important}
+
+/* r2: marca na altura da navbar flutuante (topo) */
+html body.bs.face[data-face=arquivo][data-layout=top][data-navstyle=float] header.top .brandbtn{position:fixed!important;top:8px;left:22px;height:54px;align-items:center;z-index:700}
+
+/* r3 (protótipo): Padrão com navbar no topo e flutuante. Cabeçalho recolhido; marca e botão de cor na linha da navbar; card centralizado e mais alto; rolagem na margem. */
+html body.bs.face[data-face=arquivo][data-layout=top][data-navstyle=float] header.top{height:0!important;min-height:0!important;padding:0!important;overflow:visible!important}
+html body.bs.face[data-face=arquivo][data-layout=top][data-navstyle=float] header.top .crumb,html body.bs.face[data-face=arquivo][data-layout=top][data-navstyle=float] header.top .search{display:none!important}
+html body.bs.face[data-face=arquivo][data-layout=top][data-navstyle=float] #schemeBtn{position:fixed!important;top:20px;right:16px;z-index:700}
+html body.bs.face[data-face=arquivo][data-layout=top][data-navstyle=float] #view{padding:24px 14px 14px!important;scrollbar-width:thin!important;scrollbar-color:var(--arq-line) transparent!important}
+html body.bs.face[data-face=arquivo][data-layout=top][data-navstyle=float] #view::-webkit-scrollbar{width:8px!important;height:auto!important}
+html body.bs.face[data-face=arquivo][data-layout=top][data-navstyle=float] #view::-webkit-scrollbar-thumb{background:var(--arq-line)!important;border:2px solid transparent!important;background-clip:padding-box!important;border-radius:8px}
+/* r4: card do centro mais transparente, sem linhas */
+html body.bs.face[data-face=arquivo][data-layout=top][data-navstyle=float] .libpanel{border:0!important;box-shadow:none!important;background:color-mix(in srgb,var(--arq-pnl) 45%,transparent)!important}
+
+/* r9b (protótipo): abas no estilo dos filtros da Biblioteca */
+html body.bs[data-face] #app .tabs,
+html body.bs[data-face] #app .subtabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 16px;padding:0;border:0;border-radius:0;background:transparent;width:max-content;max-width:100%}
+html body.bs[data-face] #app .tabs button,
+html body.bs[data-face] #app .subtabs button{height:24px;padding:0 9px;border:1px solid transparent;border-radius:6px;background:transparent;box-shadow:none;color:var(--muted);font:400 12px/1 var(--arq-mono,"Cascadia Mono",Consolas,monospace);letter-spacing:1.5px;text-transform:uppercase;transition:background .15s,color .15s,border-color .15s}
+html body.bs[data-face] #app .tabs button:hover,
+html body.bs[data-face] #app .subtabs button:hover{color:var(--text);background:transparent;border-color:color-mix(in srgb,var(--text) 14%,transparent)}
+html body.bs[data-face] #app .tabs button.on,
+html body.bs[data-face] #app .subtabs button.on{background:var(--bg2);border-color:var(--line);color:var(--text);font-weight:500}
+html body.bs[data-face] #app .tabs button.on::after,
+html body.bs[data-face] #app .subtabs button.on::after{display:none}
+html body.bs[data-face] #app .tabs button:focus-visible,
+html body.bs[data-face] #app .subtabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html body.bs[data-face] #app .tabs .n,
+html body.bs[data-face] #app .subtabs .n{font:inherit;opacity:.7;margin-left:6px}
+
+/* barra de abas acima das duas colunas das Configurações */
+html body.bs[data-face] .setwrap .settings>.subtabs{column-span:all;margin:0;padding:0 0 22px}
+
+/* cards das opções: mais ar e colunas alinhadas */
+html body.bs[data-face] #app .setwrap .settings .sec{padding:30px 30px 26px!important;margin:0 0 22px!important}
+html body.bs[data-face] .sec h3{margin-bottom:18px}
+html body.bs[data-face] .frow{padding:20px 22px;min-height:84px;gap:24px}
+html body.bs[data-face] .frow .l{padding-right:8px}
+html body.bs[data-face] .frow .l b{margin-bottom:6px}
+html body.bs[data-face] .frow .l span{line-height:1.6}
+html body.bs[data-face] .frow select,
+html body.bs[data-face] .frow input[type=text],
+html body.bs[data-face] .frow input[type=number]{width:160px;min-width:160px;flex:none}
+html body.bs[data-face] .frow input[type=range]{width:132px;flex:none}
+html body.bs[data-face] .frow .sw{flex:none}
+
+/* r10 (protótipo): cards sem linhas, como na Biblioteca; mais respiro no topo */
+html body.bs[data-face] #app #view .h1.seth{margin:34px 0 26px!important}
+html body.bs[data-face] #app .setwrap .settings .sec{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;padding:0 0 4px!important}
+html body.bs[data-face] #app .setwrap .settings .frow{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;padding:14px 0!important;min-height:0!important}
+html body.bs[data-face] #app .setwrap .settings .frow+.frow{margin-top:6px!important}
+html body.bs[data-face] #app .setwrap .settings .adv .frow{background:transparent!important}
+html body.bs[data-face] #app .setwrap .settings>.subtabs{margin:0 0 26px!important;padding:0 0 4px!important}
+html body.bs[data-face] #app .tile{border:0!important;background:transparent!important;box-shadow:none!important}
+/* r10: respiro no topo das abas com cabeçalho .h1 (como a Biblioteca) */
+html body.bs[data-face] #app #view .h1:first-child{padding-top:18px!important}
+
+/* r11 (protótipo): Central Ludrix — resumo, filtro e balões */
+html body.bs[data-face] #app .cen-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 22px}
+html body.bs[data-face] #app .cen-k{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:16px 18px;border:0;border-radius:10px;background:color-mix(in srgb,var(--text) 4%,transparent);text-align:left;color:var(--text);cursor:pointer;box-shadow:none;transition:background .15s}
+html body.bs[data-face] #app .cen-k:hover{background:color-mix(in srgb,var(--text) 7%,transparent)}
+html body.bs[data-face] #app .cen-k.on{background:color-mix(in srgb,var(--text) 10%,transparent)}
+html body.bs[data-face] #app .cen-kl{display:flex;align-items:center;gap:6px;font:400 11px/1 var(--arq-mono,"Cascadia Mono",Consolas,monospace);letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+html body.bs[data-face] #app .cen-k b{font:600 22px/1.1 var(--font-text);color:var(--text)}
+html body.bs[data-face] #app .cen-k small{font:400 12px/1.4 var(--font-text);color:var(--muted)}
+html body.bs[data-face] #app .cen-i{position:relative;display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--line);font:600 9px/1 var(--font-text);font-style:normal;letter-spacing:0;text-transform:none;color:var(--muted);cursor:help;flex:none}
+html body.bs[data-face] #app .cen-i::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%) translateY(4px);width:240px;padding:9px 11px;border-radius:8px;background:var(--card);border:1px solid var(--line2,var(--line));color:var(--text);font:400 11.5px/1.5 var(--font-text);letter-spacing:0;text-transform:none;white-space:normal;box-shadow:0 10px 24px -8px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:30}
+html body.bs[data-face] #app .cen-i:hover::after,
+html body.bs[data-face] #app .cen-i:focus-visible::after{opacity:1;transform:translateX(-50%) translateY(0)}
+html body.bs[data-face] #app .cen-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;flex-wrap:wrap}
+html body.bs[data-face] #app .cen-q{width:260px}
+
+/* r12 (protótipo): Sobre sozinho, alinhado à esquerda, sem linhas */
+html body.bs[data-face] #app .setwrap .settings .sec.about{max-width:760px}
+html body.bs[data-face] #app .setwrap .settings .sec.about .abt{align-items:center;gap:18px;margin:0 0 22px}
+html body.bs[data-face] #app .setwrap .settings .sec.about .abt h3{font:600 20px/1.2 var(--font-text);letter-spacing:.5px;margin:0 0 6px}
+html body.bs[data-face] #app .setwrap .settings .sec.about .abt p{margin:0;font:400 13px/1.6 var(--font-text);color:var(--muted)}
+html body.bs[data-face] #app .setwrap .settings .sec.about .kv{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px 24px;margin:0!important;border:0!important;background:transparent!important}
+html body.bs[data-face] #app .setwrap .settings .sec.about .kv>*{border:0!important;background:transparent!important;padding:0;text-align:left;justify-self:start;font:400 13px/1.5 var(--font-text)}
+html body.bs[data-face] #app .setwrap .settings .sec.about .kv>b{color:var(--muted);font-weight:400}
+html body.bs[data-face] #app .setwrap .settings .sec.about .kv a{color:var(--accent2,var(--text));text-decoration:underline;text-underline-offset:3px}
+
+/* ===== r16 — abas em chips (como a Biblioteca) no menu de Configurações; Sobre com ícone maior; Seu PC em Início ===== */
+html body.bs[data-face] #app .setwrap .stabs{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:0;margin:0}
+html body.bs[data-face] #app .setwrap .stabs button{height:26px;width:auto;max-width:100%;padding:0 9px;gap:8px;margin:0;border:1px solid transparent;border-radius:6px;background:transparent;box-shadow:none;color:var(--muted);font:500 11px/1 var(--arq-mono,"Cascadia Mono",Consolas,monospace);letter-spacing:1.4px;text-transform:uppercase}
+html body.bs[data-face] #app .setwrap .stabs button svg{width:12px;height:12px}
+html body.bs[data-face] #app .setwrap .stabs button:hover{color:var(--text);background:transparent;border-color:color-mix(in srgb,var(--text) 14%,transparent)}
+html body.bs[data-face] #app .setwrap .stabs button.on{background:var(--bg2);border-color:var(--line);color:var(--text)}
+html body.bs[data-face] #app .setwrap .stabs button.on svg{color:var(--text)}
+html body.bs[data-face] #app .setwrap .stoc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:4px 0 0;padding:6px 0 0;border:0}
+html body.bs[data-face] #app .setwrap .stoc a{height:24px;display:inline-flex;align-items:center;padding:0 9px;margin:0;border:1px solid transparent;border-radius:6px;background:transparent;font:500 11px/1 var(--arq-mono,"Cascadia Mono",Consolas,monospace);letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);position:static}
+html body.bs[data-face] #app .setwrap .stoc a:hover{color:var(--text);border-color:color-mix(in srgb,var(--text) 14%,transparent)}
+html body.bs[data-face] #app .setwrap .stoc a.on{background:var(--bg2);border-color:var(--line);color:var(--text);font-weight:500}
+html body.bs[data-face] #app .setwrap .stoc a.on::before{display:none}
+html body.bs[data-face] #app .setwrap .settings .sec.about .abt{gap:26px;align-items:center}
+html body.bs[data-face] #app .setwrap .settings .sec.about .abtlogo{width:112px;height:112px;flex:none}
+html body.bs[data-face] #app .setwrap .settings .sec.about .abtlogo svg{width:100%;height:100%}
+html body.bs[data-face] #app .ini-pcbody .hwhead{margin:0 0 10px}

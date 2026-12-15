@@ -1,7 +1,7 @@
 const KEYACTS = [
   ['palette', 'Paleta de comandos', 'Ctrl+K', 'global'], ['search', 'Buscar na aba atual', 'Ctrl+F', 'global'], ['search2', 'Buscar (tecla rápida)', '/', 'quick'],
   ['fullscreen', 'Tela cheia', 'F11', 'global'], ['reload', 'Recarregar a biblioteca', 'F5', 'global'], ['settings', 'Abrir Configurações', 'Ctrl+,', 'global'],
-  ['undo', 'Desfazer remoção', 'Ctrl+Z', 'free'], ['select_all', 'Selecionar todos (Biblioteca)', 'Ctrl+A', 'free'], ['fav_stage', 'Favoritar o jogo em destaque', 'Ctrl+D', 'free'],
+  ['undo', 'Desfazer remoção', 'Ctrl+Z', 'free'], ['select_all', 'Selecionar todos', 'Ctrl+A', 'free'], ['fav_stage', 'Favoritar o jogo em destaque', 'Ctrl+D', 'free'],
   ['add_game', 'Adicionar jogo', 'N', 'plain'], ['help', 'Lista de atalhos', '?', 'plain'],
   ['play', 'Jogar o jogo selecionado', 'Enter', 'game'], ['details', 'Detalhes do selecionado', 'I', 'game'], ['fav', 'Favoritar o selecionado', 'F', 'game'],
   ['edit', 'Editar o selecionado', 'E', 'game'], ['rename', 'Renomear o selecionado', 'F2', 'game'], ['remove', 'Remover o selecionado', 'Delete', 'game'],

@@ -1197,6 +1197,7 @@ function cardSub(g) {
 }
 function ptHtml(sec) { if (!sec || sec < 60) return ''; const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return `<span class="pt">${clock}${h ? h + ' h' : m + ' min'}</span>`; }
 const TH = { ok: new Set(), err: new Set(), tries: {} };
+function covBg(img) { const c = img.parentElement; if (c && img.currentSrc) c.style.setProperty('--cov-bg', "url('" + img.currentSrc + "')"); }
 function thumbFail(img, key) {
   const n = TH.tries[key] = (TH.tries[key] || 0) + 1;
   if (n <= 2 && S.config.auto_metadata !== false) { img.classList.remove('err'); setTimeout(() => { if (document.contains(img)) img.src = `/thumb/${enc(key)}?v=${(S.byKey[key] || {}).cv || 0}&r=${n}`; }, 2500 * n); return; }
@@ -1217,13 +1218,13 @@ function cardHtml(g, i) {
   const srcB = S.view === 'store' && S._multiSrc && g.repo && g.repo !== 'local' ? `<span class="src" title="Fonte: ${esc(repoName(g.repo))}">${esc(repoName(g.repo))}</span>` : orig ? `<span class="src" title="Origem: ${esc(orig)}">${esc(orig)}</span>` : '';
   const qpB = (g.installed || g.owned) && !job ? `<button class="qp ${live ? 'live' : ''}" data-qp="${esc(g.owned || g.key)}" title="${live ? 'Em execução — clique para encerrar' : 'Jogar'}">${live ? I.x : I.play}</button>` : !g.installed && g.avail && !job ? `<button class="qp dl" data-dl="${esc(g.avail)}" title="Não está no PC — baixar pela Loja">${I.dl}</button>` : '';
   if (lst) return `<div class="card${dim}${S.sel.has(g.key) ? ' msel' : ''}" data-key="${esc(g.key)}">
-    <div class="cov"><div class="ph">${esc(g.title)}</div><img loading="lazy" decoding="async" class="${TH.ok.has(g.key) ? 'ld inst' : TH.err.has(g.key) ? 'err' : ''}" src="/thumb/${enc(g.key)}?v=${g.cv || 0}" alt="" onload="this.classList.add('ld');TH.ok.add(${jsq(g.key)})" onerror="thumbFail(this,${jsq(g.key)})">${job ? ringSvg(job.fraction) : ''}</div>
+    <div class="cov"><div class="ph">${esc(g.title)}</div><img loading="lazy" decoding="async" class="${TH.ok.has(g.key) ? 'ld inst' : TH.err.has(g.key) ? 'err' : ''}" src="/thumb/${enc(g.key)}?v=${g.cv || 0}" alt="" onload="this.classList.add('ld');covBg(this);TH.ok.add(${jsq(g.key)})" onerror="thumbFail(this,${jsq(g.key)})">${job ? ringSvg(job.fraction) : ''}</div>
     <h4>${esc(g.title)}${live ? '<span class="live">JOGANDO</span>' : ''}${g.mc_nolauncher ? '<span class="badge warn" title="Falta um launcher de Minecraft — clique em Jogar para escolher um">SEM LAUNCHER</span>' : g.repo === 'local' && !g.installed && !job ? '<span class="badge warn" title="O executável ou a ROM não está mais no lugar — clique em Jogar para apontar o novo caminho">NÃO ENCONTRADO</span>' : g.installed && S.view !== 'home' ? '<span class="badge ok">INSTALADO</span>' : g.link_dead ? '<span class="badge warn" title="O link direto não respondeu no último teste da fonte">LINK FORA DO AR</span>' : ''}${sys}${srcB}</h4>
     <div class="lm">${listCols().map(id => `<span class="c-${id}" title="${(LIST_COLS.find(x => x[0] === id) || [])[1] || ''}">${listCell(g, id)}</span>`).join('')}</div>
     <div class="la">${favB}${qpB}</div></div>`;
   return `<div class="card${dim}${S.sel.has(g.key) ? ' msel' : ''}${S.panelKey === g.key && S.view === 'home' ? ' sel' : ''}" data-key="${esc(g.key)}" style="animation-delay:${Math.min(i, 24) * 8}ms">
     <div class="cov" data-t="${esc(g.title)}"><div class="ph">${esc(g.title)}${g.kind === 'rom' && g.key.startsWith('rom:') ? '<small>ROM LOCAL</small>' : g.kind === 'rom' ? '<small>ROM · BAIXAR</small>' : ''}</div>
-      <img loading="lazy" decoding="async" class="${TH.ok.has(g.key) ? 'ld inst' : TH.err.has(g.key) ? 'err' : ''}" src="/thumb/${enc(g.key)}?v=${g.cv || 0}" alt="" onload="this.classList.add('ld');TH.ok.add(${jsq(g.key)})" onerror="thumbFail(this,${jsq(g.key)})">
+      <img loading="lazy" decoding="async" class="${TH.ok.has(g.key) ? 'ld inst' : TH.err.has(g.key) ? 'err' : ''}" src="/thumb/${enc(g.key)}?v=${g.cv || 0}" alt="" onload="this.classList.add('ld');covBg(this);TH.ok.add(${jsq(g.key)})" onerror="thumbFail(this,${jsq(g.key)})">
       <div class="sh"></div><div class="info"><span>${esc(g.year || '')}</span><span>${g.score ? '★' + g.score : fmt(g.size)}</span></div>
       ${live ? '<span class="live">JOGANDO</span>' : ''}${g.mc_nolauncher ? '<span class="badge warn" title="Falta um launcher de Minecraft — clique em Jogar para escolher um">SEM LAUNCHER</span>' : g.repo === 'local' && !g.installed && !job ? '<span class="badge warn" title="O executável ou a ROM não está mais no lugar — clique em Jogar para apontar o novo caminho">NÃO ENCONTRADO</span>' : g.installed && S.view !== 'home' ? '<span class="badge ok">INSTALADO</span>' : g.link_dead ? '<span class="badge warn" title="O link direto não respondeu no último teste da fonte">LINK FORA DO AR</span>' : g.kind === 'recomp' ? '<span class="badge rc">RECOMP</span>' : ''}${live || (g.repo === 'local' && !g.installed) ? '' : sys}
       ${favB}${rib}${ptb}
@@ -2876,6 +2877,8 @@ function renderInicio() {
   const launch = L.map(([id, t, d, ic]) => `<button class="ini-l" onclick="setView('${id}')"><i>${ic}</i><span><b>${esc(t)}</b><small>${esc(d)}</small></span></button>`).join('')
     + `<button class="ini-l" onclick="openPath(${jsq(S.config.games_dir_effective || '')})"><i>${I.folder}</i><span><b>Pasta de jogos</b><small>Onde ficam os jogos instalados</small></span></button>`;
   const sec = (t, sub, body) => `<section class="ini-sec"><header><h3>${t}</h3>${sub ? `<small>${sub}</small>` : ''}</header>${body}</section>`;
+  if (!S.hw && !S._hwReq) { S._hwReq = api.get('/api/hardware').then(d => { S._hwReq = null; S.hw = d || { error: 'sem resposta' }; if (S.view === 'inicio') renderInicio(); }); }
+  const pcSec = sec('Seu PC', '', hwHtml(S.hw));
   const recent = played.length ? `<div class="ini-tiles">${played.slice(0, 10).map(g => tile(g, lastPlayedText(g.last_played) || '—')).join('')}</div>` : '<p class="ini-none">Nada jogado ainda. Os jogos que você abrir aparecem aqui.</p>';
   const top = most.length ? `<div class="ini-tiles">${most.slice(0, 6).map(g => tile(g, fmtTime(g.playtime) + ' jogados')).join('')}</div>` : '<p class="ini-none">O tempo de jogo aparece aqui depois da primeira sessão.</p>';
   const tips = [
@@ -2889,6 +2892,7 @@ function renderInicio() {
     ${hero}
     ${stats}
     ${sec('Atalhos', 'Abra uma tela do Ludrix', `<div class="ini-launch">${launch}</div>`)}
+    ${pcSec}
     ${sec('Jogados recentemente', last ? `${played.length} no total` : '', recent)}
     ${sec('Mais jogados', '', top)}
     ${sec('Dicas', '', `<ul class="ini-tips">${tips}</ul>`)}
@@ -3632,13 +3636,13 @@ Promise.resolve(loadCatalog(false))
 const GB = n => n ? (n / 2 ** 30).toFixed(n > 2 ** 30 * 100 ? 0 : 1) + ' GB' : '—';
 const MB = n => !n ? '—' : n >= 2 ** 30 ? (n / 2 ** 30).toFixed(1) + ' GB' : Math.round(n / 2 ** 20) + ' MB';
 function hwHtml(hw) {
-  if (!hw) return `<div class="sec" id="s-pc"><h3>Seu PC</h3><p>Lendo o hardware…</p></div>`;
-  if (hw.error) return `<div class="sec" id="s-pc"><h3>Seu PC</h3><p>Não consegui ler o hardware${hw && hw.error ? ': ' + esc(hw.error) : ''}.</p></div>`;
+  if (!hw) return `<div class="ini-pcbody" id="s-pc"><p class="ini-none">Lendo o hardware…</p></div>`;
+  if (hw.error) return `<div class="ini-pcbody" id="s-pc"><p class="ini-none">Não consegui ler o hardware${hw && hw.error ? ': ' + esc(hw.error) : ''}.</p></div>`;
   const t = hw.tier || {}; const lvl = { high: ['ALTO', 'green'], mid: ['MÉDIO', 'amber'], low: ['BÁSICO', 'muted'] }[t.level] || ['?', 'muted'];
   const gpus = hw.gpus && hw.gpus.length ? hw.gpus : [{ name: 'Não identificada', vram: 0 }];
   const ramUse = hw.ram.total ? Math.round((1 - hw.ram.available / hw.ram.total) * 100) : 0;
   const bar = (f, col) => `<div class="hwbar"><i style="width:${Math.max(2, Math.min(100, f))}%;background:var(--${col || 'accent'})"></i></div>`;
-  return `<div class="sec" id="s-pc"><div class="hwhead"><h3>Seu PC</h3><span class="pill ${lvl[1] === 'green' ? 'ok' : lvl[1] === 'amber' ? 'warn' : ''}">Perfil ${lvl[0]}</span><span style="flex:1"></span><button class="btn s sm" onclick="S.hw=null;renderSettings()">${I.refresh} Atualizar</button></div>
+  return `<div class="ini-pcbody" id="s-pc"><div class="hwhead"><span class="pill ${lvl[1] === 'green' ? 'ok' : lvl[1] === 'amber' ? 'warn' : ''}">Perfil ${lvl[0]}</span><span style="flex:1"></span><button class="btn s sm" onclick="S.hw=null;renderInicio()">${I.refresh} Atualizar</button></div>
     <p>${esc(t.hint || '')}</p>
     <div class="hwgrid">
       <div class="hw"><span class="k">${I.cpu} Processador</span><b>${esc(hw.cpu.name)}</b><small>${hw.cpu.cores} núcleos · ${hw.cpu.threads} threads${hw.cpu.mhz ? ' · ' + (hw.cpu.mhz / 1000).toFixed(1) + ' GHz' : ''}</small></div>
@@ -3654,6 +3658,7 @@ let NOTIFS = [];
 async function loadNotifs() { try { NOTIFS = await api.get('/api/notifications'); } catch (e) { return; } renderBell(); }
 function renderBell() {
   const un = NOTIFS.filter(n => !n.read).length; const b = $('#bellN'); b.textContent = un > 9 ? '9+' : un; b.style.display = un ? 'grid' : 'none';
+  const bl = $('#bell'); const prevUn = +(bl.dataset.un || 0); bl.dataset.un = un; bl.classList.toggle('alerta', un > 0); if (un > prevUn) { bl.classList.remove('sacode'); void bl.offsetWidth; bl.classList.add('sacode'); }
   const ic = { error: I.warn, warn: I.warn, ok: I.check, repack: I.dl, info: I.check, update: I.refresh, store: I.magnet };
   $('#bellList').innerHTML = NOTIFS.length ? NOTIFS.map(n => `<div class="bn ${n.read ? '' : 'un'} ${n.kind}" onclick="notifOpen(${jsq(n.id)})">${ic[n.kind] || I.info}<div><b>${esc(n.title)}</b><span>${esc(n.text || '')}</span><small>${ago(n.at)}</small></div>${n.kind === 'repack' && n.key ? `<button class="btn p xs" onclick="event.stopPropagation();runRepack(${jsq(n.key)})">Instalar</button>` : ''}</div>`).join('') : '<div class="empty" style="padding:30px 10px"><b>Tudo em dia</b>Nenhuma notificação.</div>';
 }
@@ -3679,7 +3684,7 @@ function toggleHelp(e) {
   setTimeout(() => document.addEventListener('click', helpOut, { once: true }), 0);
 }
 function helpOut(e) { const p = $('#helppop'); if (!p.contains(e.target) && !$('#helpBtn').contains(e.target)) p.classList.remove('on'); else if (p.classList.contains('on')) setTimeout(() => document.addEventListener('click', helpOut, { once: true }), 0); }
-function toggleBell() { $('#helppop').classList.remove('on'); const p = $('#bellpop'); const on = p.classList.toggle('on'); if (on) { loadNotifs(); setTimeout(() => document.addEventListener('click', bellOut, { once: true }), 0); } }
+function toggleBell() { $('#helppop').classList.remove('on'); const p = $('#bellpop'); const on = p.classList.toggle('on'); if (on) { const r = $('#bell').getBoundingClientRect(); p.style.top = (r.bottom + 10) + 'px'; p.style.right = (innerWidth - r.right) + 'px'; p.style.left = 'auto'; loadNotifs(); setTimeout(() => document.addEventListener('click', bellOut, { once: true }), 0); } }
 function bellOut(e) { const p = $('#bellpop'); if (!p.contains(e.target) && !$('#bell').contains(e.target)) p.classList.remove('on'); else if (p.classList.contains('on')) setTimeout(() => document.addEventListener('click', bellOut, { once: true }), 0); }
 async function notifOpen(id) { const n = NOTIFS.find(x => x.id === id); if (!n) return; await api.post('/api/notifications/ack', { id }); n.read = true; renderBell(); if (n.action && n.action.startsWith('scan-dir:')) { $('#bellpop').classList.remove('on'); scanRun('windows', n.action.slice(9)); return; } if (n.action === 'store-new') { $('#bellpop').classList.remove('on'); S.tab.store = 'games'; flagOnly('fresh'); const rid = String(n.key || '').replace(/^store:/, ''); if (rid && S.repos.some(r => r.id === rid)) { S.flt.repos.add(rid); renderLibrary(); } return; } if (n.key === 'integrity') { $('#bellpop').classList.remove('on'); integrityCheck(); return; } if (n.action === 'updates') { $('#bellpop').classList.remove('on'); checkUpdates(); return; } if (n.action && n.action.startsWith('settings:')) { $('#bellpop').classList.remove('on'); closeDetail(); openSettings(n.action.slice(9)); return; } if (n.key && !n.key.startsWith('flash:') && S.byKey[n.key]) { $('#bellpop').classList.remove('on'); openGame(n.key); } }
 function discToolAsk(key, r) {
@@ -3922,9 +3927,34 @@ function centralHtml(tab, r, mc) {
     minecraft: `<button class="btn s" onclick="renderCentral(true)">${I.refresh} Procurar de novo</button>`,
     disk: `<button class="btn s" onclick="diskLoad(true)" ${S.disk && S.disk.pending ? 'disabled' : ''}>${I.refresh} Recalcular</button>` }[tab];
   $('#view').innerHTML = `<div class="h1"><h2>Central Ludrix</h2><span>${sub}</span><div class="acts">${ONLINE ? '' : '<span class="offl">sem conexão</span>'}${acts}</div></div>
-    <div class="tabs ctabs">${CENTRAL_TABS.map(([id, n]) => `<button class="${tab === id ? 'on' : ''}" onclick="centralTab('${id}')">${n}${badge[id]}</button>`).join('')}</div>
-    <div class="cbody">${body}</div>`;
+    ${cenKpi(r, mc)}<div class="tabs ctabs">${CENTRAL_TABS.map(([id, n]) => `<button class="${tab === id ? 'on' : ''}" onclick="centralTab('${id}')">${n}${badge[id]}</button>`).join('')}</div>
+    ${tab === "redists" ? cenToolbar() : ""}<div class="cbody">${body}</div>`;
 }
+function cenKpi(r, mc) {
+  const items = r.items || [], miss = items.filter(i => i.state === 'missing');
+  const unk = items.filter(i => i.state !== 'missing' && i.state !== 'installed');
+  const sz = miss.reduce((a, i) => a + (i.size || 0), 0);
+  const ed = (mc.editions || []).filter(e => e.installed).length;
+  const d = S.disk;
+  const free = d && d.disks ? d.disks.filter(k => k.total).reduce((a, k) => a + k.free, 0) : 0;
+  const cur = S.tab.central || 'redists';
+  const card = (id, v, l, sub, tip) => `<button class="cen-k ${cur === id ? 'on' : ''}" onclick="centralTab('${id}')"><span class="cen-kl">${l}<i class="cen-i" tabindex="0" data-tip="${esc(tip)}">i</i></span><b>${v}</b><small>${sub}</small></button>`;
+  return `<div class="cen-kpi">${card('redists', miss.length ? miss.length : (unk.length ? unk.length : 'Tudo'), 'Dependências', miss.length ? pl(miss.length, 'faltando', 'faltando') + (sz ? ` · ${fmt(sz)} para baixar` : '') : (unk.length ? 'não verificadas neste PC' : 'todas instaladas'), 'Bibliotecas que jogos antigos pedem. Faltando, os jogos podem fechar na hora.')}${card('minecraft', ed, 'Minecraft', ed ? pl(ed, 'edição encontrada', 'edições encontradas') : 'nenhuma edição', 'Edições e launchers encontrados neste PC.')}${card('disk', d ? (fmt(free) || '0 B') : '…', 'Espaço livre', d ? 'nos discos com jogos' : 'calculando', 'Espaço livre somado nos discos onde há jogos do Ludrix.')}</div>`;
+}
+function cenKeep(i) {
+  const c = S.cen || {}; const f = c.f || 'all', q = String(c.q || '').trim().toLowerCase();
+  if (f === 'missing' && i.state !== 'missing') return false;
+  if (f === 'ok' && i.state !== 'installed') return false;
+  if (q && !String(i.title || '').toLowerCase().includes(q)) return false;
+  return true;
+}
+function cenToolbar() {
+  const f = (S.cen && S.cen.f) || 'all', q = (S.cen && S.cen.q) || '';
+  const chip = (id, n) => `<button class="chip ${f === id ? 'on' : ''}" onclick="cenSet('${id}')">${n}</button>`;
+  return `<div class="cen-bar"><div class="chips">${chip('all', 'Todas')}${chip('missing', 'Faltando')}${chip('ok', 'Instaladas')}</div><input class="mi cen-q" id="cenQ" placeholder="Procurar biblioteca…" value="${esc(q)}" oninput="cenQ(this.value)"></div>`;
+}
+function cenSet(f) { S.cen = Object.assign({ f: 'all', q: '' }, S.cen, { f }); renderCentral(); }
+function cenQ(v) { S.cen = Object.assign({ f: 'all', q: '' }, S.cen, { q: v }); const b = document.querySelector('#view .cbody'); if (b && S.redists) b.innerHTML = redistsHtml(S.redists); }
 async function centralTab(id) { S.tab.central = id; await renderCentral(); if (id === 'disk') diskLoad(false); }
 let DISK_T = 0;
 function diskSub() {
@@ -3942,7 +3972,7 @@ async function diskLoad(refresh) {
 }
 function diskHtml(d) {
   if (!d) return `<div class="note">Calculando o tamanho das pastas…</div>`;
-  if (!d.games.length) return emptyHtml('folder', 'Nenhum jogo em pasta', 'Só jogos instalados em pasta entram aqui. ROMs e jogos abertos por link (Steam, Epic…) não contam.');
+  if (!d.games.length) return emptyHtml(I.folder, 'Nenhum jogo em pasta', 'Só jogos instalados em pasta entram aqui. ROMs e jogos abertos por link (Steam, Epic…) não contam.');
   const byDisk = new Map();
   for (const g of d.games) { const k = g.disk || '?'; if (!byDisk.has(k)) byDisk.set(k, []); byDisk.get(k).push(g); }
   const disks = d.disks.filter(k => byDisk.has(k.mount)).concat(byDisk.has('?') ? [{ mount: '?', total: 0, free: 0, games: 0 }] : []);
@@ -4026,12 +4056,12 @@ function redistsHtml(r) {
   const st = { installed: ['ok', 'instalado'], missing: ['warn', 'faltando'], unknown: ['', ''] };
   const jobOf = id => S.jobs['redist:' + id];
   const bundleJob = id => S.jobs['redist:bundle:' + id];
-  const item = i => { const j = jobOf(i.id); return `<div class="tile ${st[i.state][0]}"><div class="tt"><b title="${esc(i.title)}">${esc(i.title)}</b><span class="pill">${esc(i.arch)}</span>${st[i.state][1] ? `<span class="pill ${st[i.state][0] === 'warn' ? 'warn' : st[i.state][0]}">${st[i.state][1]}</span>` : ''}</div>${i.note ? `<div class="td">${esc(i.note)}</div>` : ''}
+  const item = i => { const j = jobOf(i.id); return `<div class="tile ${st[i.state][0]}"><div class="tt"><b title="${esc(i.title)}">${esc(i.title)}</b><span class="pill">${esc(i.arch)}</span><i class="cen-i" tabindex="0" data-tip="${esc(i.note || ((r.groups || []).find(g => g.id === i.group) || {}).desc || "")}">i</i>${st[i.state][1] ? `<span class="pill ${st[i.state][0] === 'warn' ? 'warn' : st[i.state][0]}">${st[i.state][1]}</span>` : ''}</div>${i.note ? `<div class="td">${esc(i.note)}</div>` : ''}
     ${j ? progHtml(j, 'redist:' + i.id) : `<div class="ta">${i.state === 'installed' ? `<button class="btn s" onclick="redistInstall('${i.id}')" title="Reinstalar/reparar">${I.refresh} Reparar</button>` : `<button class="btn ${i.state === 'missing' ? 'p' : 's'}" ${ONLINE || i.downloaded ? '' : 'disabled'} onclick="redistInstall('${i.id}')">${I.dl} Instalar${i.downloaded ? '' : ' · ' + fmt(i.size)}</button>`}</div>`}</div>`; };
   return `${!r.windows && !r.prefix_ready ? `<div class="note warn">O prefixo do Proton ainda não existe. Ele é criado na primeira instalação daqui ou ao abrir um jogo de Windows.</div>` : ''}
     <div class="gh"><h3>Pacotes</h3><span>instalam várias de uma vez</span></div>
     <div class="tiles narrow">${r.bundles.map(b => { const j = bundleJob(b.id); const todo = b.items.filter(id => (r.items.find(i => i.id === id) || {}).state !== 'installed').length; return `<div class="tile"><div class="tt"><b>${esc(b.title)}</b></div><div class="td">${esc(b.desc)}</div>${j ? progHtml(j, 'redist:bundle:' + b.id) : `<div class="ta"><button class="btn ${b.id === 'classic' ? 'p' : 's'}" ${todo && ONLINE ? '' : 'disabled'} onclick="redistBundle('${b.id}')">${I.dl} ${todo ? `Instalar ${todo === 1 ? '1 que falta' : todo + ' que faltam'}` : 'Tudo instalado'}</button></div>`}</div>`; }).join('')}</div>
-    ${r.groups.map(g => `<div class="gh"><h3>${esc(g.name)}</h3><span>${esc(g.desc)}</span></div><div class="tiles wide">${r.items.filter(i => i.group === g.id).map(item).join('')}</div>`).join('')}`;
+    ${r.groups.map(g => `<div class="gh"><h3>${esc(g.name)}</h3><span>${esc(g.desc)}</span></div><div class="tiles wide">${r.items.filter(i => i.group === g.id && cenKeep(i)).map(item).join('')}</div>`).join('')}`;
 }
 async function redistInstall(id) { const r = await api.post('/api/redist/install', { id }); if (r.error) return toast('err', 'Não foi possível concluir', r.error); S.jobs['redist:' + id] = { stage: 'download', fraction: 0, detail: 'Iniciando…' }; renderCentral(); pollSoon(); }
 async function redistBundle(id) { const r = await api.post('/api/redist/bundle', { id }); if (r.error) return toast('err', 'Não foi possível concluir', r.error); if (r.queued === 0) return toast('ok', 'Já está tudo instalado', ''); S.jobs['redist:bundle:' + id] = { stage: 'download', fraction: 0, detail: 'Iniciando…' }; renderCentral(); pollSoon(); }
@@ -4213,3 +4243,7 @@ function applyVisualFx() {
   if (r) { b.style.setProperty('--r', r[0] + 'px'); b.style.setProperty('--cr', r[0] + 'px'); b.style.setProperty('--cc', r[1] + 'px'); }
   else { b.style.removeProperty('--r'); b.style.removeProperty('--cr'); b.style.removeProperty('--cc'); }
 }
+
+// r4: pop-ups da navbar fecham com clique fora, na fase de captura (outros cliques param a propagação)
+document.addEventListener('pointerdown', e => { const b = $('#bellpop'), h = $('#helppop'); if (b && b.classList.contains('on') && !b.contains(e.target) && !$('#bell').contains(e.target)) b.classList.remove('on'); if (h && h.classList.contains('on') && !h.contains(e.target) && !$('#helpBtn').contains(e.target)) h.classList.remove('on'); }, true);
+$('#bell').addEventListener('animationend', e => { if (e.target.tagName === 'svg' || e.target.id === 'bell') $('#bell').classList.remove('sacode'); });
