@@ -4,7 +4,6 @@
    Escuro e claro via tokens --arq-*. Layout: cabeçalho em duas linhas, lateral em painel,
    herói do jogo atual, painel da aba. Usa CSS nesting (Chromium ≥ 120).
    =================================================================================== */
-@font-face{font-family:"Inter";src:url(/ui/fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{--r:0px}
 @keyframes arqIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes arqFade{from{opacity:0}to{opacity:1}}
@@ -18,7 +17,7 @@ html[data-light="1"] body.bs.face.face[data-face=arquivo]{
 }
 
 html body.bs.face.face[data-face=arquivo]{
-  --font-text:"Inter",system-ui,sans-serif;--font-disp:"Inter",system-ui,sans-serif;--arq-mono:"Cascadia Mono","Consolas","DejaVu Sans Mono",ui-monospace,monospace;
+  --font-text:"Manrope",system-ui,sans-serif;--font-disp:"Manrope",system-ui,sans-serif;--arq-mono:"Cascadia Mono","Consolas","DejaVu Sans Mono",ui-monospace,monospace;
   --arq-r:10px;--arq-rp:6px;--arq-rs:6px;--arq-ltt:uppercase;--arq-lsk:1;
   --arq-pnl:rgba(7,8,11,.72);--arq-pnlh:rgba(7,8,11,.86);--arq-pnl2:rgba(255,255,255,.06);--arq-pnl3:rgba(255,255,255,.11);
   --arq-line:rgba(255,255,255,.18);--arq-hair:rgba(255,255,255,.1);--arq-br:rgba(255,255,255,.55);
@@ -562,3 +561,6 @@ html body.bs.face.face.face[data-face=arquivo]{
 /* Rodada 8: com o painel de jogo aberto, o wrapper cresce com a página; o painel acompanha a rolagem sem o salto */
 html body.bs[data-face] #view .libwrap.pw{flex:none!important;min-height:auto!important;height:auto!important;align-items:start!important}
 html body.bs[data-face] #view .libwrap.pw .gpanel{position:sticky!important;top:0!important;align-self:start!important}
+
+/* claro: chip ativo com texto escuro sobre superfície clara (antes saía branco sobre cinza-claro) */
+html[data-light="1"] body.bs[data-face=arquivo] .chip.on,html[data-light="1"] body.bs[data-face=arquivo] .h1 .chip.on{color:#15181d!important;background:#e4dfd9!important;border-color:rgba(21,24,29,.28)!important}

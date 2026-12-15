@@ -14,6 +14,8 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "sourceMap": false,
+    "incremental": true,
+    "tsBuildInfoFile": "dist/tsbuildinfo",
     "declaration": false,
     "types": ["node"]
   },

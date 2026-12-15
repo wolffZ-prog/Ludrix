@@ -1,0 +1,6 @@
+html body.bs[data-face=papel]{--r:6px;--font-text:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;--font-disp:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif}
+html body.bs[data-face=papel] .h1 h2,html body.bs[data-face=papel] .dt h1,html body.bs[data-face=papel] .gti h1{font-weight:600;letter-spacing:.005em}
+html body.bs[data-face=papel] .card{border-radius:6px}
+html body.bs[data-face=papel] .btn{border-radius:6px;font-weight:600}
+html body.bs[data-face=papel] .chip{border-radius:6px}
+html body.bs[data-face=papel] .sec{border-radius:8px}

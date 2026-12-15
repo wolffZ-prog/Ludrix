@@ -1,10 +1,31 @@
 # Changelog
 
-## 4.6.6 — 2026-09-05 (animações do Padrão)
+## 4.6.7 — 2026-12-15 (fonte Manrope, cabeçalho e correção de layout)
 
-- **Animações do tema Padrão.** O Padrão desligava todas as animações quando o sistema operacional pedia movimento reduzido (efeito de animações do Windows desligado), enquanto o Grafite continuava animando. Agora o Padrão segue a mesma regra do Grafite: só a opção do Ludrix decide (Configurações › Aparência › Animações, e Reduzir movimento).
+- **Tema novo: Papel.** Tinta e papel: tons quentes e fosco, linhas finas e cantos discretos, sem brilho, vidro nem cor forte; destaque de ocre. Escuro e claro (o claro não é branco puro). Aparece na galeria de Configurações › Aparência › Temas.
+- **Descrições de Ardósia e Névoa** atualizadas (já não citam Outfit nem Rubik).
+- **Fonte nova em todo o Ludrix: Manrope.** Substitui Hanken Grotesk, Outfit, Rubik e Inter nos temas e no texto padrão. O corpo do texto usa peso 500, para leitura mais firme e sem parecer antiga.
+- **Texto volta ao tamanho anterior (13 px).** O aumento global para 14 px da 4.6.6 empurrava títulos, abas e cards em algumas janelas. Fica para um ajuste de tamanho específico, testado.
+- **Animações do Padrão iguais ao Grafite.** O Padrão não desliga mais as animações quando o Windows pede movimento reduzido. Continuam ligadas por padrão, e "Reduzir movimento" em Configurações › Aparência desliga tudo nos dois temas.
+- **Botão claro/escuro no cabeçalho.** Ícone de sol ou lua que alterna o modo do tema atual.
+- **Fundo Fosco (novo padrão).** Fundo liso, com grão leve, sem manchas coloridas. Quem tinha o fundo "Do tema" passa para o Fosco; dá para voltar em Configurações › Aparência › Fundo.
+- **Chip ativo no claro do Padrão:** texto escuro sobre superfície clara.
+- **Créditos corrigidos.** O "Sobre" cita a Manrope, que agora está no app.
+- **Fontes removidas do pacote:** Outfit, Inter e Hanken. Rubik fica só para o modo console.
+- **Desenvolvimento mais rápido:** compilação TypeScript incremental (recompilação sem mudanças: ~2,4 s, antes ~7 s).
 
-## 4.6.5 — 2026-09-05 (Esquadro, detalhes, navegação e Configurações)
+## 4.6.6 — 2026-12-15 (animações do Padrão, interface e desempenho)
+
+- **Animações do tema Padrão iguais às do Grafite.** O Padrão desligava tudo quando o sistema operacional pedia movimento reduzido (animações do Windows desligadas), e o Grafite não. Agora os dois seguem a mesma regra: só a opção do Ludrix decide. Continuam ligadas por padrão, e "Reduzir movimento" em Configurações › Aparência desliga tudo nos dois temas.
+- **Fonte nova.** Texto padrão em Hanken Grotesk (no Padrão e no Grafite). Os títulos continuam em Outfit; a Névoa mantém Rubik.
+- **Texto um pouco maior.** Corpo do texto de 13 para 14 px, com entrelinha de 1,5.
+- **Botão claro/escuro no cabeçalho.** Um ícone de sol ou lua alterna o modo claro e escuro do tema atual. Usa o mesmo ajuste de Configurações › Aparência › Temas.
+- **Fundo Fosco (novo padrão).** Fundo liso, com um grão bem leve, sem manchas coloridas. Quem tinha o fundo "Do tema" passa para o Fosco nesta versão; o fundo pode ser trocado em Configurações › Aparência › Fundo.
+- **Ajuste no claro do Padrão.** O chip de filtro ativo ficou com texto escuro sobre superfície clara (antes saía branco sobre cinza).
+- **Desempenho do desenvolvimento.** A compilação TypeScript agora é incremental (`tsconfig.json`): uma recompilação sem mudanças levou cerca de 2,4 s, contra cerca de 7 s antes.
+- **Datas.** 4.6.5 e 4.6.6 com a data correta, 2026-12-15.
+
+## 4.6.5 — 2026-12-15 (Esquadro, detalhes, navegação e Configurações)
 
 - **Detalhes sem salto.** Abrir os detalhes com a biblioteca rolada não move mais a página: a rolagem fica onde estava até o painel fechar, e o painel acompanha a rolagem. Os botões Pasta, Saves, Mods, Capa e Editar ganharam folga, e as estatísticas (Tempo, Última vez, Sessões) cabem inteiras.
 - **Navbar flutuante (opcional).** Em Configurações › Aparência › Visual, "Estilo da barra lateral": **Clássica** (a de sempre, padrão) ou **Flutuante**. A flutuante mostra só ícones, centrados sob a marca, num cartão próprio que anima ao passar o mouse. Ela tem coluna reservada e não cobre o conteúdo. As plataformas aparecem como ícones num cartão próprio, e o menu rola quando há muitas. A busca fica no cabeçalho, como nos outros estilos.

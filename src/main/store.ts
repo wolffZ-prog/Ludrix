@@ -138,7 +138,7 @@ const DEFAULT_CONFIG = {
     flash_stats: {},
     nav: 'bottom',
     layout: 'side',
-    app_bg: 'tema', // fundo do Ludrix: 'tema' | 'aurora' | 'malha' | 'brilho' (todos borrados)
+    app_bg: 'fosco', // fundo do Ludrix: 'fosco' (liso) | 'tema' | 'aurora' | 'malha' | 'brilho' (os três últimos borrados)
     app_bg_intensity: 60, // 10–100: quanto o fundo aparece
     cover_as_bg: false, // ao clicar numa capa na Biblioteca, ela vira o fundo do Ludrix
     nav_style: 'classic', // 'classic' = barra atual com nomes; 'float' = trilho flutuante só com ícones, centrado sob a marca
@@ -384,6 +384,8 @@ class Store {
             [22, () => { if (this.config.backdrop_blur === 10 && this.config.backdrop_dim === 42) { this.config.backdrop_blur = 28; this.config.backdrop_dim = 0; } }],
             // 23 (4.6.3): menu volta a ficar aberto (sem recolher) e animações completas por padrão.
             [23, () => { delete this.config.nav_collapse; this.config.animations = 'full'; }],
+            // 24 (4.6.6): fundo novo padrão, liso (Fosco); quem tinha o fundo do tema passa para ele
+            [24, () => { if (!this.config.app_bg || this.config.app_bg === 'tema') this.config.app_bg = 'fosco'; }],
         ];
         for (const [target, fn] of (steps as any)) {
             if (Number(this.config.look || 0) < target) {

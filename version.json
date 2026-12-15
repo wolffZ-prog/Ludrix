@@ -1,9 +1,9 @@
 {
-  "version": "4.6.6",
+  "version": "4.6.7",
   "channel": "stable",
-  "date": "2026-09-05",
+  "date": "2026-12-15",
   "name": "LudrixHub",
-  "changelog": "Animações do tema Padrão iguais ao Grafite: o movimento do sistema não desliga mais tudo; a opção Reduzir movimento do Ludrix continua valendo.",
+  "changelog": "Tema novo Papel (tinta e papel, sóbrio); fonte Manrope em todo o Ludrix; texto de volta a 13 px; animações do Padrão iguais ao Grafite; botão claro/escuro no cabeçalho; fundo Fosco.",
   "patch_min": "4.0.19",
   "release": "full"
 }

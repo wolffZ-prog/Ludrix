@@ -10,8 +10,9 @@ export const THEME_VARS = ['bg', 'bg2', 'panel', 'card', 'card2', 'line', 'line2
 
 export const FACES: Record<string, { name: string; description: string; accent: string; layout: string; swatch: { dark: string[]; light: string[] } }> = {
     'arquivo': { name: "Padrão", description: "Editorial: fundo iridescente laranja e azul desfocado, linhas finas, painéis de vidro e tipografia leve com rótulos monoespaçados. Grafite no escuro, papel no claro.", accent: '#ff7a3c', layout: 'rail', swatch: { dark: ["#1a1d22", "#ff7a3c"], light: ["#e9e6e1", "#5aaac8"] } },
-    ardosia: { name: 'Ardósia', description: 'Cinza-azulado fosco, tipografia Outfit e cantos retos. Destaque de pedra, sem cor forte.', accent: '#8aa4bf', layout: 'rail', swatch: { dark: ['#181c21', '#8aa4bf'], light: ['#e6e9ed', '#46627f'] } },
-    nevoa: { name: 'Névoa', description: 'Cinza frio quase neutro, tipografia Rubik e painéis arredondados. Combina com os fundos borrados de Aparência › Temas.', accent: '#b7c3d0', layout: 'rail', swatch: { dark: ['#17191d', '#b7c3d0'], light: ['#eeeff1', '#5b6b7d'] } },
+    ardosia: { name: 'Ardósia', description: 'Cinza-azulado fosco, cantos retos. Destaque de pedra, sem cor forte.', accent: '#8aa4bf', layout: 'rail', swatch: { dark: ['#181c21', '#8aa4bf'], light: ['#e6e9ed', '#46627f'] } },
+    nevoa: { name: 'Névoa', description: 'Cinza frio quase neutro e painéis arredondados. Combina com os fundos borrados de Aparência › Temas.', accent: '#b7c3d0', layout: 'rail', swatch: { dark: ['#17191d', '#b7c3d0'], light: ['#eeeff1', '#5b6b7d'] } },
+    papel: { name: 'Papel', description: 'Tinta e papel: tons quentes e fosco, linhas finas e cantos discretos, sem brilho nem cor forte. Destaque de ocre.', accent: '#c9a96e', layout: 'rail', swatch: { dark: ['#1f1e1a', '#c9a96e'], light: ['#e4dfd4', '#8a6420'] } },
     grafite: { name: 'Grafite', description: 'Cinza médio no escuro e cinza claro com cartões brancos no claro. Sólida, sem brilho, com a moldura atual.', accent: '#6c9bd2', layout: 'rail', swatch: { dark: ['#1b1d21', '#272a30'], light: ['#e7e9ee', '#ffffff'] } },
 };
 export const DEFAULT_FACE = 'arquivo';

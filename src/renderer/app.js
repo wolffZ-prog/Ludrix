@@ -195,6 +195,7 @@ function applyTheme() {
   document.body.classList.add('face');
   document.body.dataset.face = face || (isFile && S.themeFace) || DEFAULT_FACE;
   if (!isFile || fm) document.documentElement.dataset.light = (isFile ? fm : t) === 'light' ? '1' : '0';
+  syncSchemeBtn();
   if (face) setLayout(faceInfo(face).layout || '');
   if (tid === currentTheme) { applyChrome(); return; }
   currentTheme = tid;
@@ -2321,6 +2322,23 @@ function rgbToHex(v) { const m = v.match(/rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/); re
 function autoScale() { const z = (S.config?.app_zoom || 100) / 100; const r = Math.min(window.innerWidth * z / 1500, window.innerHeight * z / 860); const s = 1 + (r - 1) * 0.6; return Math.round(Math.min(1.35, Math.max(0.8, s)) * 20) / 20; }
 function applyScale() { const s = (S.config.ui_scale || autoScale()) * (document.body.classList.contains('sofa') ? (S.config.sofa_zoom || 1.15) : 1); document.documentElement.style.setProperty('--scale', s); document.documentElement.style.fontSize = (13 * s) + 'px'; document.body.classList.toggle('compact', (S.config.density || 'normal') === 'compact'); document.body.classList.toggle('noglass', S.config.glass === false); }
 let rzT = 0; window.addEventListener('resize', () => { if (S.config.ui_scale) return; cancelAnimationFrame(rzT); rzT = requestAnimationFrame(() => { const s = autoScale(); if (String(s) !== document.documentElement.style.getPropertyValue('--scale')) applyScale(); }); });
+// botão do cabeçalho: alterna claro/escuro pelo mesmo campo que Configurações › Aparência › Temas usa
+function curScheme() {
+  const t = S.config.theme || 'system';
+  const isFile = String(t).startsWith('file:');
+  const sys = mq && mq.matches ? 'light' : 'dark';
+  if (isFile) return S.config.theme_mode === 'dark' || S.config.theme_mode === 'light' ? S.config.theme_mode : sys;
+  return t === 'dark' || t === 'light' ? t : sys;
+}
+function toggleScheme() {
+  const next = curScheme() === 'dark' ? 'light' : 'dark';
+  const isFile = String(S.config.theme || '').startsWith('file:');
+  setCfg(isFile ? { theme_mode: next } : { theme: next });
+}
+function syncSchemeBtn() {
+  const b = document.getElementById('schemeBtn'); if (!b) return;
+  b.dataset.mode = curScheme();
+}
 async function setCfg(patch) {
   const r = await api.post('/api/config', patch);
   if (r && !r.error) {

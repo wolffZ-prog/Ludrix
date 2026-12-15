@@ -65,7 +65,7 @@ async function renderSettings(fresh) {
     orientacao: () => sec('orientacao', 'Orientação', [`
     <div class="frow"><div class="l"><b>Tour de boas-vindas</b><span>As telas da primeira abertura</span></div><button class="btn s sm" onclick="welcomeTour()">Ver de novo</button></div>`]),
     fundo: () => sec('fundo', 'Fundo', [`
-    <div class="frow"><div class="l"><b>Fundo do Ludrix</b><span>Fica atrás de tudo e aparece através dos painéis. Os fundos são borrados e em tons sóbrios; os que se movem mudam devagar</span></div>${cfgSel('app_bg', [['tema', 'Do tema'], ['aurora', 'Aurora (em movimento)'], ['malha', 'Malha (parado)'], ['brilho', 'Brilho (suave)']], c.app_bg || 'tema')}</div>
+    <div class="frow"><div class="l"><b>Fundo do Ludrix</b><span>Fica atrás de tudo e aparece através dos painéis. Fosco é liso, com um grão bem leve; os borrados ficam em tons sóbrios, e os que se movem mudam devagar</span></div>${cfgSel('app_bg', [['fosco', 'Fosco (liso)'], ['tema', 'Do tema'], ['aurora', 'Aurora (em movimento)'], ['malha', 'Malha (parado)'], ['brilho', 'Brilho (suave)']], c.app_bg || 'fosco')}</div>
     <div class="frow"><div class="l"><b>Intensidade do fundo</b><span>Quanto o fundo aparece. Baixo = quase só a cor do tema</span></div><label class="zoom"><input type="range" min="10" max="100" step="5" value="${Math.max(10, Math.min(100, Number(c.app_bg_intensity ?? 60)))}" oninput="this.nextElementSibling.textContent=this.value+' %'" onchange="setCfg({app_bg_intensity:+this.value})"><span class="mut" style="min-width:42px;text-align:right">${Math.max(10, Math.min(100, Number(c.app_bg_intensity ?? 60)))} %</span></label></div>
     ${sw('cover_as_bg', 'Usar capas grandes dos jogos de fundo', 'Com a opção ligada, um clique numa capa na Biblioteca põe essa capa como fundo do Ludrix, borrada. Clique em outra capa para trocar')}
     `]),
@@ -217,7 +217,7 @@ async function renderSettings(fresh) {
     <p>O launcher não hospeda nem distribui jogos. Ele organiza o que você tem e lê as fontes que você adiciona.</p>
     <div class="kv" style="margin-top:14px"><b>Versão</b><span>${esc(c.version || '')}${c.version_date ? ` <small style="color:var(--muted)">(${esc(c.version_date)})</small>` : ''} ${c.version_changelog ? `<a href="#" onclick="whatsNew();return false" style="color:var(--accent2);margin-left:8px">novidades</a>` : ''}</span><b>Pasta</b><span>${esc(c.root)}</span><b>Motor da janela</b><span>${esc(c.engine || '')}</span></div>
     <div class="frow" style="margin-top:12px"><div class="l"><b>Arquivos do launcher</b><span>${integrityLine(c.integrity)}</span></div><div class="ta"><button class="btn s sm" onclick="integrityCheck()">${I.check} Verificar arquivos</button></div></div>
-    <p class="mut" style="margin-top:12px;font-size:11.5px">Ícones: Tabler, Phosphor e Pixelarticons (licença MIT). Fontes: Outfit e Manrope (SIL Open Font License).</p>
+    <p class="mut" style="margin-top:12px;font-size:11.5px">Ícones: Tabler, Phosphor e Pixelarticons (licença MIT). Fonte: Manrope (SIL Open Font License).</p>
   </div>`,
   };
   const APP_SUBS = [['visual', 'Visual'], ['temas', 'Temas']];
