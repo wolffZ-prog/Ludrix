@@ -524,3 +524,22 @@ html body.bs.face.face[data-face=arquivo]{
 
 html body.bs.face.face.face[data-face=arquivo]{--hdr:94px;--tbh:26px}
 html body.bs.face.face.face[data-face=arquivo] #view .vhead .h1.seth{margin:0}
+
+/* ===== Ajustes de alinhamento, marca e cartões (face padrão) ===== */
+html body.bs.face.face.face[data-face=arquivo]{
+  /* cabeçalho das abas integrado ao painel: sem fixo, sem faixa, alinhado à grade */
+  & .vhead{position:relative;top:auto;z-index:auto;display:flex;flex-direction:column;gap:12px;margin:0 0 14px;padding:0 0 10px;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--arq-hair)}
+  & .h1 h2,& .vhead h2,& .h1 .cnt,& .h1>span:not(.sp){white-space:nowrap}
+  /* marca: Inter pesada, preenchida, com alinhamento à lateral */
+  & header.top .brandbtn{margin-left:6px}
+  & header.top .brandbtn::before{content:"©LUDRIX";font:800 22px/1 var(--font-text);letter-spacing:-.6px;color:var(--arq-ink)}
+  /* grade: cartões maiores e de medidas fixas */
+  & .grid,& .grid.mural{grid-template-columns:repeat(auto-fill,minmax(calc(var(--cw,150px) * .92),1fr));gap:18px 14px}
+  & header.top .search{position:relative;left:9px}
+  & .card .cov{aspect-ratio:2/3;height:auto}
+  & .card h4{height:calc(2 * 1.3 * 9.5px + 10px);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  /* lateral em esquadro: sem cantos arredondados nos itens e no rodapé */
+  & .rail .rb,& .rail .rbot,& .rail .rbot .rb,& .rail .rbot .bell{border-radius:0}
+  & .endlist{font:400 8.5px var(--arq-mono);letter-spacing:calc(1.5px * var(--arq-lsk));text-transform:uppercase;color:var(--arq-ink3)}
+  & .endlist::before,& .endlist::after{background:var(--arq-hair)}
+}

@@ -1,9 +1,16 @@
 # Changelog
 
+## 4.6.4 — 2026-12-15 (Biblioteca em esquadro)
+
+- **Biblioteca alinhada e em esquadro (Padrão).** A barra de abas deixou de ser fixa e voltou ao painel, alinhada à grade (sem faixa clara em Ajustes). Cartões maiores (7 colunas), capa 2:3 e legenda de altura fixa. A marca "©LUDRIX" agora usa Inter pesada. A lista termina com "N jogos · fim da lista", para não parecer sem fim. Itens da lateral sem cantos arredondados.
+- **Abas sem fixo.** O cabeçalho das abas deixou de ser fixo ao rolar: volta ao painel e segue a grade. A faixa clara de Ajustes saiu junto.
+- **Fim da lista.** Quando a biblioteca termina, aparece "N jogos · fim da lista" no lugar de "mostrando x de y".
+
 ## 4.6.3 — 2026-12-09 (Personalização na tela e correções)
 
 - **Menu lateral fixo de novo.** O menu recolhível saiu por completo: ele virava só ícones, expandia no mouse e reajustava a biblioteca a cada passagem, o que travava. Não há mais a opção. Quem estava com o menu recolhido volta ao menu aberto.
 - **Animações completas por padrão.** O padrão passa de Leves para Completas (migração única; uma escolha feita depois fica como está). Os cartões sobem e ampliam a capa no hover, os ícones da navegação e os botões respondem ao mouse, e a entrada das telas dura um pouco mais. Só usam transform e opacity; "Desligadas" e "Reduzir movimento" continuam valendo.
+- **Faixa "Continuar" sem estilo fora do Padrão.** O markup novo (`.strips.vrow`, cabeçalho `.rh`) não tinha regras no CSS base; em temas de cores e caras que não são Grafite as capas saíam em tamanho cheio, empilhadas. Agora o CSS base cobre esse markup.
 - **Hover dos cartões corrigido.** A cascata e a entrada das telas deixavam o último estado da animação preso, o que anulava a elevação no hover. Agora não.
 - **Pacotes de temas.** O pacote Remaster foi adaptado (assinatura removida, caras com nomes únicos, fundo branco puro corrigido) e saiu um pacote de 10 temas novos, em arquivos separados do programa.
 - **Personalização chega à tela.** As cores e o fundo de Ajustes › Personalizar eram salvos, mas a página nunca carregava o CSS personalizado. Agora carrega. Um teste ponta a ponta (`tools/e2e/personalizar.js`) confere a cor na página e o retorno ao tema ao desligar.

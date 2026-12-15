@@ -2280,3 +2280,7 @@ html:not([data-anim="off"]) body.bs .chip:hover{transform:translateY(-1px)}
 html:not([data-anim="off"]) body.bs .btn{transition:background-color .18s ease,color .18s ease,border-color .18s ease,filter .18s ease,opacity .18s ease,transform .2s cubic-bezier(.2,.8,.2,1)}
 html:not([data-anim="off"]) body.bs .btn:hover:not(:disabled){transform:translateY(-1px)}
 html:not([data-anim="off"]) body.bs .btn:active:not(:disabled){transform:scale(.97)}
+
+/* Fim da lista: rodapé com contagem, no lugar do "mostrando x de y" quando tudo foi carregado */
+.endlist{display:flex;justify-content:center;align-items:center;gap:10px;padding:24px 0 12px;color:var(--muted2);font-size:11.5px;letter-spacing:.2px;user-select:none}
+.endlist::before,.endlist::after{content:"";flex:1;max-width:120px;height:1px;background:var(--line)}

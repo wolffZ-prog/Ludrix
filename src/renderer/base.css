@@ -737,16 +737,19 @@ html body.bs[data-face] .btn:active,html body.bs[data-face] .seg button:active{f
 html body.bs[data-face]:is([data-layout=rail],[data-layout=top]) .h1 .btn.xs.p{background:linear-gradient(180deg,color-mix(in srgb,var(--text) 86%,var(--bg)),var(--text) 55%,color-mix(in srgb,var(--text) 82%,#000))}
 
 html body.bs[data-face] .strips{display:flex;flex-direction:column;gap:16px;margin:22px 0 10px}
-html body.bs[data-face] .strip .sh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-html body.bs[data-face] .strip .sh h3{font:600 13.5px/1.2 var(--font-text);letter-spacing:-.1px;margin:0}
-html body.bs[data-face] .strip .sh small{color:var(--muted2);font-size:12px}
-html body.bs[data-face] .strip .sr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-html body.bs[data-face] .strip .sr::-webkit-scrollbar{display:none}
-html body.bs[data-face] .strip .si{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;height:60px;border-radius:12px;padding:0 10px 0 8px;background:var(--card);border:1px solid var(--line);cursor:pointer;min-width:0}
-html body.bs[data-face] .strip .si:hover{background:var(--card2)}
-html body.bs[data-face] .strip .si img{width:44px;height:44px;border-radius:8px;object-fit:cover;display:block;background:var(--card2)}
-html body.bs[data-face] .strip .si b{display:block;font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html body.bs[data-face] .strip .si small{display:block;color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.bs[data-face] .strip .sh,html body.bs[data-face] .strips .rh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+html body.bs[data-face] .strip .sh h3,html body.bs[data-face] .strips .rh h3{font:600 13.5px/1.2 var(--font-text);letter-spacing:-.1px;margin:0}
+html body.bs[data-face] .strips .rh a{margin-left:auto;font-size:12px;color:var(--muted);text-decoration:none;white-space:nowrap}
+html body.bs[data-face] .strips .rh a svg{width:12px;height:12px;vertical-align:-2px;transform:rotate(-90deg)}
+html body.bs[data-face] .strips .rh a:hover{color:var(--text)}
+html body.bs[data-face] .strip .sh small,html body.bs[data-face] .strips .rh small{color:var(--muted2);font-size:12px}
+html body.bs[data-face] .strip .sr,html body.bs[data-face] .strips .sr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+html body.bs[data-face] .strip .sr::-webkit-scrollbar,html body.bs[data-face] .strips .sr::-webkit-scrollbar{display:none}
+html body.bs[data-face] .strip .si,html body.bs[data-face] .strips .si{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;height:60px;border-radius:12px;padding:0 10px 0 8px;background:var(--card);border:1px solid var(--line);cursor:pointer;min-width:0}
+html body.bs[data-face] .strip .si:hover,html body.bs[data-face] .strips .si:hover{background:var(--card2)}
+html body.bs[data-face] .strip .si img,html body.bs[data-face] .strips .si img{width:44px;height:44px;border-radius:8px;object-fit:cover;display:block;background:var(--card2)}
+html body.bs[data-face] .strip .si b,html body.bs[data-face] .strips .si b{display:block;font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.bs[data-face] .strip .si small,html body.bs[data-face] .strips .si small{display:block;color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* detalhes nunca deixam a biblioteca transparecer (em qualquer cara); menus de contexto foscos na cor do tema */
 html body.bs[data-face]:has(.detail.on) #view{visibility:hidden}

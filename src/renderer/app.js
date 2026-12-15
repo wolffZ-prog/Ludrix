@@ -951,9 +951,10 @@ function fillGrid(list) {
     i += CH; return i < flat.length;
   };
   more(); gridMore = more;
-  if (i >= list.length) return;
+  const endEl = () => { const e = document.createElement('div'); e.className = 'endlist'; e.textContent = `${list.length} ${list.length === 1 ? 'jogo' : 'jogos'} · fim da lista`; return e; };
+  if (i >= list.length) { if (list.length) grid.after(endEl()); return; }
   const sent = document.createElement('div'); sent.className = 'more'; sent.innerHTML = `<span>mostrando ${i} de ${list.length}</span>`; grid.after(sent);
-  gridIO = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; const has = more(); sent.querySelector('span').textContent = `mostrando ${Math.min(i, list.length)} de ${list.length}`; if (!has) { gridIO.disconnect(); gridIO = null; sent.remove(); } }, { root: $('#view'), rootMargin: '900px' });
+  gridIO = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; const has = more(); sent.querySelector('span').textContent = `mostrando ${Math.min(i, list.length)} de ${list.length}`; if (!has) { gridIO.disconnect(); gridIO = null; sent.replaceWith(endEl()); } }, { root: $('#view'), rootMargin: '900px' });
   gridIO.observe(sent);
 }
 function listMode() { return S.config.view_mode === 'list'; }
