@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// Personalizar: a cor escolhida em Ajustes › Personalizar tem que chegar à tela.
+// Personalizar: a cor escolhida em Configurações › Personalizar tem que chegar à tela.
 // O servidor entrega o CSS em /api/custom.css; a página precisa carregar esse CSS.
 // Usa um diretório de dados temporário (LUDRIX_DATA), então não toca no perfil do usuário.
 const fs = require('node:fs');

@@ -136,8 +136,8 @@ async function main() {
     await page.evaluate(() => { S.view = 'settings'; S.tab = S.tab || {}; S.tab.settings = 'appearance'; renderSettings(); });
     await sleep(500);
     const html = await page.evaluate(() => document.body.innerText);
-    check('Ajustes › Aparência não tem mais Vinheta, Ícones flutuantes nem efeito de mouse', !html.includes('Vinheta') && !html.includes('Ícones flutuantes') && !html.includes('Ao passar o mouse nos cartões'));
-    check('Ajustes não tem mais o interruptor duplicado de inclinação', !html.includes('Cartões inclinam com o mouse'));
+    check('Configurações › Aparência não tem mais Vinheta, Ícones flutuantes nem efeito de mouse', !html.includes('Vinheta') && !html.includes('Ícones flutuantes') && !html.includes('Ao passar o mouse nos cartões'));
+    check('Configurações não tem mais o interruptor duplicado de inclinação', !html.includes('Cartões inclinam com o mouse'));
     await page.screenshot({ path: path.join(SHOTS, 'efeitos-ajustes.png') });
 
     check('sem erros de console', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));

@@ -1,5 +1,22 @@
 # Changelog
 
+## 4.6.5 — 2026-09-05 (Esquadro, detalhes, navegação e Configurações)
+
+- **Detalhes sem salto.** Abrir os detalhes com a biblioteca rolada não move mais a página: a rolagem fica onde estava até o painel fechar, e o painel acompanha a rolagem. Os botões Pasta, Saves, Mods, Capa e Editar ganharam folga, e as estatísticas (Tempo, Última vez, Sessões) cabem inteiras.
+- **Navbar flutuante (opcional).** Em Configurações › Aparência › Visual, "Estilo da barra lateral": **Clássica** (a de sempre, padrão) ou **Flutuante**. A flutuante mostra só ícones, centrados sob a marca, num cartão próprio que anima ao passar o mouse. Ela tem coluna reservada e não cobre o conteúdo. As plataformas aparecem como ícones num cartão próprio, e o menu rola quando há muitas. A busca fica no cabeçalho, como nos outros estilos.
+- **Estúdio de Aparência removido por completo.** Saíram a tela, as regras, os presets de aparência, os testes, os atalhos e as capturas de documentação.
+- **Aparência com sub-abas.** Configurações › Aparência tem **Visual** (janela, navegação, modo sofá, escala, efeitos) e **Temas**: galeria de estilos com prévia, Claro ou escuro, e temas importados (importar, editar, exportar, apagar).
+- **Ajustes virou Configurações.** Nome novo em todos os textos, menus e na busca. Todas as abas e opções foram conferidas contra o restante do Ludrix.
+- **Repositórios na rede local.** A opção que existia só no servidor (`allow_lan_http`) agora aparece em Configurações › Fontes de jogos.
+- **Limpeza.** Removidas as opções que não faziam nada (`text_size` e o preset de aparência antigo).
+
+### Esquadro da biblioteca (rodada 7)
+
+- **Esquadro (Padrão).** Sidebar e painel começam na mesma linha (y do primeiro item = topo do painel) e terminam na mesma linha que o bloco de Ajuda. A busca e os chips ficam alinhados à borda direita do painel, e a marca alinhada ao texto da sidebar.
+- **Chips de categoria na linha da busca.** O seletor "Todas as categorias" saiu do topo da janela e fica dentro do cabeçalho, logo abaixo da busca.
+- **Títulos com respiro.** Os nomes dos jogos ficaram 14 px abaixo da capa, em vez de encostar nela. As legendas mantêm altura fixa de duas linhas.
+- **Faixa Continuar e grade no mesmo eixo.** Título, faixa e grade começam e terminam nas mesmas bordas do painel.
+
 ## 4.6.4 — 2026-12-15 (Biblioteca em esquadro)
 
 - **Biblioteca alinhada e em esquadro (Padrão).** A barra de abas deixou de ser fixa e voltou ao painel, alinhada à grade (sem faixa clara em Ajustes). Cartões maiores (7 colunas), capa 2:3 e legenda de altura fixa. A marca "©LUDRIX" agora usa Inter pesada. A lista termina com "N jogos · fim da lista", para não parecer sem fim. Itens da lateral sem cantos arredondados.

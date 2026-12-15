@@ -1,6 +1,6 @@
 const KEYACTS = [
   ['palette', 'Paleta de comandos', 'Ctrl+K', 'global'], ['search', 'Buscar na aba atual', 'Ctrl+F', 'global'], ['search2', 'Buscar (tecla rápida)', '/', 'quick'],
-  ['fullscreen', 'Tela cheia', 'F11', 'global'], ['reload', 'Recarregar a biblioteca', 'F5', 'global'], ['settings', 'Abrir Ajustes', 'Ctrl+,', 'global'],
+  ['fullscreen', 'Tela cheia', 'F11', 'global'], ['reload', 'Recarregar a biblioteca', 'F5', 'global'], ['settings', 'Abrir Configurações', 'Ctrl+,', 'global'],
   ['undo', 'Desfazer remoção', 'Ctrl+Z', 'free'], ['select_all', 'Selecionar todos (Biblioteca)', 'Ctrl+A', 'free'], ['fav_stage', 'Favoritar o jogo em destaque', 'Ctrl+D', 'free'],
   ['add_game', 'Adicionar jogo', 'N', 'plain'], ['help', 'Lista de atalhos', '?', 'plain'],
   ['play', 'Jogar o jogo selecionado', 'Enter', 'game'], ['details', 'Detalhes do selecionado', 'I', 'game'], ['fav', 'Favoritar o selecionado', 'F', 'game'],
@@ -81,11 +81,11 @@ document.addEventListener('keydown', e => {
 });
 function shortcutsHelp() {
   const tabs = navOrder().filter(v => !(S.config.nav_hidden || []).includes(v)).concat(['settings']);
-  const names = Object.fromEntries(NAV_ITEMS.map(([v, n]) => [v, n])); names.settings = 'Ajustes';
+  const names = Object.fromEntries(NAV_ITEMS.map(([v, n]) => [v, n])); names.settings = 'Configurações';
   const km = keyMap();
   const row = (k, d) => `<div class="krow"><span>${(Array.isArray(k) ? k : String(k || '').split('+')).filter(Boolean).map(x => `<kbd>${esc(x)}</kbd>`).join('<i>+</i>') || '<em class="dim">—</em>'}</span><em>${d}</em></div>`;
   const K = id => km[id];
   modal({ title: 'Atalhos do teclado', wide: true, ok: 'Fechar', noCancel: true, buttons: [{ label: 'Personalizar', fn: () => { closeDetail(); openSettings('general', 'Teclado'); } }], html: `<div class="kgrid">
-    <div class="kcol"><h4>Em qualquer lugar</h4>${row(K('search2'), 'Buscar na aba atual')}${row(K('search'), 'Buscar (alternativa)')}${row(K('palette'), 'Paleta: jogos, ações e ajustes')}${row(K('reload'), 'Recarregar a biblioteca')}${row(['Ctrl', '1…' + tabs.length], tabs.map((v, i) => `${i + 1} ${names[v] || v}`).join(' · '))}${row(K('settings'), 'Abrir Ajustes')}${row(K('fullscreen'), 'Tela cheia')}${row(['Esc'], 'Fechar o que estiver aberto (detalhes, janela, menu)')}${row(K('help'), 'Esta lista')}</div>
+    <div class="kcol"><h4>Em qualquer lugar</h4>${row(K('search2'), 'Buscar na aba atual')}${row(K('search'), 'Buscar (alternativa)')}${row(K('palette'), 'Paleta: jogos, ações e ajustes')}${row(K('reload'), 'Recarregar a biblioteca')}${row(['Ctrl', '1…' + tabs.length], tabs.map((v, i) => `${i + 1} ${names[v] || v}`).join(' · '))}${row(K('settings'), 'Abrir Configurações')}${row(K('fullscreen'), 'Tela cheia')}${row(['Esc'], 'Fechar o que estiver aberto (detalhes, janela, menu)')}${row(K('help'), 'Esta lista')}</div>
     <div class="kcol"><h4>Na Biblioteca, com um jogo selecionado</h4>${row(K('play'), 'Jogar (ou abrir os detalhes se não estiver instalado)')}${row(K('details'), 'Abrir os detalhes')}${row(K('fav'), 'Favoritar / desfavoritar')}${row(K('edit'), 'Editar detalhes (jogos adicionados e ROMs)')}${row(K('rename'), 'Renomear')}${row(K('fav_stage'), 'Favoritar o jogo em destaque')}${row(K('undo'), 'Desfazer a última remoção (até 10 minutos)')}${row(K('add_game'), 'Adicionar jogo')}${row(['Home', 'End'], 'Ir para o começo ou o fim da lista')}${row(K('remove'), 'Remover da biblioteca (jogos adicionados e ROMs; pede confirmação)')}${row(['Ctrl', 'clique'], `Selecionar vários (Shift+clique para um intervalo; ${esc(K('select_all'))} todos da página)`)}<h4>Nos detalhes de um jogo</h4>${row(['Enter'], 'Jogar ou Baixar')}${row(['Esc'], 'Voltar')}</div></div>` });
 }

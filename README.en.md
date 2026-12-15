@@ -78,7 +78,7 @@ Latest version: **[Releases](https://github.com/wolffZ-prog/Ludrix/releases/late
     </td>
     <td width="50%" valign="top">
       <h3>Your look</h3>
-      Eight faces, presets, <code>.lxtheme</code> themes and an Appearance Studio where every control says what it changes.
+      Eight faces, <code>.lxtheme</code> themes and appearance settings where every control says what it changes.
     </td>
   </tr>
   <tr>
@@ -114,21 +114,7 @@ Latest version: **[Releases](https://github.com/wolffZ-prog/Ludrix/releases/late
 
 ## Appearance
 
-Everything that changes the look lives in the **Appearance Studio** (Settings › Appearance › Open studio). It has five tabs. The mode (System, Dark or Light) is always at the top. Nothing is saved until you confirm with **Set as default**; background colors are the exception and save right away. Every control shows what it changes.
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/img/capturas/estudio-presets.png" alt="Studio, Presets"><br><sub><b>Presets.</b> A starting point. Each card says what it changes: base, mode, animations, cover color, glass and readability.</sub></td>
-    <td width="50%"><img src="docs/img/capturas/estudio-faces.png" alt="Studio, Base"><br><sub><b>Base.</b> One built-in face or one imported theme at a time. Switching base keeps the mode and the accent color.</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/img/capturas/estudio-accent.png" alt="Studio, Colors"><br><sub><b>Colors.</b> Accent color (automatic, from Windows, or yours), the cover color of the game in focus, and the background colors behind the frame.</sub></td>
-    <td width="50%"><img src="docs/img/capturas/estudio-effects.png" alt="Studio, Effects"><br><sub><b>Effects.</b> Animations (Full, Light or Off), reduce motion, art at the top of the details and high contrast.</sub></td>
-  </tr>
-  <tr>
-    <td colspan="2"><img src="docs/img/capturas/estudio-themes.png" alt="Studio, Themes"><br><sub><b>Themes.</b> Import <code>.lxtheme</code>, save the current look as a theme, edit name, author and mode, export, delete one or delete all.</sub></td>
-  </tr>
-</table>
+Everything that changes the look lives in **Settings › Appearance**. The **Themes** sub-tab imports, exports, edits and deletes `.lxtheme` themes. Every control says what it changes, and the preview updates right away.
 
 The eight built-in faces sit on the same Ludrix frame (menu, header and cards). Each face has its own palette, background and pieces.
 
@@ -165,7 +151,7 @@ Besides the eight faces, Ludrix accepts third-party themes in two formats:
 - **Face package** (`.lxtheme` with `theme.json`, `face.css`, `dark.css`, `light.css` and `preview.png`): a complete front end, with its own layout, dark and light.
 - **Color theme** (`theme.json` with `vars`, accent, navigation bar layout, icons and, if you want, `extra.css`, wallpapers and fonts): the classic format, on top of Default. Full format in [docs/TEMAS.md](docs/TEMAS.md).
 
-Import in **Appearance Studio › Themes**, or drop the file onto the window.
+Import in **Settings › Appearance › Themes**, or drop the file onto the window.
 
 ## Console Mode
 

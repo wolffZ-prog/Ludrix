@@ -71,6 +71,7 @@ async function renderSettings(fresh) {
     `], { adv: [`
 `] }),
     navegacao: () => sec('navegacao', 'Navegação', [`
+    <div class="frow"><div class="l"><b>Estilo da barra lateral</b><span>Clássica: ícones com nomes, como sempre foi. Flutuante: só ícones, centrados sob a marca, num cartão próprio que anima ao passar o mouse e não encosta no conteúdo. Vale no layout lateral</span></div>${cfgSel('nav_style', [['classic', 'Clássica'], ['float', 'Flutuante']], c.nav_style === 'float' ? 'float' : 'classic')}</div>
         <div class="frow" style="align-items:flex-start;flex-direction:column;gap:8px"><div class="l"><b>Abas</b><span>Arraste para mudar a ordem e desligue o que você não usa. O que estiver desligado continua acessível pela busca e pelo menu do logo.</span></div>
     <div class="navedit" id="navEdit">${navOrder().map(v => { const it = NAV_ITEMS.find(x => x[0] === v), hid = (c.nav_hidden || []).includes(v), svg = ($('#rail .rb[data-view="' + v + '"] svg') || {}).outerHTML || ''; return `<div class="nrow${hid ? ' off' : ''}" draggable="true" data-v="${v}" ondragstart="navDrag(event)" ondragover="navOver(event)" ondragleave="this.classList.remove('dt','db')" ondrop="navDrop(event)"><i class="grip">${I.dots}</i><span class="ic">${svg}</span><b>${esc(it[1])}</b>${v === 'home' ? '<small>sempre visível</small>' : `<button class="sw ${hid ? '' : 'on'}" onclick="navToggle(${jsq(v)})"></button>`}</div>`; }).join('')}</div>
     ${(c.nav_order || []).length || (c.nav_hidden || []).length ? `<button class="btn s xs" style="margin-top:10px" onclick="setCfg({nav_order:[],nav_hidden:[]})">Restaurar padrão</button>` : ''}</div>`]),
@@ -84,7 +85,7 @@ async function renderSettings(fresh) {
     `], { p: 'Ajusta o tamanho de textos, botões e capas para qualquer tela, de um notebook 1366×768 a uma TV 4K. <b>Auto</b> acompanha o tamanho da janela.' }),
     efeitos: () => sec('efeitos', 'Efeitos', [`
     ${sw('fx_scanlines', 'Linhas de varredura', 'Textura de monitor antigo por cima da tela. É só visual: não atrapalha cliques nem leitura')}
-    <div class="frow"><div class="l"><b>Animações</b><span>Transições entre telas, painéis e botões. Completas: todas. Leves: só as essenciais. Desligadas: nada se move. "Reduzir movimento" no Estúdio também desliga tudo</span></div>${cfgSel('animations', [['full', 'Completas'], ['light', 'Leves'], ['off', 'Desligadas']], c.animations || 'light')}</div>
+    <div class="frow"><div class="l"><b>Animações</b><span>Transições entre telas, painéis e botões. Completas: todas. Leves: só as essenciais. Desligadas: nada se move. "Reduzir movimento" também desliga tudo</span></div>${cfgSel('animations', [['full', 'Completas'], ['light', 'Leves'], ['off', 'Desligadas']], c.animations || 'light')}</div>
     <div class="frow"><div class="l"><b>Velocidade das animações</b><span>Lenta deixa as transições mais longas, rápida deixa mais curtas. Não tem efeito quando as animações estão desligadas</span></div>${cfgSel('anim_speed', [['lenta', 'Lenta'], ['normal', 'Normal'], ['rapida', 'Rápida']], c.anim_speed || 'normal')}</div>
     ${sw('anim_cascade', 'Cascata nos cartões', 'Os primeiros cartões da biblioteca entram um depois do outro. Precisa de animações completas')}
     ${sw('anim_press', 'Feedback de clique', 'Botões e cartões diminuem um pouco ao clicar')}
@@ -154,6 +155,7 @@ async function renderSettings(fresh) {
     <div class="frow"><div class="l"><b>Tela cheia da janela</b><span>F11 alterna a tela cheia desta janela, sem sair dela</span></div><button class="btn s sm" onclick="toggleFullscreen()">${FS.on ? 'Sair da tela cheia' : 'Tela cheia agora'}</button></div>
     <button class="btn p sm" onclick="openConsole()">${I.gamepad} Abrir o Modo Console</button>`], { p: 'Um programa à parte, pensado para a TV: ocupa o monitor inteiro, mostra só os jogos instalados numa esteira de capas e tem temas próprios. Funciona com controle, teclado ou mouse. Ao abrir, esta janela fecha; lá dentro, "Voltar para a janela" reabre o Ludrix normal.' }),
     fontes: () => sec('fontes', 'Fontes de jogos', [`
+    ${sw('allow_lan_http', 'Repositórios na rede local', 'Deixa o Ludrix baixar de um NAS ou servidor da sua rede (endereços 192.168.x.x, 10.x e similares). Desligado, ele bloqueia esses endereços por segurança')}
     <button class="btn s sm" onclick="S.tab.store='sources';setView('store')">Abrir Store → Fontes</button>`], { p: `${repos.length} fontes configuradas (${repos.filter(r => r.enabled).length} ativas). Adicionar, ativar e remover fica na <b>Store → Fontes</b>.` }),
     store: () => sec('store', 'Store', [`
     ${sw('hero_enabled', 'Destaque rotativo na Store', 'O banner com um jogo em destaque no topo da Store')}
@@ -213,7 +215,10 @@ async function renderSettings(fresh) {
     <p class="mut" style="margin-top:12px;font-size:11.5px">Ícones: Tabler, Phosphor e Pixelarticons (licença MIT). Fontes: Outfit e Manrope (SIL Open Font License).</p>
   </div>`,
   };
-  const buildBody = tab => tab === 'custom' ? customHtml(S.custom || {}) : ((TABS.find(t => t[0] === tab) || TABS[0])[3] || []).map(id => SEC[id] ? SEC[id]() : '').join('');
+  const APP_SUBS = [['visual', 'Visual'], ['temas', 'Temas']];
+  const appSub = S.tab.settingsSub === 'temas' ? 'temas' : 'visual';
+  const subBar = `<div class="subtabs" role="tablist" aria-label="Subseções de Aparência">${APP_SUBS.map(([id, n]) => `<button class="${appSub === id ? 'on' : ''}" role="tab" aria-selected="${appSub === id}" onclick="settingsSub('${id}')">${n}</button>`).join('')}</div>`;
+  const buildBody = tab => tab === 'custom' ? customHtml(S.custom || {}) : tab === 'appearance' ? subBar + (appSub === 'temas' ? ['tema'] : ((TABS.find(t => t[0] === 'appearance') || [])[3] || []).filter(id => id !== 'tema')).map(id => SEC[id] ? SEC[id]() : '').join('') : ((TABS.find(t => t[0] === tab) || TABS[0])[3] || []).map(id => SEC[id] ? SEC[id]() : '').join('');
   S._settingsBody = buildBody;
   const body = buildBody(tab);
   const tabBtn = ([id, n, ic]) => `<button class="${tab === id ? 'on' : ''}" data-tab="${id}" onclick="settingsTab('${id}')">${I[ic] || ''}<span>${n}</span></button>`;
@@ -231,7 +236,7 @@ async function renderSettings(fresh) {
     return;
   }
   S._setBodyHtml = body;
-  $('#view').innerHTML = `<div class="h1 seth"><button class="setback" onclick="settingsBack()" title="Voltar (Esc)" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><h2>Ajustes</h2><span title="${esc(c.root)}">${esc(c.root)}</span></div>
+  $('#view').innerHTML = `<div class="h1 seth"><button class="setback" onclick="settingsBack()" title="Voltar (Esc)" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><h2>Configurações</h2><span title="${esc(c.root)}">${esc(c.root)}</span></div>
     ${restartBanner()}<div class="setwrap">${asideHtml}
     <div class="settings" id="setBody" data-tab="${tab}">${body}</div></div>`;
   settingsToc();
@@ -251,7 +256,7 @@ function toggleAdv() {
 }
 const TAB_KEYS = {
   general: ['start_menu', 'file_assoc', 'win_notify', 'tray_enabled', 'tray_sleep', 'close_action', 'hotkey_enabled', 'popups', 'notify_sound', 'ui_sounds', 'ui_sounds_level', 'keymap'],
-  appearance: ['appearance_preset', 'fx_scanlines', 'fx_grain', 'card_radius', 'focus_ring', 'accent_from_cover', 'cover_accent_intensity', 'cover_accent_contrast', 'sofa_zoom', 'app_zoom', 'theme', 'theme_mode', 'face', 'accent', 'glass_alpha', 'theme_schedule', 'theme_light_from', 'theme_light_to', 'frameless', 'status_position', 'clock', 'layout', 'nav', 'nav_hidden', 'nav_order', 'rail_icons', 'ui_scale', 'card_size', 'density', 'acrylic', 'animations', 'glass', 'reduce_motion', 'parallax', 'high_contrast'], 
+  appearance: ['nav_style', 'fx_scanlines', 'fx_grain', 'card_radius', 'focus_ring', 'accent_from_cover', 'cover_accent_intensity', 'cover_accent_contrast', 'sofa_zoom', 'app_zoom', 'theme', 'theme_mode', 'face', 'accent', 'glass_alpha', 'theme_schedule', 'theme_light_from', 'theme_light_to', 'frameless', 'status_position', 'clock', 'layout', 'nav', 'nav_hidden', 'nav_order', 'rail_icons', 'ui_scale', 'card_size', 'density', 'acrylic', 'animations', 'glass', 'reduce_motion', 'parallax', 'high_contrast'], 
   library: ['home_spot', 'fav_first', 'game_backdrop', 'backdrop_blur', 'backdrop_dim', 'cover_slideshow', 'cover_slideshow_secs', 'view_mode', 'group_by', 'card_ribbons', 'card_origin', 'card_playtime', 'detail_art', 'auto_metadata', 'web_covers', 'auto_rename', 'watch_dirs', 'auto_scan_dirs'],
   play: ['discord_enabled', 'after_launch', 'launch_splash', 'pause_downloads_playing', 'nav_hide_playing', 'crash_watch', 'crash_mute', 'save_auto_backup', 'emu_no_ask', 'gamepad_enabled', 'gamepad_speed'],
   store: ['hero_enabled', 'store_hide_installed', 'store_auto_refresh', 'store_notify_new', 'taskbar_progress', 'keep_archive', 'concurrent_downloads', 'dl_max_down', 'dl_schedule', 'dl_from', 'dl_to', 'shortcut_ask', 'repack_auto_open', 'torrent_max_down', 'torrent_max_up', 'torrent_seed_after'],
@@ -379,7 +384,7 @@ function themeEdit(id) {
     const sc = document.getElementById('tvScheme'); if (sc) data.scheme = sc.value;
     const r = await api.post('/api/theme/save', data); if (r.error) return toast('err', 'Não foi possível concluir', r.error);
     S.themes = await api.get('/api/themes/full'); if (S.config.theme === id) reloadTheme(); renderSettings(true);
-    appearanceStudioThemesChanged(); toast('ok', 'Tema salvo', name);
+    toast('ok', 'Tema salvo', name);
   } });
 }
 async function themeImport() {
@@ -391,10 +396,10 @@ function themeDeleteAll() {
   modal({ title: `Apagar os ${ids.length} temas importados?`, text: 'As pastas deles em themes serão removidas. Os temas Escuro e Claro continuam. É possível importar de novo depois.', ok: 'Apagar todos', danger: true, onOk: async () => {
     for (const id of ids) await api.post('/api/theme/delete', { id });
     S.config = await api.get('/api/config');
-    S.themes = await api.get('/api/themes/full'); reloadTheme(true); renderSettings(true); appearanceStudioThemesChanged(ids); toast('ok', 'Temas apagados', pl(ids.length, 'tema', 'temas'));
+    S.themes = await api.get('/api/themes/full'); reloadTheme(true); renderSettings(true); toast('ok', 'Temas apagados', pl(ids.length, 'tema', 'temas'));
   } });
 }
 function themeDelete(id, name) { modal({ title: `Apagar o estilo \"${name}\"?`, text: 'A pasta dele em themes será removida. É possível importar de novo depois.', ok: 'Apagar', danger: true, onOk: async () => {
   const r = await api.post('/api/theme/delete', { id }); if (r.error) return toast('err', 'Não foi possível concluir', r.error);
-  S.config = await api.get('/api/config'); S.themes = await api.get('/api/themes/full'); reloadTheme(true); renderSettings(true); appearanceStudioThemesChanged([id]); toast('ok', 'Tema apagado', name);
+  S.config = await api.get('/api/config'); S.themes = await api.get('/api/themes/full'); reloadTheme(true); renderSettings(true); toast('ok', 'Tema apagado', name);
 } }); }

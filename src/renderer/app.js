@@ -398,6 +398,7 @@ function applyChrome() {
   applyGlass();
   applyRailIcons(); applyNavItems(); applyMotion(); applyClock();
   document.body.dataset.status = S.config.status_position === 'top' ? 'top' : 'bottom';
+  document.body.dataset.navstyle = S.config.nav_style === 'float' ? 'float' : 'classic';
   const lay0 = themeLay(), lay = lay0 === 'float' ? 'rail' : lay0 === 'sfloat' ? 'side' : lay0; document.body.classList.toggle('rfloat', lay0 === 'float' || lay0 === 'sfloat'); delete document.body.dataset.layout; document.body.dataset.nav = lay === 'bottom' ? 'bottom' : 'side';
   if (lay === 'top' || lay === 'rail') document.body.dataset.layout = lay;
   const qb = $('#qbox'), sp = lay === 'side' ? 'rail' : lay === 'top' ? 'nav' : 'top'; if (qb) { const host = sp === 'top' ? $('#brandBtn').parentElement : $('#rail'); if (qb.parentElement !== host || (sp === 'nav') !== (qb.nextElementSibling === $('#railBot'))) { if (sp === 'rail') $('#rail .brandrow').after(qb); else if (sp === 'nav') $('#railBot').before(qb); else $('#brandBtn').after(qb); } document.body.dataset.search = sp; } document.body.dataset.navLabels = '1';
@@ -438,7 +439,7 @@ function appMenuItems() {
       { label: 'Pasta do launcher', icon: 'folder', fn: () => openPath(S.config.root || '.') }, { label: 'games' + SEP() + ' (jogos instalados)', icon: 'folder', fn: () => openPath(S.config.games_dir || 'games') },
       { label: 'downloads\\', icon: 'folder', fn: () => openPath('downloads') }, { label: 'themes\\', icon: 'folder', fn: () => openPath('themes') }, { label: DL() + SEP() + ' (config, biblioteca, fontes)', icon: 'folder', fn: () => openPath('data') }, { label: 'Log (ludrix.log)', icon: 'doc', fn: () => openPath('data/ludrix.log') }] },
     { sep: true },
-    { label: 'Ajustes', icon: 'cog', fn: set('general') },
+    { label: 'Configurações', icon: 'cog', fn: set('general') },
     { label: 'Sobre o Ludrix', icon: 'info', fn: () => { S._settingsJump = 'Sobre'; set('system')(); } },
   ];
   if (S.config.native) items.push({ sep: true }, { label: 'Esconder na bandeja', icon: 'tray', fn: () => winCmd('hide') }, { label: 'Sair do launcher', icon: 'power', danger: true, fn: () => winCmd('quit') });
@@ -449,8 +450,8 @@ function palActions() {
   const out = [];
   const walk = (items, path) => { for (const it of items) { if (it.sep || !it.label) continue; if (it.sub) walk(it.sub, path.concat(it.label)); else if (it.fn && !it.disabled) out.push({ kind: 'act', label: it.label.replace(/…$/, ''), path: path.join(' › '), icon: it.icon || 'dots', danger: !!it.danger, fn: it.fn }); } };
   walk(appMenuItems(), []);
-  for (const [id, name] of (S._settingsTabs || []).map(t => [t[0], t[1]])) out.push({ kind: 'act', label: name, path: 'Ajustes', icon: 'cog', fn: () => openSettings(id) });
-  out.push({ kind: 'act', label: 'Testar controle', path: 'Ajustes › Controle', icon: 'gamepad', fn: () => gpTester() });
+  for (const [id, name] of (S._settingsTabs || []).map(t => [t[0], t[1]])) out.push({ kind: 'act', label: name, path: 'Configurações', icon: 'cog', fn: () => openSettings(id) });
+  out.push({ kind: 'act', label: 'Testar controle', path: 'Configurações › Controle', icon: 'gamepad', fn: () => gpTester() });
   out.push({ kind: 'act', label: S.config.reduce_motion ? 'Ligar animações' : 'Reduzir movimento', path: 'Aparência', icon: 'spark', fn: () => setCfg({ reduce_motion: !S.config.reduce_motion }) });
   out.push({ kind: 'act', label: 'Checar atualizações', path: 'Sistema', icon: 'refresh', fn: () => checkUpdates() });
   return out;
@@ -641,7 +642,7 @@ async function loadCatalog(refresh) {
   if (!S.config.welcome_done && !S._welcomed) { S._welcomed = true; setTimeout(firstRun, 400); }
   if (S.config.welcome_done && S.config.version && S.config.seen_version !== S.config.version && !S._verTold) { S._verTold = true; const prev = S.config.seen_version; api.post('/api/config', { seen_version: S.config.version }, { quiet: true }); S.config.seen_version = S.config.version; if (prev) setTimeout(() => toast('ok', `Atualizado para ${S.config.version}`, 'Veja o que mudou nesta versão.', [{ label: 'Ver novidades', fn: whatsNew }, { label: 'Depois', fn: () => {} }]), 1200); }
   if (S.config.safe_mode && !S._safeTold) { S._safeTold = true; setTimeout(safeModeNotice, 1200); }
-  if (S.config.rolled_back && !S._rbTold) { S._rbTold = true; const rb = S.config.rolled_back; setTimeout(() => toast('warn', `Voltei para a versão ${rb.to || 'anterior'}`, `A atualização ${rb.from || ''} não conseguiu abrir duas vezes seguidas, então a versão anterior foi restaurada sozinha. Você pode tentar atualizar de novo em Ajustes › Atualizações.`, [{ label: 'Entendi', fn: () => {} }]), 1500); }
+  if (S.config.rolled_back && !S._rbTold) { S._rbTold = true; const rb = S.config.rolled_back; setTimeout(() => toast('warn', `Voltei para a versão ${rb.to || 'anterior'}`, `A atualização ${rb.from || ''} não conseguiu abrir duas vezes seguidas, então a versão anterior foi restaurada sozinha. Você pode tentar atualizar de novo em Configurações › Atualizações.`, [{ label: 'Entendi', fn: () => {} }]), 1500); }
   if (!S._updBoot) { S._updBoot = true; setTimeout(() => loadUpdates(false), 2500); }
   if (S.config.welcome_done && S.config.warn_missing !== false && !S._missTold) { S._missTold = true; const nb = S.games.filter(FLAG_TEST.broken).length; if (nb) setTimeout(() => toast('warn', `${pl(nb, 'jogo', 'jogos')} com arquivo não encontrado`, 'O executável ou a ROM não está mais onde estava.', [{ label: 'Ver quais', fn: () => flagOnly('broken') }, { label: 'Verificar jogos', fn: () => libraryCheck() }, { label: 'Depois', fn: () => {} }]), 1800); }
   if (d.sites_loading) { clearTimeout(S._siteT); S._siteT = setTimeout(quietCatalogRefresh, 8000); }
@@ -702,7 +703,7 @@ function renderView() {
   qfabSync();
   closeCtx();
   { const v = $('#view'); if (v) v.classList.toggle('scrolled', v.scrollTop > 6); }
-  setCrumb(S.view === 'settings' ? 'Ajustes' : S.view === 'downloads' ? 'Fila' : (NAV_ITEMS.find(x => x[0] === S.view) || [])[1] || 'Biblioteca');
+  setCrumb(S.view === 'settings' ? 'Configurações' : S.view === 'downloads' ? 'Fila' : (NAV_ITEMS.find(x => x[0] === S.view) || [])[1] || 'Biblioteca');
   const grid = ['home', 'store'].includes(S.view) && !(S.view === 'store' && S.tab.store === 'sources');
   applyQPlaceholder();
   $('#helppop').classList.remove('on');
@@ -851,10 +852,14 @@ ${filterBtn()}
   const pin = fpOn(), oldP = $('#fpanel'), pst = oldP ? oldP.scrollTop : 0;
   const pk = S.view === 'home' && S.panelKey && S.byKey[S.panelKey] ? S.panelKey : '';
   if (!pk) S.panelKey = '';
+  const vst = $('#view').scrollTop, vsh = $('#view').scrollHeight;
   $('#view').innerHTML = pin || pk ? `<div class="libwrap${pk ? ' pw' : ''}${pin && pk ? ' fp' : ''}"><div class="libmain">${h}</div>${pin ? fpanelHtml() : ''}${pk ? gpanelHtml(pk) : ''}</div>` : h;
   if (pk) gpanelFill(pk);
   if (pin && pst) { const np = $('#fpanel'); if (np) np.scrollTop = pst; }
+  { const lk = $('#view .libwrap'); if (lk) lk.style.minHeight = vsh + 'px'; }
   if (list.length) fillGrid(list);
+  $('#view').scrollTop = vst;
+  requestAnimationFrame(() => { const lk = $('#view .libwrap'); if (lk) lk.style.minHeight = ''; $('#view').scrollTop = vst; });
   if (S.hero.length && $('#hero')) showHero(S.heroIdx);
   if (S.view === 'home' && (S._focusKey || vidroFace())) gameFocus(null);
   if (S.view === 'home' && S.config.cover_slideshow && !ssT && !(S._focusKey && S.config.game_backdrop)) slideshowStart();
@@ -1466,7 +1471,7 @@ function dlWindowNote() {
   const mins = x => { const [h, m] = String(x || '').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
   const f = mins(c.dl_from || '23:00'), t = mins(c.dl_to || '07:00'); if (f === t) return '';
   const d = new Date(), n = d.getHours() * 60 + d.getMinutes(), inside = f < t ? (n >= f && n < t) : (n >= f || n < t);
-  return inside ? '' : `Fora do horário de download (${c.dl_from || '23:00'}–${c.dl_to || '07:00'}): fica esperando na Fila. Ajustes › Store e downloads.`;
+  return inside ? '' : `Fora do horário de download (${c.dl_from || '23:00'}–${c.dl_to || '07:00'}): fica esperando na Fila. Configurações › Store e downloads.`;
 }
 async function installNow(key, torrent, picked, where) {
   picked = picked || [...document.querySelectorAll('.files input:checked')].map(i => i.value);
@@ -1492,7 +1497,7 @@ async function play(key, after, emulator, force) {
   if (r.missing) return missingDialog(key, r);
   if (r.running) return toast('warn', 'Já está aberto', (S.byKey[key] || {}).title || '', [{ label: 'Encerrar o jogo', fn: () => stopGame(key) }, { label: 'OK', fn: () => {} }]);
   if (r.need_mc_launcher) return mcNeedLauncher(r); if (r.mc_missing === 'bedrock') return mcNeedBedrock(r);
-  if (r.choose_emulator) { return chooseEmulator(key, r.choose_emulator, r.default, r.missing_default); } if (r.error === 'emu_missing') { modal({ title: 'Emulador necessário', text: r.message, ok: 'Ir para Emuladores', cancel: 'Não fazer nada', onOk: () => setView('emulation') }); } else if (r.error === 'needs_setup') { modal({ title: 'Falta configurar o emulador', text: r.message, ok: 'Abrir guia', cancel: 'Não fazer nada', onOk: () => emuGuide(r.system, () => {}), buttons: [{ label: 'Abrir mesmo assim', fn: () => play(key, after, emulator, true) }] }); } else if (r.error && r.linux_runner) { modal({ title: 'Falta um componente do sistema', text: r.error, ok: 'Ajustes', cancel: 'Fechar', onOk: () => { openSettings('play'); } }); } else if (r.error) toast('err', 'Não foi possível abrir', r.error); else if (r.preparing) { toast('info', 'Preparando o Proton', r.hint, [{ label: 'Ver fila', fn: () => setView('queue') }]); } else { toast('ok', 'Jogo aberto', r.hint || (r.tracked ? 'Contando o tempo de jogo…' : '')); S.sessions = S.sessions || {}; S.sessions[key] = { since: Date.now() / 1000 }; applyPlaying(); if (S.det && S.det.key === key) renderDetail(); pollSoon(); } }
+  if (r.choose_emulator) { return chooseEmulator(key, r.choose_emulator, r.default, r.missing_default); } if (r.error === 'emu_missing') { modal({ title: 'Emulador necessário', text: r.message, ok: 'Ir para Emuladores', cancel: 'Não fazer nada', onOk: () => setView('emulation') }); } else if (r.error === 'needs_setup') { modal({ title: 'Falta configurar o emulador', text: r.message, ok: 'Abrir guia', cancel: 'Não fazer nada', onOk: () => emuGuide(r.system, () => {}), buttons: [{ label: 'Abrir mesmo assim', fn: () => play(key, after, emulator, true) }] }); } else if (r.error && r.linux_runner) { modal({ title: 'Falta um componente do sistema', text: r.error, ok: 'Configurações', cancel: 'Fechar', onOk: () => { openSettings('play'); } }); } else if (r.error) toast('err', 'Não foi possível abrir', r.error); else if (r.preparing) { toast('info', 'Preparando o Proton', r.hint, [{ label: 'Ver fila', fn: () => setView('queue') }]); } else { toast('ok', 'Jogo aberto', r.hint || (r.tracked ? 'Contando o tempo de jogo…' : '')); S.sessions = S.sessions || {}; S.sessions[key] = { since: Date.now() / 1000 }; applyPlaying(); if (S.det && S.det.key === key) renderDetail(); pollSoon(); } }
 
 async function linuxStatus() {
   const el = $('#lxst'); if (!el) return; const st = await api.get('/api/linux'); if (!st || !st.linux) return;
@@ -1807,7 +1812,7 @@ async function crashDialog(key, title) {
   modal({ title: `${title} fechou sozinho`, wide: true, html: `<p>${esc(why)}</p>${n > 1 ? `<p class="mut" style="font-size:12px">${n}ª vez seguida.</p>` : ''}
     <div class="sgrid">${acts.map((a, i) => `<button class="sact" onclick="$('#modal').classList.remove('on');S._crashActs[${i}][3]()">${I[a[0]] || I.cog}<div><b>${esc(a[1])}</b><small>${esc(a[2])}</small></div></button>`).join('')}</div>
     <p class="mut" style="font-size:12px;margin-top:12px">Se o jogo só abre um launcher próprio e fecha, ignore este aviso.</p>`,
-    ok: 'Fechar', noCancel: true, buttons: [{ label: 'Apagar e adicionar de novo', fn: () => confirmUninstall(key) }, { label: 'Não avisar para este jogo', fn: () => { setCfg({ crash_mute: [...new Set([...(S.config.crash_mute || []), key])] }); toast('ok', 'Combinado', `${title} não vai mais gerar este aviso. Dá para voltar em Ajustes › Jogar.`); } }] });
+    ok: 'Fechar', noCancel: true, buttons: [{ label: 'Apagar e adicionar de novo', fn: () => confirmUninstall(key) }, { label: 'Não avisar para este jogo', fn: () => { setCfg({ crash_mute: [...new Set([...(S.config.crash_mute || []), key])] }); toast('ok', 'Combinado', `${title} não vai mais gerar este aviso. Dá para voltar em Configurações › Jogar.`); } }] });
 }
 function confirmUninstall(key) { const d = (S.det && S.det.key === key) ? S.det : (S.byKey[key] || {}); const local = d.kind === 'local', rom = key.startsWith('rom:'), repoRom = d.kind === 'rom' && !rom; modal({ title: local || rom ? `Remover ${d.title} da biblioteca?` : `Remover ${d.title}?`, text: local || rom ? 'Os arquivos do jogo NÃO serão apagados — só a entrada no launcher (o tempo jogado se perde).' : repoRom ? `A ROM baixada será apagada e o jogo volta a aparecer na Store:\n${d.exe || d.dir || ''}` : `A pasta será apagada e o jogo volta a aparecer na Store:\n${d.dir || ''}`, ok: 'Remover', danger: true, onOk: async () => { await api.post('/api/uninstall', { key }); const g = S.byKey[key]; if (g) g.installed = false; if (local || rom) toast('', 'Removido da biblioteca', d.title, [{ label: 'Desfazer', fn: undoRemove }, { label: 'OK', fn: () => {} }]); else toast('', 'Removido', d.title); closeDetail(); await loadCatalog(false); } }); }
 async function calcSize(key, el) { if (el) el.textContent = 'Calculando…'; const r = await api.post('/api/game/size', { key }); if (r.error) { if (el) el.textContent = r.error; return; } const g = S.byKey[key]; if (g) g.size = r.size; if (el) el.outerHTML = esc(fmt(r.size)) + (r.partial ? ' <small style="color:var(--muted)">(parcial — pasta muito grande)</small>' : ` <small style="color:var(--muted)">(${pl(r.files, 'arquivo', 'arquivos')})</small>`); }
@@ -2056,7 +2061,7 @@ async function sysEmus(sid) {
   const linked = new Set(s.options);
   const row = em => `<label class="impg ${em.id === s.emulator ? 'dup' : ''}" style="cursor:default"><input type="radio" name="sysDef" value="${em.id}" ${em.id === s.emulator ? 'checked' : ''} onchange="api.post('/api/emulator/select',{system:'${sid}',id:this.value})"><div class="t"><b>${esc(em.title)}${em.custom ? ' <span class="pill" style="font-size:10px;padding:1px 6px">meu</span>' : ''}</b><small>${em.installed ? esc(em.exe_path) : 'não instalado'}</small></div>${em.installed ? '<span class="pill ok">instalado</span>' : `${em.source !== 'manual' ? `<button class="btn s xs" onclick="installEmu('${em.id}')">${I.dl} Instalar</button>` : ''}<button class="btn s xs" title="Já tenho: apontar o .exe" onclick="pointEmuExe('${em.id}','${sid}')">${I.folder} .exe</button>`}${!(e.systems[sid].emulator === em.id && !em.custom && (em.systems || []).includes(sid)) && !((em.systems || []).includes(sid)) ? `<button class="btn d xs" title="Desvincular deste console" onclick="api.post('/api/emulator/remove_system',{system:'${sid}',id:'${em.id}'}).then(()=>sysEmus('${sid}'))">${I.x}</button>` : ''}</label>`;
   const others = all.filter(em => !linked.has(em.id));
-  modal({ title: `Emuladores — ${s.name}`, wide: true, html: `<p style="color:var(--muted);font-size:12.5px;margin:0 0 8px">O marcado é o <b>padrão</b>. Se mais de um estiver instalado, na hora de jogar o Ludrix pergunta qual usar (é possível desligar isso em Ajustes → Biblioteca).</p>
+  modal({ title: `Emuladores — ${s.name}`, wide: true, html: `<p style="color:var(--muted);font-size:12.5px;margin:0 0 8px">O marcado é o <b>padrão</b>. Se mais de um estiver instalado, na hora de jogar o Ludrix pergunta qual usar (é possível desligar isso em Configurações → Biblioteca).</p>
     <div class="implist" style="max-height:40vh">${s.options.map(id => e.emulators[id]).filter(Boolean).map(row).join('')}</div>
     ${others.length ? `<div class="mrow" style="margin-top:10px"><select class="mi" id="seAdd">${others.map(em => `<option value="${em.id}">${esc(em.title)}${em.installed ? '' : ' (não instalado)'}</option>`).join('')}</select><button class="btn s sm" onclick="api.post('/api/emulator/add_system',{system:'${sid}',id:$('#seAdd').value}).then(()=>sysEmus('${sid}'))">+ Vincular</button><button class="btn s sm" onclick="$('#modal').classList.remove('on');addCustomEmu()">+ Meu .exe</button></div>` : ''}`,
     ok: 'Fechar', noCancel: true, onOk: () => renderEmulation() });
@@ -2201,15 +2206,25 @@ async function qAct(action, key) {
 }
 
 function themesHtml(c) {
+  const cur = c.face || DEFAULT_FACE, th = c.theme || 'system', isFile = String(th).startsWith('file:');
+  const faces = (S.faces || []).map(f => `<button class="tcard tface${!isFile && cur === f.id ? ' on' : ''}" onclick="pickFace(${jsq(f.id)})" title="${esc(f.description || '')}"><img class="pv" src="/api/theme/${enc(f.id)}/preview" alt="" loading="lazy"><span>${esc(f.name)}</span></button>`).join('');
+  const imported = (S.themes || []).filter(t => t.id && t.id.startsWith('file:'));
+  const themeCards = imported.map(t => `<button class="tcard ttheme${th === t.id ? ' on' : ''}" data-theme="${esc(t.id)}" onclick="pickTheme(${jsq(t.id)})" title="Clique para aplicar. Clique com o botão direito para editar, exportar ou apagar"><span class="tsw" style="${themeSwatch(t)}"></span><span>${esc(t.name || t.id)}</span></button>`).join('');
+  const modeSeg = `<div class="seg tmode">${[['system', 'Sistema'], ['dark', 'Escuro'], ['light', 'Claro']].map(([v, l]) => `<button class="${(isFile ? (c.theme_mode || 'system') : (th === 'system' ? 'system' : th)) === v ? 'on' : ''}" onclick="${isFile ? `setCfg({theme_mode:'${v}'})` : `setCfg({theme:'${v}'})`}">${l}</button>`).join('')}</div>`;
   return `
-  <div class="sec"><h3>Tema</h3>
-    <div class="frow"><div class="l"><b>Estúdio de Aparência</b><span>Pré-visualize faces, temas e presets sem gravar; confirme quando estiver pronto. As escolhas são salvas neste dispositivo. Preset atual: <b style="display:inline">${esc(appearancePresetTitle(c.appearance_preset || 'custom'))}</b></span></div><button class="btn p sm" onclick="appearanceStudio()">${I.spark} Abrir estúdio</button></div>
-    <div class="frow"><div class="l"><b>Claro ou escuro</b><span><b style="display:inline;font-size:12px">Sistema</b> acompanha o ${OSN()}</span></div>
-      ${(c.theme || 'system').startsWith('file:') ? cfgSel('theme_mode', [['system', 'Sistema'], ['dark', 'Escuro'], ['light', 'Claro']], c.theme_mode || 'system') : cfgSel('theme', [['system', 'Sistema'], ['dark', 'Escuro'], ['light', 'Claro']], c.theme || 'system')}</div>
+  <div class="sec tsec"><h3>Estilo do Ludrix</h3><p>Escolha a cara do launcher. A prévia mostra como a biblioteca fica em cada uma.</p>
+    <div class="tgrid">${faces || '<span class="mut">Carregando estilos…</span>'}</div></div>
+  <div class="sec tsec"><h3>Claro ou escuro</h3><p>Vale para o estilo escolhido. <b>Sistema</b> acompanha o ${OSN()}.</p>
+    <div class="frow"><div class="l"><b>Modo</b><span>${isFile ? 'Modo do tema importado' : 'Modo do estilo atual'}</span></div>${modeSeg}</div>
     ${modeIsSystem() ? `<div class="frow"><div class="l"><b>Quando "Sistema"</b><span>Seguir o ${OSN()} troca junto com o modo claro/escuro dele; por horário usa as horas abaixo</span></div>
       ${cfgSel('theme_schedule', [[false, 'Seguir o ' + OSN()], [true, 'Por horário']], !!c.theme_schedule)}${c.theme_schedule ? `<span class="mut">claro das</span><input class="mi" style="width:70px" value="${esc(c.theme_light_from || '07:00')}" onchange="setCfg({theme_light_from:this.value})"><span class="mut">às</span><input class="mi" style="width:70px" value="${esc(c.theme_light_to || '19:00')}" onchange="setCfg({theme_light_to:this.value})">` : ''}</div>` : ''}
+  </div>
+  <div class="sec tsec"><h3>Temas importados</h3><p>Temas <code>.lxtheme</code> de terceiros. Importe, exporte, edite ou apague quando quiser.</p>
+    <div class="tgrid">${themeCards || '<span class="mut">Nenhum tema importado ainda.</span>'}</div>
+    <div class="tactions"><button class="btn p sm" onclick="themeImport()">${I.plus || ''} Importar tema</button>${imported.length ? `<button class="btn s sm" onclick="themeDeleteAll()">Apagar os ${imported.length} importados</button>` : ''}</div>
   </div>`;
 }
+
 function themeSwatch(t) {
   if (t.swatch) { const light = document.documentElement.dataset.light === '1', sw = t.swatch[light ? 'light' : 'dark'] || t.swatch.dark; if (Array.isArray(sw) && sw.length >= 2) return themeSwatch({ vars: { bg: sw[0], card: sw[1] }, accent: t.accent }); }
   const v = t.vars || {}, bg = toHex(v.bg) || (t.scheme === 'light' ? '#f4f4f6' : '#141418'), card = toHex(v.card) || toHex(v.bg2) || (t.scheme === 'light' ? '#ffffff' : '#1e1e23'), acc = toHex(v.accent) || toHex(t.accent) || '#6b93d6';
@@ -2219,7 +2234,8 @@ function themeSwatch(t) {
 function selHtml(opts, cur, on, cls) { return `<select class="sel ${cls || ''}" onchange="${on}">${opts.map(([v, l]) => `<option value="${esc(JSON.stringify(v))}" ${v === cur ? 'selected' : ''}>${esc(String(l))}</option>`).join('')}</select>`; }
 function cfgSel(key, opts, cur, after) { return selHtml(opts, cur, `setCfg({${key}:JSON.parse(this.value)})${after || ''}`); }
 function settingsTab(id, jump) { S.tab.settings = id; if (jump) S._settingsJump = jump; renderSettings(); }
-/** Abre Ajustes já na aba certa (uma renderização só, sem passar pela aba anterior). */
+function settingsSub(id) { S.tab.settingsSub = id === 'temas' ? 'temas' : 'visual'; renderSettings(); }
+/** Abre Configurações já na aba certa (uma renderização só, sem passar pela aba anterior). */
 function settingsBack() { const to = S._settingsFrom && S._settingsFrom !== 'settings' ? S._settingsFrom : 'home'; S._settingsFrom = null; setView(to); }
 function openSettings(tab, jump) { S.tab.settings = tab; if (jump) S._settingsJump = jump; if (S.view !== 'settings') return setView('settings'); renderSettings(true); }
 async function cset(patch) { const r = await api.post('/api/custom/set', patch); if (r.error) return toast('err', 'Personalizar', r.error); S.custom = r; applyCustom(); if (S.view === 'settings' && S.tab.settings === 'custom') renderSettings(); }
@@ -2302,8 +2318,6 @@ function autoScale() { const z = (S.config?.app_zoom || 100) / 100; const r = Ma
 function applyScale() { const s = (S.config.ui_scale || autoScale()) * (document.body.classList.contains('sofa') ? (S.config.sofa_zoom || 1.15) : 1); document.documentElement.style.setProperty('--scale', s); document.documentElement.style.fontSize = (13 * s) + 'px'; document.body.classList.toggle('compact', (S.config.density || 'normal') === 'compact'); document.body.classList.toggle('noglass', S.config.glass === false); }
 let rzT = 0; window.addEventListener('resize', () => { if (S.config.ui_scale) return; cancelAnimationFrame(rzT); rzT = requestAnimationFrame(() => { const s = autoScale(); if (String(s) !== document.documentElement.style.getPropertyValue('--scale')) applyScale(); }); });
 async function setCfg(patch) {
-  if (!Object.prototype.hasOwnProperty.call(patch || {}, 'appearance_preset') && Object.keys(patch || {}).some(k => APPEARANCE_CONFIG_KEYS.has(k)))
-    patch = { ...patch, appearance_preset: 'custom' };
   const r = await api.post('/api/config', patch);
   if (r && !r.error) {
     S.config = r; api.emit('config', patch);
@@ -2315,7 +2329,7 @@ async function setCfg(patch) {
     if ('game_backdrop' in patch || 'backdrop_blur' in patch || 'backdrop_dim' in patch || 'accent_from_cover' in patch || 'cover_accent_intensity' in patch || 'cover_accent_contrast' in patch || 'cover_slideshow' in patch || 'cover_slideshow_secs' in patch) gameFocus(S._focusKey || S.stageKey || null);
     if ('nav_hide_playing' in patch) applyPlaying();
     if ('nav_hidden' in patch || 'nav_order' in patch) applyNavItems();
-    if ('nav_layout' in patch) { applyChrome(); renderView(); }
+    if ('nav_layout' in patch || 'nav_style' in patch) { applyChrome(); renderView(); }
     if ('watch_dirs' in patch) api.post('/api/dirs/watch', {});
     if ('reduce_motion' in patch || 'detail_art' in patch || 'high_contrast' in patch || 'settings_adv' in patch) applyMotion();
     if ('clock' in patch) applyClock();
@@ -2489,7 +2503,7 @@ async function exportLibrary(fmt, keys) {
 async function handleEvent(ev) {
   if (ev.type === 'flash_cover') { if (S.view === 'flash') { const c = document.querySelector(`.fcard[data-fid="${CSS.escape(ev.id)}"] .fart`); if (c && !c.querySelector('img')) c.insertAdjacentHTML('afterbegin', `<img src="/flash/cover/${esc(ev.id)}?t=${Date.now()}" onload="this.classList.add('ld')" onerror="this.remove()">`); } return; }
   if (ev.type === 'updates_state') { if (S.view === 'settings' && S.tab.settings === 'system') loadUpdates(); return; }
-  if (ev.type === 'update_available') { toast('info', 'Tem atualização nova', 'Versão ' + ev.version + (ev.rev ? ' (correção ' + ev.rev + ')' : '') + ' — veja em Ajustes › Sistema › Atualizações', [{ label: 'Abrir', fn: () => { openSettings('system', 'Atualizações'); } }]); return; }
+  if (ev.type === 'update_available') { toast('info', 'Tem atualização nova', 'Versão ' + ev.version + (ev.rev ? ' (correção ' + ev.rev + ')' : '') + ' — veja em Configurações › Sistema › Atualizações', [{ label: 'Abrir', fn: () => { openSettings('system', 'Atualizações'); } }]); return; }
   if (ev.type === 'after_queue') { afterQueueSync({ action: ev.action, at: ev.at }); return; }
   if (ev.type === 'done') {
     if (ev.kind === 'update') { toast('ok', 'Atualização baixada', 'Pronta para aplicar', [{ label: 'Ver', fn: () => { openSettings('system', 'Atualizações'); } }]); S.upd = null; if (S.view === 'settings' && S.tab.settings === 'system') loadUpdates(false); return; }
@@ -3041,9 +3055,9 @@ const W_STEPS = [
   { art: 'store', t: 'Store', d: 'Adicione fontes de jogos (sites, coleções do archive.org, listas .json). A Store mostra o que elas oferecem; baixou, o jogo entra na biblioteca sozinho — com capa e descrição buscadas automaticamente.' },
   { art: 'emu', t: 'Emuladores', d: 'Instale emuladores com um clique e traga suas ROMs. O Ludrix configura o caminho, guarda seus saves e abre cada jogo no emulador certo.' },
   { art: 'mods', t: 'Mods, redists e ferramentas', d: 'Ferramentas de mod e os VC++ e DirectX que os jogos pedem — tudo verificado e instalado daqui.' },
-  { art: 'console', t: 'Modo Console e controle', d: 'Um programa à parte para a TV: monitor inteiro, capas numa esteira, temas próprios. Controle, teclado ou mouse. Abra em Ajustes › Ao jogar › Modo Console (ou pelo LudrixConsole.exe).' },
-  { art: 'look', pick: true, t: 'Tema', d: 'Cada tema tem cor própria, organização da Biblioteca e versão clara e escura. Clique em um para aplicar na hora; dá para trocar depois em Ajustes › Aparência.' },
-  { art: 'hub', t: 'Pronto', d: 'Para começar, adicione um jogo que já está no PC ou ligue uma fonte na Store. Cada botão mostra uma explicação ao passar o mouse; este tour fica em Ajustes › Sistema › Sobre.', last: true },
+  { art: 'console', t: 'Modo Console e controle', d: 'Um programa à parte para a TV: monitor inteiro, capas numa esteira, temas próprios. Controle, teclado ou mouse. Abra em Configurações › Ao jogar › Modo Console (ou pelo LudrixConsole.exe).' },
+  { art: 'look', pick: true, t: 'Tema', d: 'Cada tema tem cor própria, organização da Biblioteca e versão clara e escura. Clique em um para aplicar na hora; dá para trocar depois em Configurações › Aparência.' },
+  { art: 'hub', t: 'Pronto', d: 'Para começar, adicione um jogo que já está no PC ou ligue uma fonte na Store. Cada botão mostra uma explicação ao passar o mouse; este tour fica em Configurações › Sistema › Sobre.', last: true },
 ];
 function firstRun() {
   if (S.config.bootstrap_done) return setupWizard();
@@ -3071,7 +3085,7 @@ function setupWizard(from = 0) {
 }
 function setupRender() {
   const st = SETUP_STEPS[SW_I], c = S.config;
-  $('#swSteps').innerHTML = `<div class="slogo">${logoSvg()}<b>LudrixHub</b></div>` + SETUP_STEPS.map((x, i) => `<div class="sstep ${i === SW_I ? 'on' : i < SW_I ? 'ok' : ''}" onclick="SW_I=${i};setupRender()"><i>${i < SW_I ? I.check : i + 1}</i><span>${x.t}</span></div>`).join('') + `<small>Tudo isso pode ser mudado depois em Ajustes.</small>`;
+  $('#swSteps').innerHTML = `<div class="slogo">${logoSvg()}<b>LudrixHub</b></div>` + SETUP_STEPS.map((x, i) => `<div class="sstep ${i === SW_I ? 'on' : i < SW_I ? 'ok' : ''}" onclick="SW_I=${i};setupRender()"><i>${i < SW_I ? I.check : i + 1}</i><span>${x.t}</span></div>`).join('') + `<small>Tudo isso pode ser mudado depois em Configurações.</small>`;
   let h = '';
   if (st.id === 'hello') h = `<div class="shero">${logoSvg()}</div><h2>Bem-vindo ao LudrixHub</h2><p class="lead">Um lugar só para os seus jogos: os que já estão no PC, os que você baixar das suas fontes e os de console emulados — com capa, tempo jogado e tudo organizado.</p>
     <div class="sgrid">${[[I.grid, 'Biblioteca', 'Seus jogos com capa grande, favoritos e tempo jogado.'], [I.dl, 'Store', 'Baixe das fontes que você adicionar; o jogo entra na biblioteca sozinho.'], [I.gamepad, 'Emuladores', 'Consoles antigos com emulador instalado em um clique.'], [I.layout, 'Modo Console', 'Tela cheia para a TV, com controle, teclado ou mouse.']].map(([ic, t, d]) => `<div class="scard2">${ic}<b>${t}</b><span>${d}</span></div>`).join('')}</div>
@@ -3081,11 +3095,11 @@ function setupRender() {
     <div class="shint"><b>Dica</b> A pasta padrão fica junto do launcher, em <span class="code">games${SEP()}</span>. Jogos que você já tem instalados não são movidos — eles só entram na biblioteca.</div>
     <div class="sdisks" id="swDisks">${setupDisksHtml()}</div>`;
   else if (st.id === 'look') h = `<h2>Tema</h2><p class="lead">Cada tema muda cor, formas e a organização da Biblioteca. Clique em um para aplicar na hora.</p>${welcomePicker()}`;
-  else if (st.id === 'play') { const cur = c.after_launch || 'ask'; h = `<h2>Ao abrir um jogo</h2><p class="lead">Vale para todo jogo aberto pelo launcher. Dá para trocar em Ajustes › Ao jogar.</p>
+  else if (st.id === 'play') { const cur = c.after_launch || 'ask'; h = `<h2>Ao abrir um jogo</h2><p class="lead">Vale para todo jogo aberto pelo launcher. Dá para trocar em Configurações › Ao jogar.</p>
     <div class="sopts">${[['ask', I.help, 'Perguntar sempre', 'Antes de abrir, mostra as três opções abaixo (com "lembrar").'], ['minimize', I.tray, 'Minimizar para a bandeja', 'Some da barra de tarefas e volta quando o jogo fechar. Conta o tempo jogado.'], ['none', I.play, 'Só abrir o jogo', 'O launcher continua aberto normalmente.'], ['close', I.power, 'Fechar o launcher', 'Sai da memória por completo; o tempo da sessão não é contado.']].map(([v, ic, t, d]) => `<button class="sopt ${cur === v ? 'on' : ''}" onclick="setCfg({after_launch:'${v}'}).then(setupRender)">${ic}<div><b>${t}</b><span>${d}</span></div></button>`).join('')}</div>`; }
   else h = `<div class="shero">${I.check}</div><h2>Pronto</h2><p class="lead">Três formas de adicionar jogos à biblioteca:</p>
     <div class="sgrid acts">${[['addLocal()', I.plus, 'Adicionar um jogo que já tenho', 'Aponte o .exe ou a pasta; capa e descrição vêm sozinhas.'], ["setView('store')", I.dl, 'Ligar uma fonte na Store', 'Cole o link de um pacote .json ou de uma coleção do archive.org.'], ["setView('emulation')", I.gamepad, 'Instalar um emulador', 'PS1, PS2, GameCube, Wii e mais — com um clique.']].map(([fn, ic, t, d]) => `<button class="scard2" onclick="setupDone();${esc(fn)}">${ic}<b>${t}</b><span>${d}</span></button>`).join('')}</div>
-    <p class="mut">Cada botão mostra uma explicação ao passar o mouse; em cada aba há "Precisa de ajuda?". O tour completo fica em Ajustes › Sistema › Sobre.</p>`;
+    <p class="mut">Cada botão mostra uma explicação ao passar o mouse; em cada aba há "Precisa de ajuda?". O tour completo fica em Configurações › Sistema › Sobre.</p>`;
   $('#swBody').innerHTML = h;
   $('#swBack').style.visibility = SW_I ? '' : 'hidden'; $('#swSkip').style.display = st.id === 'done' ? 'none' : '';
   $('#swNext').textContent = st.id === 'done' ? 'Começar a usar' : 'Continuar';
@@ -3192,7 +3206,7 @@ function askAfter(key) {
     <button onclick="askGo(${jsq(key)},'minimize')">${I.tray}<div><b>Minimizar para a bandeja</b><small>Fica no ícone perto do relógio e volta quando o jogo fechar. Conta o tempo jogado.</small></div></button>
     <button onclick="askGo(${jsq(key)},'close')">${I.power}<div><b>Fechar o launcher</b><small>Mata o launcher da memória. O tempo dessa sessão não é contado.</small></div></button>
     <button onclick="askGo(${jsq(key)},'none')">${I.play}<div><b>Só abrir o jogo</b><small>O launcher continua aberto normalmente.</small></div></button></div>
-    <label class="remember"><input type="checkbox" id="askRem"> Lembrar minha escolha (é possível mudar em Ajustes)</label>` });
+    <label class="remember"><input type="checkbox" id="askRem"> Lembrar minha escolha (é possível mudar em Configurações)</label>` });
   setTimeout(() => gpFocusFirst('.askrow button'), 50);
 }
 async function askGo(key, after) { const rem = $('#askRem')?.checked; $('#modal').classList.remove('on'); if (rem) await setCfg({ after_launch: after }); play(key, after); }
@@ -3202,7 +3216,7 @@ window.onCloseAsk = function () {
   modal({ title: 'Fechar o Ludrix?', text: 'O que fazer quando você clicar no X?', noOk: true, cancel: 'Não fazer nada', html: `<div class="askrow">
     <button onclick="closeGo('tray')">${I.tray}<div><b>Esconder na bandeja</b><small>Some da barra de tarefas e fica no ícone perto do relógio. Um clique nele traz o launcher de volta.</small></div></button>
     <button onclick="closeGo('quit')">${I.power}<div><b>Fechar o launcher</b><small>Sai por completo, inclusive da bandeja.</small></div></button></div>
-    <label class="remember"><input type="checkbox" id="closeRem" checked> Lembrar minha escolha (é possível mudar em Ajustes)</label>` });
+    <label class="remember"><input type="checkbox" id="closeRem" checked> Lembrar minha escolha (é possível mudar em Configurações)</label>` });
   setTimeout(() => gpFocusFirst('.askrow button'), 50);
 };
 async function closeGo(what) { const rem = $('#closeRem')?.checked; $('#modal').classList.remove('on'); if (rem) await setCfg({ close_action: what }); winCmd(what === 'tray' ? 'hide' : 'quit'); }
@@ -3586,7 +3600,7 @@ const HELP = {
   central: { t: 'Central Ludrix', p: 'Dependências que os jogos pedem (Visual C++, DirectX, .NET…) e o Minecraft com os launchers que você já tem.', s: ['Se um jogo fecha na hora ou reclama de .dll, instale as dependências marcadas como faltando; o pacote Clássico cobre quase tudo.', 'Em Minecraft, o Ludrix acha as edições e os launchers instalados e coloca o Minecraft na Biblioteca; Jogar abre o launcher escolhido.'] },
   flash: { t: 'Jogos rápidos', p: 'Jogos leves que abrem dentro do launcher: Flash (pelo Ruffle), HTML5 e jogos de site.', s: ['Meus jogos é o que já está pronto; Baixar mais é o acervo.', 'Clique para jogar; Esc fecha; "Tela cheia" ocupa a janela inteira.', 'Adicionar aceita .swf, .zip ou pasta com index.html e links de sites.'] },
   downloads: { t: 'Fila', p: 'Tudo o que está baixando, extraindo ou já terminou, separado por situação.', s: ['Agora: o que está baixando; Pausados: retome quando quiser; Precisam de atenção: falharam — tente de novo ou remova.', 'Pausar, retomar e cancelar ficam no próprio item.', 'Concluídos ficam no histórico até você limpar.'] },
-  settings: { t: 'Ajustes', p: 'Uma aba por assunto: comportamento (Geral), visual (Aparência e Personalizar), exibição dos jogos (Biblioteca), ao jogar (Ao jogar), fontes e downloads (Store e downloads), manutenção (Ferramentas) e máquina (Sistema).', s: ['A lista à esquerda mostra as seções da aba atual; clique para ir direto. A busca no alto acha qualquer opção e pula para ela, mesmo em outra aba.', '"Opções avançadas" mostra o que quase ninguém precisa mexer; "Redefinir esta aba" volta só aquela aba ao padrão.', 'Ajustes marcados com "reiniciar" valem depois de reabrir o Ludrix.'] },
+  settings: { t: 'Configurações', p: 'Uma aba por assunto: comportamento (Geral), visual (Aparência e Personalizar), exibição dos jogos (Biblioteca), ao jogar (Ao jogar), fontes e downloads (Store e downloads), manutenção (Ferramentas) e máquina (Sistema).', s: ['A lista à esquerda mostra as seções da aba atual; clique para ir direto. A busca no alto acha qualquer opção e pula para ela, mesmo em outra aba.', '"Opções avançadas" mostra o que quase ninguém precisa mexer; "Redefinir esta aba" volta só aquela aba ao padrão.', 'Configurações marcadas com "reiniciar" valem depois de reabrir o Ludrix.'] },
 };
 function toggleHelp(e) {
   if (e) e.stopPropagation();
@@ -4119,7 +4133,6 @@ document.addEventListener('keydown', e => {
   if (!e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || (e.key || '').toLowerCase() !== 'r') return;
   const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
   if ($('#modal').classList.contains('on') || ($('#welcome') && $('#welcome').classList.contains('on'))) return;
-  const st = $('#appearanceStudio'); if (st && getComputedStyle(st).display !== 'none') return;
   e.preventDefault(); sortearJogo();
 });
 
