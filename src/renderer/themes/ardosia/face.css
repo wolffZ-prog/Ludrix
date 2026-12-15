@@ -1,0 +1,5 @@
+html body.bs[data-face=ardosia]{--r:12px;--font-text:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;--font-disp:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif}
+html body.bs[data-face=ardosia] .h1 h2,html body.bs[data-face=ardosia] .dt h1,html body.bs[data-face=ardosia] .gti h1{font-weight:500;letter-spacing:.01em}
+html body.bs[data-face=ardosia] .card{border-radius:10px}
+html body.bs[data-face=ardosia] .btn{border-radius:10px;font-weight:500}
+html body.bs[data-face=ardosia] .sec{border-radius:12px}

@@ -305,7 +305,7 @@ function splashOff(label = 'pronto') {
 splashStep('carregando interface', 10);
 setTimeout(() => splashOff('demorou — abrindo mesmo assim'), 25000);
 async function winCmd(cmd) { const r = await api.post('/api/window', { cmd }); winState(r); }
-const NAV_ITEMS = [['home', 'Biblioteca', 'main'], ['store', 'Store', 'main'], ['emulation', 'Emuladores', 'main'], ['mods', 'Mods', 'tools'], ['central', 'Central', 'tools'], ['flash', 'Rápidos', 'tools']];
+const NAV_ITEMS = [['inicio', 'Início', 'main'], ['home', 'Biblioteca', 'main'], ['store', 'Store', 'main'], ['emulation', 'Emuladores', 'main'], ['mods', 'Mods', 'tools'], ['central', 'Central', 'tools'], ['flash', 'Rápidos', 'tools']];
 function navOrder() { const def = NAV_ITEMS.map(x => x[0]), o = (S.config.nav_order || []).filter(v => def.includes(v)); return o.concat(def.filter(v => !o.includes(v))); }
 let navDragV = '';
 function navDrag(e) { navDragV = e.currentTarget.dataset.v; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', navDragV); } catch (x) { } }
@@ -399,6 +399,8 @@ function applyChrome() {
   applyRailIcons(); applyNavItems(); applyMotion(); applyClock();
   document.body.dataset.status = S.config.status_position === 'top' ? 'top' : 'bottom';
   document.body.dataset.navstyle = S.config.nav_style === 'float' ? 'float' : 'classic';
+  { const ab = S.config.app_bg || 'tema'; if (ab === 'tema') delete document.documentElement.dataset.appbg; else document.documentElement.dataset.appbg = ab;
+    document.documentElement.style.setProperty('--abi', String(Math.max(10, Math.min(100, S.config.app_bg_intensity ?? 60)) / 100)); }
   const lay0 = themeLay(), lay = lay0 === 'float' ? 'rail' : lay0 === 'sfloat' ? 'side' : lay0; document.body.classList.toggle('rfloat', lay0 === 'float' || lay0 === 'sfloat'); delete document.body.dataset.layout; document.body.dataset.nav = lay === 'bottom' ? 'bottom' : 'side';
   if (lay === 'top' || lay === 'rail') document.body.dataset.layout = lay;
   const qb = $('#qbox'), sp = lay === 'side' ? 'rail' : lay === 'top' ? 'nav' : 'top'; if (qb) { const host = sp === 'top' ? $('#brandBtn').parentElement : $('#rail'); if (qb.parentElement !== host || (sp === 'nav') !== (qb.nextElementSibling === $('#railBot'))) { if (sp === 'rail') $('#rail .brandrow').after(qb); else if (sp === 'nav') $('#railBot').before(qb); else $('#brandBtn').after(qb); } document.body.dataset.search = sp; } document.body.dataset.navLabels = '1';
@@ -714,6 +716,7 @@ function renderView() {
   else if (S.view === 'downloads') renderDownloads();
   else if (S.view === 'flash') renderFlash();
   else if (S.view === 'central') renderCentral();
+  else if (S.view === 'inicio') renderInicio();
   else if (S.view === 'settings') renderSettings(true);
   requestAnimationFrame(fitChips);
 }
@@ -1041,10 +1044,11 @@ const vidroFace = () => document.body.dataset.face !== 'grafite';
 function gameFocus(key) {
   S._focusKey = key || '';
   const vd = vidroFace();
-  if (vd && !key) key = nowKey()[0] || '';
-  const hz = !vd && S.view === 'home' && stageOn() && !filtersActive() && !S.q;
+  const cb = !!S.config.cover_as_bg && S.view === 'home'; // capa grande como fundo (opção do usuário)
+  if (vd && !key && !cb) key = nowKey()[0] || '';
+  const hz = !cb && !vd && S.view === 'home' && stageOn() && !filtersActive() && !S.q;
   const g = S.byKey[key] || {};
-  const bd = $('#backdrop'), mode = vd ? (g.hero_ok ? 'hero' : 'cover') : hz ? 'hero' : (S.config.game_backdrop || '');
+  const bd = $('#backdrop'), mode = cb ? 'cover' : vd ? (g.hero_ok ? 'hero' : 'cover') : hz ? 'hero' : (S.config.game_backdrop || '');
   if (bd) {
     bd.classList.toggle('hz', hz);
     if (!key || !mode || (S.view !== 'home' && !vd)) { S._bdKey = ''; bd.classList.remove('on'); if (S.config.cover_slideshow && S.view === 'home') slideshowStart(); else slideshowStop(); }
@@ -2326,6 +2330,8 @@ async function setCfg(patch) {
     if ('language' in patch) { location.reload(); return r; }
     applyTheme(); applyAnim(); applyScale();
     if ('rail_icons' in patch) applyRailIcons();
+    if ('app_bg' in patch || 'app_bg_intensity' in patch) applyChrome();
+    if ('cover_as_bg' in patch) gameFocus(S._focusKey || null);
     if ('game_backdrop' in patch || 'backdrop_blur' in patch || 'backdrop_dim' in patch || 'accent_from_cover' in patch || 'cover_accent_intensity' in patch || 'cover_accent_contrast' in patch || 'cover_slideshow' in patch || 'cover_slideshow_secs' in patch) gameFocus(S._focusKey || S.stageKey || null);
     if ('nav_hide_playing' in patch) applyPlaying();
     if ('nav_hidden' in patch || 'nav_order' in patch) applyNavItems();
@@ -2829,6 +2835,47 @@ function homeOrder(list) {
   return [...list].sort((a, b) => score(b) - score(a) || a.title.localeCompare(b.title, 'pt'));
 }
 async function refreshHome() { if (S.view !== 'home') return; try { S.home = await api.get('/api/home'); } catch (e) { return; } if (S.view === 'home' && !filtersActive() && !S.q) { const el = $('#homeTop'); if (el) el.outerHTML = homeTop(); syncStrips(); } }
+// ===== Início: resumo, continuar jogando, atalhos para cada tela e pastas =====
+function renderInicio() {
+  const v = $('#view'); if (!v || S.view !== 'inicio') return;
+  const games = (S.games || []).filter(g => g.installed && !g.dup_of && !g.hidden);
+  const played = games.filter(g => g.last_played).sort((a, b) => (b.last_played || 0) - (a.last_played || 0));
+  const most = games.filter(g => g.playtime >= 60).sort((a, b) => (b.playtime || 0) - (a.playtime || 0));
+  const totalSec = games.reduce((t, g) => t + (g.playtime || 0), 0);
+  const systems = new Set(games.map(g => g.system).filter(Boolean)).size;
+  const h = new Date().getHours(), hi = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  const cov = g => `/cover/${enc(g.key)}?v=${g.cv || 0}`;
+  const tile = (g, sub) => `<button class="ini-tile" onclick="panelOpen(${jsq(g.key)})" title="${esc(g.title)}"><span class="ini-cov"><img src="${cov(g)}" alt="" loading="lazy" onerror="dph(this)"></span><b>${esc(g.title)}</b><small>${esc(sub)}</small></button>`;
+  const last = played[0];
+  const hero = last
+    ? `<section class="ini-hero"><div class="ini-bg" style="background-image:url('${last.hero_ok ? '/hero/' : '/cover/'}${enc(last.key)}')"></div><div class="ini-hin">
+        <span class="ini-kick">Continuar jogando</span><h2>${esc(last.title)}</h2>
+        <p>${esc([lastPlayedText(last.last_played), last.playtime >= 60 ? fmtTime(last.playtime) + ' jogados' : ''].filter(Boolean).join(' · '))}</p>
+        <div class="ini-acts"><button class="btn p" onclick="play(${jsq(last.key)})">${I.play} Jogar</button><button class="btn s" onclick="panelOpen(${jsq(last.key)})">${I.folder} Painel do jogo</button></div></div></section>`
+    : `<section class="ini-hero ini-empty"><div class="ini-hin"><span class="ini-kick">Biblioteca vazia</span><h2>Nenhum jogo instalado ainda</h2><p>Baixe um jogo na Loja ou adicione um jogo que já está no seu computador. Ele aparece aqui.</p><div class="ini-acts"><button class="btn p" onclick="setView('store')">${I.store} Ir para a Loja</button><button class="btn s" onclick="setView('home')">${I.home} Biblioteca</button></div></div></section>`;
+  const stats = `<div class="ini-stats"><div><small>Jogos instalados</small><b>${games.length}</b></div><div><small>Tempo jogado</small><b>${totalSec >= 60 ? esc(fmtTime(totalSec)) : '—'}</b></div><div><small>Já jogados</small><b>${played.length}</b></div><div><small>Plataformas</small><b>${systems || '—'}</b></div></div>`;
+  const L = [['home', 'Biblioteca', 'Seus jogos instalados', I.home], ['store', 'Loja', 'Baixar jogos das fontes', I.store], ['emulation', 'Emuladores', 'Consoles e ROMs', I.gamepad], ['mods', 'Mods', 'Mods e ferramentas', I.wrench], ['central', 'Central', 'Otimizar e preparar o PC', I.cpu], ['flash', 'Rápidos', 'Jogos rápidos e pequenos', I.play], ['downloads', 'Fila', 'Downloads em andamento', I.dl], ['settings', 'Configurações', 'Aparência, biblioteca, sistema', I.cog]];
+  const launch = L.map(([id, t, d, ic]) => `<button class="ini-l" onclick="setView('${id}')"><i>${ic}</i><span><b>${esc(t)}</b><small>${esc(d)}</small></span></button>`).join('')
+    + `<button class="ini-l" onclick="openPath(${jsq(S.config.games_dir_effective || '')})"><i>${I.folder}</i><span><b>Pasta de jogos</b><small>Onde ficam os jogos instalados</small></span></button>`;
+  const sec = (t, sub, body) => `<section class="ini-sec"><header><h3>${t}</h3>${sub ? `<small>${sub}</small>` : ''}</header>${body}</section>`;
+  const recent = played.length ? `<div class="ini-tiles">${played.slice(0, 10).map(g => tile(g, lastPlayedText(g.last_played) || '—')).join('')}</div>` : '<p class="ini-none">Nada jogado ainda. Os jogos que você abrir aparecem aqui.</p>';
+  const top = most.length ? `<div class="ini-tiles">${most.slice(0, 6).map(g => tile(g, fmtTime(g.playtime) + ' jogados')).join('')}</div>` : '<p class="ini-none">O tempo de jogo aparece aqui depois da primeira sessão.</p>';
+  const tips = [
+    ['/', 'busca em toda a biblioteca, de qualquer tela.'],
+    ['Capa', 'clique numa capa para abrir o painel do jogo: pasta, saves, mods e capa.'],
+    ['Fundo', 'em Configurações › Aparência › Fundo, escolha um fundo borrado ou ligue as capas grandes como fundo.'],
+    ['Temas', 'em Configurações › Aparência › Temas você troca o visual inteiro: Padrão ou Grafite, Ardósia e Névoa.'],
+  ].map(([k, t]) => `<li><b>${esc(k)}</b><span>${esc(t)}</span></li>`).join('');
+  v.innerHTML = `<div class="ini">
+    <header class="ini-top"><small>${hi}</small><h1>Início</h1></header>
+    ${hero}
+    ${stats}
+    ${sec('Atalhos', 'Abra uma tela do Ludrix', `<div class="ini-launch">${launch}</div>`)}
+    ${sec('Jogados recentemente', last ? `${played.length} no total` : '', recent)}
+    ${sec('Mais jogados', '', top)}
+    ${sec('Dicas', '', `<ul class="ini-tips">${tips}</ul>`)}
+  </div>`;
+}
 const SORTS = [['az', 'A–Z'], ['year', 'Ano'], ['size', 'Tamanho'], ['recent', 'Recentes'], ['most', 'Mais jogados'], ['count', 'Vezes jogado'], ['added', 'Adicionados'], ['dev', 'Desenvolvedora'], ['score', 'Sua nota'], ['fresh', 'Novos nas fontes']];
 const WEEK = 7 * 86400;
 const FLAG_TEST = {

@@ -138,6 +138,9 @@ const DEFAULT_CONFIG = {
     flash_stats: {},
     nav: 'bottom',
     layout: 'side',
+    app_bg: 'tema', // fundo do Ludrix: 'tema' | 'aurora' | 'malha' | 'brilho' (todos borrados)
+    app_bg_intensity: 60, // 10–100: quanto o fundo aparece
+    cover_as_bg: false, // ao clicar numa capa na Biblioteca, ela vira o fundo do Ludrix
     nav_style: 'classic', // 'classic' = barra atual com nomes; 'float' = trilho flutuante só com ícones, centrado sob a marca
     game_args: {},
     repos_default_off: true,

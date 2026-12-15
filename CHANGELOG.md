@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.6.6 — 2026-09-05 (animações do Padrão)
+
+- **Animações do tema Padrão.** O Padrão desligava todas as animações quando o sistema operacional pedia movimento reduzido (efeito de animações do Windows desligado), enquanto o Grafite continuava animando. Agora o Padrão segue a mesma regra do Grafite: só a opção do Ludrix decide (Configurações › Aparência › Animações, e Reduzir movimento).
+
 ## 4.6.5 — 2026-09-05 (Esquadro, detalhes, navegação e Configurações)
 
 - **Detalhes sem salto.** Abrir os detalhes com a biblioteca rolada não move mais a página: a rolagem fica onde estava até o painel fechar, e o painel acompanha a rolagem. Os botões Pasta, Saves, Mods, Capa e Editar ganharam folga, e as estatísticas (Tempo, Última vez, Sessões) cabem inteiras.
@@ -9,6 +13,13 @@
 - **Ajustes virou Configurações.** Nome novo em todos os textos, menus e na busca. Todas as abas e opções foram conferidas contra o restante do Ludrix.
 - **Repositórios na rede local.** A opção que existia só no servidor (`allow_lan_http`) agora aparece em Configurações › Fontes de jogos.
 - **Limpeza.** Removidas as opções que não faziam nada (`text_size` e o preset de aparência antigo).
+
+### Rodada 10: navbar horizontal, temas, fundo e Início
+- Navbar flutuante agora é horizontal, menor e centralizada: uma barra só com ícones, numa linha própria acima da tela (não fica na frente de nada). Busca continua no cabeçalho; plataformas seguem em ícones.
+- Temas: removidos Azulejo, Carimbo, Caderno, Cassete, Pixel e Planetário. Ficam Padrão e Grafite, e entram dois temas novos, sóbrios: Ardósia (fonte Outfit, cinza-azulado fosco) e Névoa (fonte Rubik, cinza frio quase neutro).
+- Configurações › Aparência › Fundo: fundo do Ludrix em Do tema, Aurora (em movimento), Malha (parado) ou Brilho (suave), todos borrados, com intensidade ajustável.
+- "Usar capas grandes dos jogos de fundo" (Configurações › Aparência › Fundo): com a opção ligada, um clique numa capa na Biblioteca põe essa capa como fundo do Ludrix, borrada.
+- Nova tela Início: resumo da biblioteca (instalados, tempo jogado, plataformas), "Continuar jogando" com botão Jogar, atalhos para cada tela e pasta de jogos, jogados recentemente, mais jogados e dicas.
 
 ### Esquadro da biblioteca (rodada 7)
 

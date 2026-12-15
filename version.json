@@ -1,9 +1,9 @@
 {
-  "version": "4.6.5",
+  "version": "4.6.6",
   "channel": "stable",
   "date": "2026-09-05",
   "name": "LudrixHub",
-  "changelog": "Configurações (antigo Ajustes) com Aparência em Visual e Temas; navbar flutuante opcional; Estúdio de Aparência removido; detalhes sem salto de rolagem; esquadro da biblioteca.",
+  "changelog": "Animações do tema Padrão iguais ao Grafite: o movimento do sistema não desliga mais tudo; a opção Reduzir movimento do Ludrix continua valendo.",
   "patch_min": "4.0.19",
   "release": "full"
 }

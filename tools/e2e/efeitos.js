@@ -43,7 +43,7 @@ const fxState = (page) => page.evaluate(() => {
 async function main() {
   fs.mkdirSync(SHOTS, { recursive: true });
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ludrix-e2e-data-'));
-  fs.writeFileSync(path.join(dataDir, 'config.json'), JSON.stringify({ welcome_done: true, face: 'pixel', animations: 'full' }));
+  fs.writeFileSync(path.join(dataDir, 'config.json'), JSON.stringify({ welcome_done: true, face: 'arquivo', animations: 'full' }));
   cp.execFileSync(process.execPath, [path.join(ROOT, 'node_modules', 'typescript', 'bin', 'tsc'), '-p', path.join(ROOT, 'tsconfig.json')], { cwd: ROOT, stdio: 'inherit' });
   const electron = require('electron');
   const args = [...(process.platform === 'linux' ? ['--no-sandbox'] : []), `--remote-debugging-port=${PORT}`, '.'];

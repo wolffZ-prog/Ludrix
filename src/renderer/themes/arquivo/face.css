@@ -510,7 +510,7 @@ html body.bs.face.face[data-face=arquivo]{
 
   /* ---------- movimento reduzido ---------- */
   &.rm *,&.rm *::before,&.rm *::after{animation:none!important;transition:none!important}
-  @media (prefers-reduced-motion:reduce){& *,& *::before,& *::after{animation:none!important;transition:none!important}}
+  /* movimento: segue só a opção do Ludrix (Configurações › Aparência › Animações / Reduzir movimento), como o Grafite */
 
   /* ---------- larguras ---------- */
   @media (min-width:1600px){&{--sidew:248px}& .view{padding-right:24px}& header.top{padding-right:24px!important}}

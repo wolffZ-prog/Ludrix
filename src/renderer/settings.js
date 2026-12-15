@@ -29,7 +29,7 @@ async function renderSettings(fresh) {
   const sw = (k, label, desc) => `<div class="frow"><div class="l"><b>${label}${restartTag(k)}</b><span>${desc}</span></div><button class="sw ${c[k] ? 'on' : ''}" onclick="setCfg({${k}:!S.config.${k}})"></button></div>`;
   const TABS = [
     ['general', 'Geral', 'cog', ['idioma', 'janela_geral', 'notificacoes', 'teclado', 'orientacao']],
-    ['appearance', 'Aparência', 'image', ['tema', 'janela', 'navegacao', 'sofa', 'escala', 'efeitos']],
+    ['appearance', 'Aparência', 'image', ['tema', 'fundo', 'janela', 'navegacao', 'sofa', 'escala', 'efeitos']],
     ['library', 'Biblioteca', 'home', ['cartoes', 'capas', 'pastas']],
     ['play', 'Ao jogar', 'play', ['ao_abrir', 'discord', 'linux', 'saves', 'emuladores', 'controle', 'console']],
     ['store', 'Store e downloads', 'dl', ['fontes', 'store', 'instalacao', 'torrent']],
@@ -64,7 +64,12 @@ async function renderSettings(fresh) {
     <div class="frow" style="border:0;padding-top:4px"><div class="l"><span>Clique num atalho para trocar. Ctrl+1…9 troca de aba e Esc fecha, fixos.</span></div>${Object.keys(custom).length ? `<button class="btn s sm" onclick="setCfg({keymap:{}})">Voltar tudo ao padrão</button>` : ''}</div>`]); },
     orientacao: () => sec('orientacao', 'Orientação', [`
     <div class="frow"><div class="l"><b>Tour de boas-vindas</b><span>As telas da primeira abertura</span></div><button class="btn s sm" onclick="welcomeTour()">Ver de novo</button></div>`]),
-    tema: () => themesHtml(c),
+    fundo: () => sec('fundo', 'Fundo', [`
+    <div class="frow"><div class="l"><b>Fundo do Ludrix</b><span>Fica atrás de tudo e aparece através dos painéis. Os fundos são borrados e em tons sóbrios; os que se movem mudam devagar</span></div>${cfgSel('app_bg', [['tema', 'Do tema'], ['aurora', 'Aurora (em movimento)'], ['malha', 'Malha (parado)'], ['brilho', 'Brilho (suave)']], c.app_bg || 'tema')}</div>
+    <div class="frow"><div class="l"><b>Intensidade do fundo</b><span>Quanto o fundo aparece. Baixo = quase só a cor do tema</span></div><label class="zoom"><input type="range" min="10" max="100" step="5" value="${Math.max(10, Math.min(100, Number(c.app_bg_intensity ?? 60)))}" oninput="this.nextElementSibling.textContent=this.value+' %'" onchange="setCfg({app_bg_intensity:+this.value})"><span class="mut" style="min-width:42px;text-align:right">${Math.max(10, Math.min(100, Number(c.app_bg_intensity ?? 60)))} %</span></label></div>
+    ${sw('cover_as_bg', 'Usar capas grandes dos jogos de fundo', 'Com a opção ligada, um clique numa capa na Biblioteca põe essa capa como fundo do Ludrix, borrada. Clique em outra capa para trocar')}
+    `]),
+    tema: () => themesHtml(c),    tema: () => themesHtml(c),
     janela: () => sec('janela', 'Janela', [`
     ${S.config.os === 'windows' ? sw('frameless', 'Janela sem moldura do Windows', 'A barra de título segue o tema, com os botões de minimizar, maximizar e fechar desenhados pelo launcher. Vale após reabrir.') : ''}
     <div class="frow"><div class="l"><b>Relógio na barra de status</b><span>Útil com a janela sem moldura ou em tela cheia, quando a barra do Windows some</span></div>${cfgSel('clock', [['off', 'Desligado'], ['time', 'Hora'], ['datetime', 'Dia e hora']], c.clock || 'off')}</div>
@@ -256,7 +261,7 @@ function toggleAdv() {
 }
 const TAB_KEYS = {
   general: ['start_menu', 'file_assoc', 'win_notify', 'tray_enabled', 'tray_sleep', 'close_action', 'hotkey_enabled', 'popups', 'notify_sound', 'ui_sounds', 'ui_sounds_level', 'keymap'],
-  appearance: ['nav_style', 'fx_scanlines', 'fx_grain', 'card_radius', 'focus_ring', 'accent_from_cover', 'cover_accent_intensity', 'cover_accent_contrast', 'sofa_zoom', 'app_zoom', 'theme', 'theme_mode', 'face', 'accent', 'glass_alpha', 'theme_schedule', 'theme_light_from', 'theme_light_to', 'frameless', 'status_position', 'clock', 'layout', 'nav', 'nav_hidden', 'nav_order', 'rail_icons', 'ui_scale', 'card_size', 'density', 'acrylic', 'animations', 'glass', 'reduce_motion', 'parallax', 'high_contrast'], 
+  appearance: ['app_bg', 'app_bg_intensity', 'cover_as_bg', 'nav_style', 'fx_scanlines', 'fx_grain', 'card_radius', 'focus_ring', 'accent_from_cover', 'cover_accent_intensity', 'cover_accent_contrast', 'sofa_zoom', 'app_zoom', 'theme', 'theme_mode', 'face', 'accent', 'glass_alpha', 'theme_schedule', 'theme_light_from', 'theme_light_to', 'frameless', 'status_position', 'clock', 'layout', 'nav', 'nav_hidden', 'nav_order', 'rail_icons', 'ui_scale', 'card_size', 'density', 'acrylic', 'animations', 'glass', 'reduce_motion', 'parallax', 'high_contrast'], 
   library: ['home_spot', 'fav_first', 'game_backdrop', 'backdrop_blur', 'backdrop_dim', 'cover_slideshow', 'cover_slideshow_secs', 'view_mode', 'group_by', 'card_ribbons', 'card_origin', 'card_playtime', 'detail_art', 'auto_metadata', 'web_covers', 'auto_rename', 'watch_dirs', 'auto_scan_dirs'],
   play: ['discord_enabled', 'after_launch', 'launch_splash', 'pause_downloads_playing', 'nav_hide_playing', 'crash_watch', 'crash_mute', 'save_auto_backup', 'emu_no_ask', 'gamepad_enabled', 'gamepad_speed'],
   store: ['hero_enabled', 'store_hide_installed', 'store_auto_refresh', 'store_notify_new', 'taskbar_progress', 'keep_archive', 'concurrent_downloads', 'dl_max_down', 'dl_schedule', 'dl_from', 'dl_to', 'shortcut_ask', 'repack_auto_open', 'torrent_max_down', 'torrent_max_up', 'torrent_seed_after'],
