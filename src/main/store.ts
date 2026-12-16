@@ -447,7 +447,7 @@ class Store {
         this.saveProfiles();
         return { ok: true, active: id, language: String(this.config.language || 'pt-BR') };
     }
-    static SCHEMA = 1;
+    static SCHEMA = 2;
     static SCHEMA_FILE = () => path.join(P.DATA, 'schema.json');
     schemaInfo: { version: number; app: string; at: number; newer?: boolean; migrated?: number[] } = { version: 0, app: '', at: 0 };
     migrateSchema() {
@@ -466,6 +466,11 @@ class Store {
                     if (!v || typeof v !== 'object' || Array.isArray(v))
                         delete (this.library as any)[k];
                 }
+            },
+            1: () => {
+                // 4.7.1: janela sem a barra do Windows por padrão (uma vez; depois o usuário escolhe em Configurações › Janela)
+                this.base.frameless = true;
+                util.writeJson(P.CONFIG_FILE, this.base);
             },
         };
         for (let v = had; v < Store.SCHEMA; v++) {

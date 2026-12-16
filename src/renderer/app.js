@@ -4247,6 +4247,7 @@ function baseChrome() {
   if (st) { st.before(bot); bot.appendChild(st); } else rail.appendChild(bot);
 }
 baseChrome();
+setTimeout(loadNotifs, 800); setInterval(loadNotifs, 60000);
 (() => {
   const rail = $('#rail'); if (!rail) return;
   const open = () => document.body.classList.add('nav-open');

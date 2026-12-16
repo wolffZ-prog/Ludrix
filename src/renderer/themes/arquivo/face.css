@@ -559,10 +559,6 @@ html body.bs[data-face=arquivo] #app .card:hover,
 html body.bs[data-face=arquivo] #app .card.sel{background:transparent!important;border:0!important;box-shadow:none!important}
 html body.bs[data-face=arquivo] #app :is(.libpanel,.vpanel,.nowg,.vtile){background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
-html body.bs[data-face=arquivo] #app .grid:not(.lst){justify-content:center;grid-template-columns:repeat(auto-fill,calc(var(--cw,150px) * .74))!important}
-html body.bs[data-face=arquivo] #app .grid:not(.lst) .card{justify-self:center;text-align:center}
-html body.bs[data-face=arquivo] #app .grid:not(.lst) .card h4,
-html body.bs[data-face=arquivo] #app .grid:not(.lst) .card .sub{text-align:center;justify-content:center}
 
 html body.bs[data-face=arquivo] #view{scrollbar-width:none}
 html body.bs[data-face=arquivo] #view::-webkit-scrollbar{width:0;display:none}
@@ -590,7 +586,6 @@ html body.bs.face.nav-collapse[data-nav=side] #app .rail .rb:hover>span,html bod
 html body.bs.face.nav-collapse[data-nav=side] #app .rail .rbot .hl{position:absolute!important;left:calc(100% + 12px)!important;top:50%!important;transform:translate(-8px,-50%)!important;opacity:0!important;max-width:none!important;overflow:visible!important;padding:7px 10px!important;background:var(--arq-pnl2)!important;color:var(--arq-ink)!important;border-width:0!important;white-space:nowrap!important;pointer-events:none!important;z-index:60!important}
 html[data-anim="off"] body.bs.face.nav-collapse[data-nav=side] #app .rail .rb>span{transition:none!important}
 
-html body.bs.face.face[data-face=arquivo] header.top #qbox{position:absolute!important;left:50%!important;right:auto!important;top:calc(var(--tbh,30px) + 20px)!important;transform:translate(-50%,-50%)!important;grid-row:auto!important;grid-column:auto!important;width:260px!important;margin:0!important;z-index:4}
 
 html body.bs.face.face.face[data-face=arquivo] #fx{inset:0!important;background:url(/ui/bg/arquivo-470.jpg) center/cover no-repeat!important;opacity:1!important;filter:none!important;transform:none!important}
 html body.bs.face.face.face[data-face=arquivo][data-arq-bg=grafite] #fx{background-image:url(/ui/bg/arquivo-grafite.jpg)!important}
@@ -603,7 +598,6 @@ html[data-light="1"] body.bs.face.face.face[data-face=arquivo]{--arq-glass:rgba(
 html body.bs.face.face.face[data-face=arquivo] #app :is(.card,.card:hover,.card.sel,.vpanel,.libpanel,.sec,.tile,.toolc,.fcard,.empty,.setfoot,.sadvbox,.vtile,.nowg){background:var(--arq-glass)!important;backdrop-filter:blur(14px) saturate(115%)!important;-webkit-backdrop-filter:blur(14px) saturate(115%)!important;border:0!important;box-shadow:none!important}
 
 /* 4.7.0 (r5): centralizar grades e alinhar alturas — controles com 30 px, pílulas com 24 px */
-html body.bs.face.face.face[data-face=arquivo] #app :is(.tiles,.toolgrid,.fgrid){justify-content:center!important;grid-template-columns:repeat(auto-fill,minmax(300px,340px))!important}
 html body.bs.face.face.face[data-face=arquivo] #app .h1,html body.bs.face.face.face[data-face=arquivo] #app .vhead{align-items:center!important}
 html body.bs.face.face.face[data-face=arquivo] #app :is(.btn,.chip,.tabs button,.subtabs button,.stabs button,.h1 .dd,.h1 #sort,.h1 .filt>.btn,.seg button){height:30px!important;min-height:30px!important;max-height:30px!important;box-sizing:border-box;display:inline-flex;align-items:center}
 html body.bs.face.face.face[data-face=arquivo] #app :is(.vchip,.pill,.ffav){height:24px!important;display:inline-flex;align-items:center}
@@ -640,3 +634,18 @@ html body.bs.face.face.face[data-face=arquivo] #app .rail .rbot .bell,html body.
 html body.bs.face.face.face[data-face=arquivo] #app .rail .rbot .bell svg,html body.bs.face.face.face[data-face=arquivo] #app .rail .rbot .rb svg{display:block!important;width:18px!important;height:18px!important;flex:none!important;margin:0!important;color:currentColor}
 html body.bs.face.face.face[data-face=arquivo] #app .rail .rbot .bell:hover,html body.bs.face.face.face[data-face=arquivo] #app .rail .rbot .rb:hover{color:var(--arq-ink)}
 html body.bs.face.face.face[data-face=arquivo] #app .rail .rbot #bellN{top:4px!important;right:4px!important;transform:none!important}
+
+/* 4.7.0 (r34): correções do teste com a 4.7.0 */
+/* moldura nativa ligada: esconde os botões de janela internos (sem duplicar) */
+html body.bs[data-face=arquivo]:not(.frameless) #wctl{display:none!important}
+/* tooltips da barra acima dos cards, sólidos e sem desfoque */
+html body.bs.face.face.face[data-face=arquivo] #rail{position:relative;z-index:40}
+html body.bs.face.face.face[data-face=arquivo] #app .rail .rb>span,html body.bs.face.face.face[data-face=arquivo] #app .rail .rbot .hl{z-index:80!important;background:var(--arq-pop)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 8px 24px -10px rgba(0,0,0,.6)}
+/* modo claro: véu claro sobre o fundo para o texto escuro ler */
+html[data-light="1"] body.bs.face.face.face[data-face=arquivo] #fx{background-image:linear-gradient(rgba(240,237,231,.84),rgba(240,237,231,.84)),url(/ui/bg/arquivo-470.jpg)!important}
+html[data-light="1"] body.bs.face.face.face[data-face=arquivo][data-arq-bg=grafite] #fx{background-image:linear-gradient(rgba(240,237,231,.84),rgba(240,237,231,.84)),url(/ui/bg/arquivo-grafite.jpg)!important}
+html[data-light="1"] body.bs.face.face.face[data-face=arquivo][data-arq-bg=musgo] #fx{background-image:linear-gradient(rgba(240,237,231,.84),rgba(240,237,231,.84)),url(/ui/bg/arquivo-musgo.jpg)!important}
+html[data-light="1"] body.bs.face.face.face[data-face=arquivo][data-arq-bg=ardosia] #fx{background-image:linear-gradient(rgba(240,237,231,.84),rgba(240,237,231,.84)),url(/ui/bg/arquivo-ardosia.jpg)!important}
+html[data-light="1"] body.bs.face.face.face[data-face=arquivo][data-arq-bg=vermelho] #fx{background-image:linear-gradient(rgba(240,237,231,.84),rgba(240,237,231,.84)),url(/ui/bg/arquivo-vermelho.jpg)!important}
+/* fundo vermelho e preto: opção secundária */
+html body.bs.face.face.face[data-face=arquivo][data-arq-bg=vermelho] #fx{background-image:url(/ui/bg/arquivo-vermelho.jpg)!important}

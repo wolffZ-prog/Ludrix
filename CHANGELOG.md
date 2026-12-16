@@ -1,5 +1,19 @@
 # Changelog
 
+## 4.7.1 — 2026-09-05 (correções da 4.7.0)
+
+- **Moldura:** a janela abre sem a barra do Windows por padrão. Quem já tinha a moldura salva passa por uma migração única; para voltar, Configurações › Janela.
+- **Botões de janela:** os botões internos só aparecem sem a barra do Windows (sem duplicar).
+- **Tooltips da barra:** sólidos e acima dos cards, sem desfoque.
+- **Grade de capas e ferramentas:** sem centralização forçada; cards não se sobrepõem mais.
+- **Busca:** de volta ao canto direito do cabeçalho.
+- **Sino:** contador carrega ao abrir o app e a cada 60 s.
+- **Modo claro:** véu claro sobre o fundo; texto legível.
+- **Fundo:** o padrão volta ao antigo (quente). Vermelho e preto é opção em Aparência › Fundo do Ludrix.
+- **Acento:** vermelho pastel no lugar do laranja.
+- **Rodapé da barra:** ícones de 18 px, passo de 38 px, alinhados à grade dos ícones de cima.
+- **Painéis:** vidro com 12% de escuro (antes 46%).
+
 ## 4.7.0 — 2026-09-05 (abas em chip, cards sem contornos e rolagem discreta)
 
 - **Abas no estilo chip.** Abas, sub-abas e as abas de Configurações seguem o estilo dos filtros da Biblioteca. Só no Face Arquivo.
