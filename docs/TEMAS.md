@@ -7,11 +7,11 @@ Um tema é uma pasta (ou um `.lxtheme`, que é essa pasta zipada) com um `theme.
 | Caminho | O que é |
 |---|---|
 | `themes/<slug>/` | temas importados (um por pasta) |
-| Configurações → **Aparência** → **Temas** → **Importar .lxtheme** | aceita vários `.lxtheme`/`.zip` de uma vez |
+| Estúdio de Aparência → **Temas** → **Importar .lxtheme** | aceita vários `.lxtheme`/`.zip` de uma vez |
 | duplo clique num `.lxtheme` (Windows) | importa direto, se "Abrir .lxtheme e .lxup com o Ludrix" estiver ligado em Ajustes → Geral |
-| Configurações → **Aparência** → **Temas** → **Exportar** | gera `.lxtheme` (assinado só na máquina do autor do projeto) |
-| Configurações → **Aparência** → **Temas** → **Editar** | muda nome, autor e modo (claro ou escuro) do tema |
-| Configurações → **Aparência** → **Temas** → **Salvar aparência atual como tema** | guarda o modo e a cor de destaque em um tema novo |
+| Estúdio de Aparência → **Temas** → **Exportar** | gera `.lxtheme` (assinado só na máquina do autor do projeto) |
+| Estúdio de Aparência → **Temas** → **Editar** | muda nome, autor e modo (claro ou escuro) do tema |
+| Estúdio de Aparência → **Temas** → **Salvar aparência atual como tema** | guarda o modo e a cor de destaque em um tema novo |
 
 Temas embutidos (Escuro, Claro) não ficam em `themes/` e não podem ser apagados.
 

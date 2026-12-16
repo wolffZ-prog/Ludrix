@@ -1,0 +1,13 @@
+html body.bs.face.face[data-face=azulejo]{--f-brand:"Azulejo"}
+/* AZULEJO — parede de azulejo português. Rosetas em todo o fundo; cartões são azulejos com rejunte. */
+html body.bs.face.face[data-face=azulejo]{--r:3px;background:var(--tile) 0 0/64px 64px,var(--bg)}
+html body.bs.face.face[data-face=azulejo] #app,html body.bs.face.face[data-face=azulejo] main{background:transparent}
+html body.bs.face.face[data-face=azulejo] .rail{background:var(--bg2);border-right:0;box-shadow:inset -1px 0 0 var(--line2)}
+html body.bs.face.face[data-face=azulejo] .rb{border-radius:3px}
+html body.bs.face.face[data-face=azulejo] .rb.on{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+html body.bs.face.face[data-face=azulejo] .h1 h2{font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:.3px;text-transform:none}
+html body.bs.face.face[data-face=azulejo] .card{border-radius:3px;background:var(--card);border:1px solid var(--line2);box-shadow:inset 0 0 0 5px var(--card),inset 0 0 0 6px var(--line)}
+html body.bs.face.face[data-face=azulejo] .card:hover{border-color:var(--accent)}
+html body.bs.face.face[data-face=azulejo] .btn{border-radius:3px}
+html body.bs.face.face[data-face=azulejo] .btn.p{box-shadow:inset 0 0 0 2px var(--bg),inset 0 0 0 3px var(--accent)}
+html body.bs.face.face[data-face=azulejo] .sec,html body.bs.face.face[data-face=azulejo] .as-window{border-radius:4px;border:1px solid var(--line2);background:color-mix(in srgb,var(--card) 92%,transparent)}

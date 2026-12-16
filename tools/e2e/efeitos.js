@@ -43,7 +43,7 @@ const fxState = (page) => page.evaluate(() => {
 async function main() {
   fs.mkdirSync(SHOTS, { recursive: true });
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ludrix-e2e-data-'));
-  fs.writeFileSync(path.join(dataDir, 'config.json'), JSON.stringify({ welcome_done: true, face: 'arquivo', animations: 'full' }));
+  fs.writeFileSync(path.join(dataDir, 'config.json'), JSON.stringify({ welcome_done: true, face: 'pixel', animations: 'full' }));
   cp.execFileSync(process.execPath, [path.join(ROOT, 'node_modules', 'typescript', 'bin', 'tsc'), '-p', path.join(ROOT, 'tsconfig.json')], { cwd: ROOT, stdio: 'inherit' });
   const electron = require('electron');
   const args = [...(process.platform === 'linux' ? ['--no-sandbox'] : []), `--remote-debugging-port=${PORT}`, '.'];
@@ -136,8 +136,8 @@ async function main() {
     await page.evaluate(() => { S.view = 'settings'; S.tab = S.tab || {}; S.tab.settings = 'appearance'; renderSettings(); });
     await sleep(500);
     const html = await page.evaluate(() => document.body.innerText);
-    check('Configurações › Aparência não tem mais Vinheta, Ícones flutuantes nem efeito de mouse', !html.includes('Vinheta') && !html.includes('Ícones flutuantes') && !html.includes('Ao passar o mouse nos cartões'));
-    check('Configurações não tem mais o interruptor duplicado de inclinação', !html.includes('Cartões inclinam com o mouse'));
+    check('Ajustes › Aparência não tem mais Vinheta, Ícones flutuantes nem efeito de mouse', !html.includes('Vinheta') && !html.includes('Ícones flutuantes') && !html.includes('Ao passar o mouse nos cartões'));
+    check('Ajustes não tem mais o interruptor duplicado de inclinação', !html.includes('Cartões inclinam com o mouse'));
     await page.screenshot({ path: path.join(SHOTS, 'efeitos-ajustes.png') });
 
     check('sem erros de console', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));

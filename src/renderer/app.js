@@ -195,7 +195,6 @@ function applyTheme() {
   document.body.classList.add('face');
   document.body.dataset.face = face || (isFile && S.themeFace) || DEFAULT_FACE;
   if (!isFile || fm) document.documentElement.dataset.light = (isFile ? fm : t) === 'light' ? '1' : '0';
-  syncSchemeBtn();
   if (face) setLayout(faceInfo(face).layout || '');
   if (tid === currentTheme) { applyChrome(); return; }
   currentTheme = tid;
@@ -306,7 +305,7 @@ function splashOff(label = 'pronto') {
 splashStep('carregando interface', 10);
 setTimeout(() => splashOff('demorou — abrindo mesmo assim'), 25000);
 async function winCmd(cmd) { const r = await api.post('/api/window', { cmd }); winState(r); }
-const NAV_ITEMS = [['inicio', 'Início', 'main'], ['home', 'Biblioteca', 'main'], ['store', 'Store', 'main'], ['emulation', 'Emuladores', 'main'], ['mods', 'Mods', 'tools'], ['central', 'Central', 'tools'], ['flash', 'Rápidos', 'tools']];
+const NAV_ITEMS = [['home', 'Biblioteca', 'main'], ['store', 'Store', 'main'], ['emulation', 'Emuladores', 'main'], ['mods', 'Mods', 'tools'], ['central', 'Central', 'tools'], ['flash', 'Rápidos', 'tools']];
 function navOrder() { const def = NAV_ITEMS.map(x => x[0]), o = (S.config.nav_order || []).filter(v => def.includes(v)); return o.concat(def.filter(v => !o.includes(v))); }
 let navDragV = '';
 function navDrag(e) { navDragV = e.currentTarget.dataset.v; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', navDragV); } catch (x) { } }
@@ -396,12 +395,11 @@ function bandMix(c, pct, base) {
 function applyChrome() {
   document.body.classList.toggle('frameless', !!S.config.frameless);
   document.body.classList.toggle('sqwin', !S.config.win11);
+  document.body.classList.toggle('nav-collapse', S.config.nav_collapse !== false);
+  document.body.dataset.arqBg = S.config.arq_bg || 'quente';
   applyGlass();
   applyRailIcons(); applyNavItems(); applyMotion(); applyClock();
   document.body.dataset.status = S.config.status_position === 'top' ? 'top' : 'bottom';
-  document.body.dataset.navstyle = S.config.nav_style === 'float' ? 'float' : 'classic';
-  { const ab = S.config.app_bg || 'tema'; if (ab === 'tema') delete document.documentElement.dataset.appbg; else document.documentElement.dataset.appbg = ab;
-    document.documentElement.style.setProperty('--abi', String(Math.max(10, Math.min(100, S.config.app_bg_intensity ?? 60)) / 100)); }
   const lay0 = themeLay(), lay = lay0 === 'float' ? 'rail' : lay0 === 'sfloat' ? 'side' : lay0; document.body.classList.toggle('rfloat', lay0 === 'float' || lay0 === 'sfloat'); delete document.body.dataset.layout; document.body.dataset.nav = lay === 'bottom' ? 'bottom' : 'side';
   if (lay === 'top' || lay === 'rail') document.body.dataset.layout = lay;
   const qb = $('#qbox'), sp = lay === 'side' ? 'rail' : lay === 'top' ? 'nav' : 'top'; if (qb) { const host = sp === 'top' ? $('#brandBtn').parentElement : $('#rail'); if (qb.parentElement !== host || (sp === 'nav') !== (qb.nextElementSibling === $('#railBot'))) { if (sp === 'rail') $('#rail .brandrow').after(qb); else if (sp === 'nav') $('#railBot').before(qb); else $('#brandBtn').after(qb); } document.body.dataset.search = sp; } document.body.dataset.navLabels = '1';
@@ -442,7 +440,7 @@ function appMenuItems() {
       { label: 'Pasta do launcher', icon: 'folder', fn: () => openPath(S.config.root || '.') }, { label: 'games' + SEP() + ' (jogos instalados)', icon: 'folder', fn: () => openPath(S.config.games_dir || 'games') },
       { label: 'downloads\\', icon: 'folder', fn: () => openPath('downloads') }, { label: 'themes\\', icon: 'folder', fn: () => openPath('themes') }, { label: DL() + SEP() + ' (config, biblioteca, fontes)', icon: 'folder', fn: () => openPath('data') }, { label: 'Log (ludrix.log)', icon: 'doc', fn: () => openPath('data/ludrix.log') }] },
     { sep: true },
-    { label: 'Configurações', icon: 'cog', fn: set('general') },
+    { label: 'Ajustes', icon: 'cog', fn: set('general') },
     { label: 'Sobre o Ludrix', icon: 'info', fn: () => { S._settingsJump = 'Sobre'; set('system')(); } },
   ];
   if (S.config.native) items.push({ sep: true }, { label: 'Esconder na bandeja', icon: 'tray', fn: () => winCmd('hide') }, { label: 'Sair do launcher', icon: 'power', danger: true, fn: () => winCmd('quit') });
@@ -453,8 +451,8 @@ function palActions() {
   const out = [];
   const walk = (items, path) => { for (const it of items) { if (it.sep || !it.label) continue; if (it.sub) walk(it.sub, path.concat(it.label)); else if (it.fn && !it.disabled) out.push({ kind: 'act', label: it.label.replace(/…$/, ''), path: path.join(' › '), icon: it.icon || 'dots', danger: !!it.danger, fn: it.fn }); } };
   walk(appMenuItems(), []);
-  for (const [id, name] of (S._settingsTabs || []).map(t => [t[0], t[1]])) out.push({ kind: 'act', label: name, path: 'Configurações', icon: 'cog', fn: () => openSettings(id) });
-  out.push({ kind: 'act', label: 'Testar controle', path: 'Configurações › Controle', icon: 'gamepad', fn: () => gpTester() });
+  for (const [id, name] of (S._settingsTabs || []).map(t => [t[0], t[1]])) out.push({ kind: 'act', label: name, path: 'Ajustes', icon: 'cog', fn: () => openSettings(id) });
+  out.push({ kind: 'act', label: 'Testar controle', path: 'Ajustes › Controle', icon: 'gamepad', fn: () => gpTester() });
   out.push({ kind: 'act', label: S.config.reduce_motion ? 'Ligar animações' : 'Reduzir movimento', path: 'Aparência', icon: 'spark', fn: () => setCfg({ reduce_motion: !S.config.reduce_motion }) });
   out.push({ kind: 'act', label: 'Checar atualizações', path: 'Sistema', icon: 'refresh', fn: () => checkUpdates() });
   return out;
@@ -627,6 +625,7 @@ async function loadCatalog(refresh) {
   const d = await api.get('/api/catalog' + (refresh ? '?refresh=1' : ''));
   S.config = d.config || S.config;
   if (!S.loaded && !S._splInt) { const it = S.config.integrity || {}; if (it.status && it.status !== 'skipped') { S._splInt = 1; splashStep(it.status === 'damaged' ? 'arquivos do launcher alterados' : it.status === 'repaired' ? 'arquivos restaurados' : 'arquivos conferidos', 42); } }
+  if (d.config && d.config.profiles) profSet(d.config.profiles);
   if (!S.loaded) { const v = $('#spv'); if (v && S.config.version) v.textContent = 'v' + S.config.version; if (d.loading) { if (!S._splScan) { S._splScan = 1; splashStep('procurando jogos', 58); } } else splashStep('biblioteca · ' + pl((d.games || []).filter(g => g.installed).length, 'jogo', 'jogos'), 72); } S.torrent = !!d.torrent_available; S.torrentEngine = d.torrent_engine || ''; S.systems = d.systems || {};
   await initLang(S.config.language);
   document.documentElement.style.setProperty('--cw', (S.config.card_size || 136) + 'px'); applyScale();
@@ -645,7 +644,7 @@ async function loadCatalog(refresh) {
   if (!S.config.welcome_done && !S._welcomed) { S._welcomed = true; setTimeout(firstRun, 400); }
   if (S.config.welcome_done && S.config.version && S.config.seen_version !== S.config.version && !S._verTold) { S._verTold = true; const prev = S.config.seen_version; api.post('/api/config', { seen_version: S.config.version }, { quiet: true }); S.config.seen_version = S.config.version; if (prev) setTimeout(() => toast('ok', `Atualizado para ${S.config.version}`, 'Veja o que mudou nesta versão.', [{ label: 'Ver novidades', fn: whatsNew }, { label: 'Depois', fn: () => {} }]), 1200); }
   if (S.config.safe_mode && !S._safeTold) { S._safeTold = true; setTimeout(safeModeNotice, 1200); }
-  if (S.config.rolled_back && !S._rbTold) { S._rbTold = true; const rb = S.config.rolled_back; setTimeout(() => toast('warn', `Voltei para a versão ${rb.to || 'anterior'}`, `A atualização ${rb.from || ''} não conseguiu abrir duas vezes seguidas, então a versão anterior foi restaurada sozinha. Você pode tentar atualizar de novo em Configurações › Atualizações.`, [{ label: 'Entendi', fn: () => {} }]), 1500); }
+  if (S.config.rolled_back && !S._rbTold) { S._rbTold = true; const rb = S.config.rolled_back; setTimeout(() => toast('warn', `Voltei para a versão ${rb.to || 'anterior'}`, `A atualização ${rb.from || ''} não conseguiu abrir duas vezes seguidas, então a versão anterior foi restaurada sozinha. Você pode tentar atualizar de novo em Ajustes › Atualizações.`, [{ label: 'Entendi', fn: () => {} }]), 1500); }
   if (!S._updBoot) { S._updBoot = true; setTimeout(() => loadUpdates(false), 2500); }
   if (S.config.welcome_done && S.config.warn_missing !== false && !S._missTold) { S._missTold = true; const nb = S.games.filter(FLAG_TEST.broken).length; if (nb) setTimeout(() => toast('warn', `${pl(nb, 'jogo', 'jogos')} com arquivo não encontrado`, 'O executável ou a ROM não está mais onde estava.', [{ label: 'Ver quais', fn: () => flagOnly('broken') }, { label: 'Verificar jogos', fn: () => libraryCheck() }, { label: 'Depois', fn: () => {} }]), 1800); }
   if (d.sites_loading) { clearTimeout(S._siteT); S._siteT = setTimeout(quietCatalogRefresh, 8000); }
@@ -695,7 +694,7 @@ function setView(v) {
   document.body.classList.toggle('setfull', v === 'settings');
   if (v !== 'home') gameFocus(null);
   document.querySelectorAll('.rb').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  $('#view').scrollTop = 0;
+  $('#view').scrollTop = 0; guideDismiss();
   renderView();
   zoomVis();
 }
@@ -706,19 +705,18 @@ function renderView() {
   qfabSync();
   closeCtx();
   { const v = $('#view'); if (v) v.classList.toggle('scrolled', v.scrollTop > 6); }
-  setCrumb(S.view === 'settings' ? 'Configurações' : S.view === 'downloads' ? 'Fila' : (NAV_ITEMS.find(x => x[0] === S.view) || [])[1] || 'Biblioteca');
+  setCrumb(S.view === 'settings' ? 'Ajustes' : S.view === 'downloads' ? 'Fila' : (NAV_ITEMS.find(x => x[0] === S.view) || [])[1] || 'Biblioteca');
   const grid = ['home', 'store'].includes(S.view) && !(S.view === 'store' && S.tab.store === 'sources');
   applyQPlaceholder();
   $('#helppop').classList.remove('on');
   if (S.view === 'home') renderLibrary();
-  else if (S.view === 'store') { if (S.tab.store === 'sources') renderSources(); else renderLibrary(); }
+  else if (S.view === 'store') { if (S.tab.store === 'sources') renderSources(); else { renderLibrary(); guide('store'); } }
   else if (S.view === 'mods') renderMods();
-  else if (S.view === 'emulation') renderEmulation();
-  else if (S.view === 'downloads') renderDownloads();
+  else if (S.view === 'emulation') renderEmulation().then(() => guide('emulation'));
+  else if (S.view === 'downloads') renderDownloads().then(() => guide('downloads'));
   else if (S.view === 'flash') renderFlash();
   else if (S.view === 'central') renderCentral();
-  else if (S.view === 'inicio') renderInicio();
-  else if (S.view === 'settings') renderSettings(true);
+  else if (S.view === 'settings') renderSettings(true).then(() => guide('settings'));
   requestAnimationFrame(fitChips);
 }
 const QRO = typeof ResizeObserver === 'function' ? new ResizeObserver(es => es.forEach(e => { const q = e.target.classList.contains('qchips') ? e.target : e.target.querySelector('.qchips'); if (q) q.classList.toggle('ov', q.scrollWidth > q.clientWidth + 1); })) : null;
@@ -856,14 +854,10 @@ ${filterBtn()}
   const pin = fpOn(), oldP = $('#fpanel'), pst = oldP ? oldP.scrollTop : 0;
   const pk = S.view === 'home' && S.panelKey && S.byKey[S.panelKey] ? S.panelKey : '';
   if (!pk) S.panelKey = '';
-  const vst = $('#view').scrollTop, vsh = $('#view').scrollHeight;
   $('#view').innerHTML = pin || pk ? `<div class="libwrap${pk ? ' pw' : ''}${pin && pk ? ' fp' : ''}"><div class="libmain">${h}</div>${pin ? fpanelHtml() : ''}${pk ? gpanelHtml(pk) : ''}</div>` : h;
   if (pk) gpanelFill(pk);
   if (pin && pst) { const np = $('#fpanel'); if (np) np.scrollTop = pst; }
-  { const lk = $('#view .libwrap'); if (lk) lk.style.minHeight = vsh + 'px'; }
   if (list.length) fillGrid(list);
-  $('#view').scrollTop = vst;
-  requestAnimationFrame(() => { const lk = $('#view .libwrap'); if (lk) lk.style.minHeight = ''; $('#view').scrollTop = vst; });
   if (S.hero.length && $('#hero')) showHero(S.heroIdx);
   if (S.view === 'home' && (S._focusKey || vidroFace())) gameFocus(null);
   if (S.view === 'home' && S.config.cover_slideshow && !ssT && !(S._focusKey && S.config.game_backdrop)) slideshowStart();
@@ -875,7 +869,7 @@ const LIST_W = { year: 36, genre: 120, dev: 120, system: 70, size: 64, playtime:
 function lmWidth() { const c = listCols(); return c.reduce((a, id) => a + (LIST_W[id] || 60), 0) + (c.length - 1) * 14; }
 const LIST_SORT = { year: 'year', size: 'size', playtime: 'most', last: 'recent', count: 'count', added: 'added', score: 'score', dev: 'dev' };
 function listCols() { const c = Array.isArray(S.config.list_cols) ? S.config.list_cols.filter(id => LIST_COLS.some(x => x[0] === id)) : null; return c && c.length ? c : ['year', 'genre', 'size', 'playtime', 'last', 'status']; }
-function toggleListCol(id) { const cur = listCols(); const next = cur.includes(id) ? cur.filter(x => x !== id) : LIST_COLS.map(x => x[0]).filter(x => cur.includes(x) || x === id); if (!next.length) return; setCfg({ list_cols: next }).then(() => { renderLibrary(); }); }
+function toggleListCol(id) { const cur = listCols(); const next = cur.includes(id) ? cur.filter(x => x !== id) : LIST_COLS.map(x => x[0]).filter(x => cur.includes(x) || x === id); if (!next.length) return; setCfg({ list_cols: next }).then(() => { renderLibrary(); const f = $('#vpop'); if (f) f.classList.add('on'); }); }
 function listCell(g, id) {
   switch (id) {
     case 'year': return esc(g.year || '');
@@ -960,10 +954,9 @@ function fillGrid(list) {
     i += CH; return i < flat.length;
   };
   more(); gridMore = more;
-  const endEl = () => { const e = document.createElement('div'); e.className = 'endlist'; e.textContent = `${list.length} ${list.length === 1 ? 'jogo' : 'jogos'} · fim da lista`; return e; };
-  if (i >= list.length) { if (list.length) grid.after(endEl()); return; }
+  if (i >= list.length) return;
   const sent = document.createElement('div'); sent.className = 'more'; sent.innerHTML = `<span>mostrando ${i} de ${list.length}</span>`; grid.after(sent);
-  gridIO = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; const has = more(); sent.querySelector('span').textContent = `mostrando ${Math.min(i, list.length)} de ${list.length}`; if (!has) { gridIO.disconnect(); gridIO = null; sent.replaceWith(endEl()); } }, { root: $('#view'), rootMargin: '900px' });
+  gridIO = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; const has = more(); sent.querySelector('span').textContent = `mostrando ${Math.min(i, list.length)} de ${list.length}`; if (!has) { gridIO.disconnect(); gridIO = null; sent.remove(); } }, { root: $('#view'), rootMargin: '900px' });
   gridIO.observe(sent);
 }
 function listMode() { return S.config.view_mode === 'list'; }
@@ -975,6 +968,7 @@ function selectGame(key) {
   document.querySelectorAll(`#view .card[data-key="${CSS.escape(key)}"]`).forEach(c => c.classList.add('sel'));
   S.nowKey = key;
   S.stageKey = key; gameFocus(key);
+  nowbarFill();
 }
 function showPanel(key) { if (!S.byKey[key]) return; selectGame(key); if (S.view === 'home') panelOpen(key); else openGame(key); }
 const PANEL = {};
@@ -982,7 +976,7 @@ function panelOpen(key) {
   if (S.panelKey === key && $('#gpanel')) return;
   S.panelKey = key;
   const wrap = $('#view .libwrap');
-  if (wrap && wrap.classList.contains('pw')) { const old = $('#gpanel'); if (old) old.outerHTML = gpanelHtml(key); gpanelFill(key); return; }
+  if (wrap && wrap.classList.contains('pw')) { const old = $('#gpanel'); if (old) old.outerHTML = gpanelHtml(key); gpanelFill(key); nowbarFill(); return; }
   renderLibrary();
 }
 function panelClose() { S.panelKey = ''; S.nowKey = ''; document.querySelectorAll('#view .card.sel').forEach(c => c.classList.remove('sel')); renderLibrary(); }
@@ -1045,11 +1039,10 @@ const vidroFace = () => document.body.dataset.face !== 'grafite';
 function gameFocus(key) {
   S._focusKey = key || '';
   const vd = vidroFace();
-  const cb = !!S.config.cover_as_bg && S.view === 'home'; // capa grande como fundo (opção do usuário)
-  if (vd && !key && !cb) key = nowKey()[0] || '';
-  const hz = !cb && !vd && S.view === 'home' && stageOn() && !filtersActive() && !S.q;
+  if (vd && !key) key = nowKey()[0] || '';
+  const hz = !vd && S.view === 'home' && stageOn() && !filtersActive() && !S.q;
   const g = S.byKey[key] || {};
-  const bd = $('#backdrop'), mode = cb ? 'cover' : vd ? (g.hero_ok ? 'hero' : 'cover') : hz ? 'hero' : (S.config.game_backdrop || '');
+  const bd = $('#backdrop'), mode = vd ? (g.hero_ok ? 'hero' : 'cover') : hz ? 'hero' : (S.config.game_backdrop || '');
   if (bd) {
     bd.classList.toggle('hz', hz);
     if (!key || !mode || (S.view !== 'home' && !vd)) { S._bdKey = ''; bd.classList.remove('on'); if (S.config.cover_slideshow && S.view === 'home') slideshowStart(); else slideshowStop(); }
@@ -1197,7 +1190,6 @@ function cardSub(g) {
 }
 function ptHtml(sec) { if (!sec || sec < 60) return ''; const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return `<span class="pt">${clock}${h ? h + ' h' : m + ' min'}</span>`; }
 const TH = { ok: new Set(), err: new Set(), tries: {} };
-function covBg(img) { const c = img.parentElement; if (c && img.currentSrc) c.style.setProperty('--cov-bg', "url('" + img.currentSrc + "')"); }
 function thumbFail(img, key) {
   const n = TH.tries[key] = (TH.tries[key] || 0) + 1;
   if (n <= 2 && S.config.auto_metadata !== false) { img.classList.remove('err'); setTimeout(() => { if (document.contains(img)) img.src = `/thumb/${enc(key)}?v=${(S.byKey[key] || {}).cv || 0}&r=${n}`; }, 2500 * n); return; }
@@ -1213,21 +1205,22 @@ function cardHtml(g, i) {
   const now = Date.now() / 1000, rib = S.config.card_ribbons !== false && (g.installed || g.owned || g.fresh) && !live && !g.mc_nolauncher ? (g.owned ? '<span class="rib today">NO PC</span>' : g.fresh && !g.installed ? (S.view === 'store' ? '<span class="rib new" title="Apareceu na fonte recentemente">NOVO</span>' : '') : g.update_version ? `<span class="rib upd" title="Versão ${esc(g.update_version)} disponível na fonte (instalada: ${esc(g.version || '?')})">ATUALIZAÇÃO</span>` : g.last_played && new Date(g.last_played * 1000).toDateString() === new Date().toDateString() ? '<span class="rib today">HOJE</span>' : g.added_at && now - g.added_at < 7 * 86400 && !g.playtime && !newSpam() ? `<span class="rib new" title="Adicionado ${daysAgo(g.added_at)} e ainda não aberto">NOVO</span>` : '') : '';
   const ptb = '';
   const prog = job ? `<div class="cprog${job.fraction < 0 ? ' ind' : ''}"><i style="width:${job.fraction >= 0 ? Math.round(job.fraction * 100) : 40}%"></i></div>` : '';
-  const favB = `<button class="fav ${g.fav ? 'on' : ''}" data-fav="${esc(g.key)}" title="Favorito">${I.star}</button>`;
+  const favB = `<button class="fav ${g.fav ? 'on' : ''}" data-fav="${esc(g.key)}" title="Favorito">${I.heart}</button>`;
+  const moreB = `<button class="cmore" title="Mais opções" onclick="event.stopPropagation();ctxMenu(${jsq(g.key)},event.clientX,event.clientY)">${I.dots}</button>`;
   const orig = S.view === 'home' && S.config.card_origin ? originOf(g) : '';
   const srcB = S.view === 'store' && S._multiSrc && g.repo && g.repo !== 'local' ? `<span class="src" title="Fonte: ${esc(repoName(g.repo))}">${esc(repoName(g.repo))}</span>` : orig ? `<span class="src" title="Origem: ${esc(orig)}">${esc(orig)}</span>` : '';
   const qpB = (g.installed || g.owned) && !job ? `<button class="qp ${live ? 'live' : ''}" data-qp="${esc(g.owned || g.key)}" title="${live ? 'Em execução — clique para encerrar' : 'Jogar'}">${live ? I.x : I.play}</button>` : !g.installed && g.avail && !job ? `<button class="qp dl" data-dl="${esc(g.avail)}" title="Não está no PC — baixar pela Loja">${I.dl}</button>` : '';
   if (lst) return `<div class="card${dim}${S.sel.has(g.key) ? ' msel' : ''}" data-key="${esc(g.key)}">
-    <div class="cov"><div class="ph">${esc(g.title)}</div><img loading="lazy" decoding="async" class="${TH.ok.has(g.key) ? 'ld inst' : TH.err.has(g.key) ? 'err' : ''}" src="/thumb/${enc(g.key)}?v=${g.cv || 0}" alt="" onload="this.classList.add('ld');covBg(this);TH.ok.add(${jsq(g.key)})" onerror="thumbFail(this,${jsq(g.key)})">${job ? ringSvg(job.fraction) : ''}</div>
+    <div class="cov"><div class="ph">${esc(g.title)}</div><img loading="lazy" decoding="async" class="${TH.ok.has(g.key) ? 'ld inst' : TH.err.has(g.key) ? 'err' : ''}" src="/thumb/${enc(g.key)}?v=${g.cv || 0}" alt="" onload="this.classList.add('ld');TH.ok.add(${jsq(g.key)})" onerror="thumbFail(this,${jsq(g.key)})">${job ? ringSvg(job.fraction) : ''}</div>
     <h4>${esc(g.title)}${live ? '<span class="live">JOGANDO</span>' : ''}${g.mc_nolauncher ? '<span class="badge warn" title="Falta um launcher de Minecraft — clique em Jogar para escolher um">SEM LAUNCHER</span>' : g.repo === 'local' && !g.installed && !job ? '<span class="badge warn" title="O executável ou a ROM não está mais no lugar — clique em Jogar para apontar o novo caminho">NÃO ENCONTRADO</span>' : g.installed && S.view !== 'home' ? '<span class="badge ok">INSTALADO</span>' : g.link_dead ? '<span class="badge warn" title="O link direto não respondeu no último teste da fonte">LINK FORA DO AR</span>' : ''}${sys}${srcB}</h4>
     <div class="lm">${listCols().map(id => `<span class="c-${id}" title="${(LIST_COLS.find(x => x[0] === id) || [])[1] || ''}">${listCell(g, id)}</span>`).join('')}</div>
     <div class="la">${favB}${qpB}</div></div>`;
   return `<div class="card${dim}${S.sel.has(g.key) ? ' msel' : ''}${S.panelKey === g.key && S.view === 'home' ? ' sel' : ''}" data-key="${esc(g.key)}" style="animation-delay:${Math.min(i, 24) * 8}ms">
     <div class="cov" data-t="${esc(g.title)}"><div class="ph">${esc(g.title)}${g.kind === 'rom' && g.key.startsWith('rom:') ? '<small>ROM LOCAL</small>' : g.kind === 'rom' ? '<small>ROM · BAIXAR</small>' : ''}</div>
-      <img loading="lazy" decoding="async" class="${TH.ok.has(g.key) ? 'ld inst' : TH.err.has(g.key) ? 'err' : ''}" src="/thumb/${enc(g.key)}?v=${g.cv || 0}" alt="" onload="this.classList.add('ld');covBg(this);TH.ok.add(${jsq(g.key)})" onerror="thumbFail(this,${jsq(g.key)})">
+      <img loading="lazy" decoding="async" class="${TH.ok.has(g.key) ? 'ld inst' : TH.err.has(g.key) ? 'err' : ''}" src="/thumb/${enc(g.key)}?v=${g.cv || 0}" alt="" onload="this.classList.add('ld');TH.ok.add(${jsq(g.key)})" onerror="thumbFail(this,${jsq(g.key)})">
       <div class="sh"></div><div class="info"><span>${esc(g.year || '')}</span><span>${g.score ? '★' + g.score : fmt(g.size)}</span></div>
       ${live ? '<span class="live">JOGANDO</span>' : ''}${g.mc_nolauncher ? '<span class="badge warn" title="Falta um launcher de Minecraft — clique em Jogar para escolher um">SEM LAUNCHER</span>' : g.repo === 'local' && !g.installed && !job ? '<span class="badge warn" title="O executável ou a ROM não está mais no lugar — clique em Jogar para apontar o novo caminho">NÃO ENCONTRADO</span>' : g.installed && S.view !== 'home' ? '<span class="badge ok">INSTALADO</span>' : g.link_dead ? '<span class="badge warn" title="O link direto não respondeu no último teste da fonte">LINK FORA DO AR</span>' : g.kind === 'recomp' ? '<span class="badge rc">RECOMP</span>' : ''}${live || (g.repo === 'local' && !g.installed) ? '' : sys}
-      ${favB}${rib}${ptb}
+      ${favB}${moreB}${rib}${ptb}
       ${qpB}
       ${job ? ringSvg(job.fraction) + prog : ''}</div>
     <h4 title="${esc([g.title, g.creator || g.fr, g.year, g.playtime >= 60 ? fmtTime(g.playtime) + ' jogados' : ''].filter(Boolean).join(' · '))}">${esc(g.title)}</h4>${cardSub(g)}${srcB ? `<div class="sub">${srcB}</div>` : ''}</div>`;
@@ -1375,6 +1368,7 @@ async function openGame(key) {
     if (data.error) { toast('err', 'Não foi possível concluir', data.error); return; }
     S.det = data; renderDetail();
   }
+  guide('detail');
   if (!data.meta && S.config.auto_metadata && data.kind !== 'emulator') fetchMeta(key, false, true);
 }
 function closeDetail() { if (!S.current) return closeDetailNow(); uiSound('back'); closeDetailNow(); }
@@ -1477,7 +1471,7 @@ function dlWindowNote() {
   const mins = x => { const [h, m] = String(x || '').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
   const f = mins(c.dl_from || '23:00'), t = mins(c.dl_to || '07:00'); if (f === t) return '';
   const d = new Date(), n = d.getHours() * 60 + d.getMinutes(), inside = f < t ? (n >= f && n < t) : (n >= f || n < t);
-  return inside ? '' : `Fora do horário de download (${c.dl_from || '23:00'}–${c.dl_to || '07:00'}): fica esperando na Fila. Configurações › Store e downloads.`;
+  return inside ? '' : `Fora do horário de download (${c.dl_from || '23:00'}–${c.dl_to || '07:00'}): fica esperando na Fila. Ajustes › Store e downloads.`;
 }
 async function installNow(key, torrent, picked, where) {
   picked = picked || [...document.querySelectorAll('.files input:checked')].map(i => i.value);
@@ -1490,7 +1484,7 @@ async function installNow(key, torrent, picked, where) {
   S.jobs[key] = { stage: 'download', fraction: 0, detail: 'Iniciando…' }; qfabSync();
   if (S.det && S.det.key === key) renderDetail(); pollSoon();
 }
-async function play(key, after, emulator, force) {
+async function play(key, after, emulator, _unused, force) {
   const mode = S.config.after_launch || 'ask';
   if (!after && mode === 'ask') return askAfter(key);
   S._after = after;
@@ -1503,7 +1497,7 @@ async function play(key, after, emulator, force) {
   if (r.missing) return missingDialog(key, r);
   if (r.running) return toast('warn', 'Já está aberto', (S.byKey[key] || {}).title || '', [{ label: 'Encerrar o jogo', fn: () => stopGame(key) }, { label: 'OK', fn: () => {} }]);
   if (r.need_mc_launcher) return mcNeedLauncher(r); if (r.mc_missing === 'bedrock') return mcNeedBedrock(r);
-  if (r.choose_emulator) { return chooseEmulator(key, r.choose_emulator, r.default, r.missing_default); } if (r.error === 'emu_missing') { modal({ title: 'Emulador necessário', text: r.message, ok: 'Ir para Emuladores', cancel: 'Não fazer nada', onOk: () => setView('emulation') }); } else if (r.error === 'needs_setup') { modal({ title: 'Falta configurar o emulador', text: r.message, ok: 'Abrir guia', cancel: 'Não fazer nada', onOk: () => emuGuide(r.system, () => {}), buttons: [{ label: 'Abrir mesmo assim', fn: () => play(key, after, emulator, true) }] }); } else if (r.error && r.linux_runner) { modal({ title: 'Falta um componente do sistema', text: r.error, ok: 'Configurações', cancel: 'Fechar', onOk: () => { openSettings('play'); } }); } else if (r.error) toast('err', 'Não foi possível abrir', r.error); else if (r.preparing) { toast('info', 'Preparando o Proton', r.hint, [{ label: 'Ver fila', fn: () => setView('queue') }]); } else { toast('ok', 'Jogo aberto', r.hint || (r.tracked ? 'Contando o tempo de jogo…' : '')); S.sessions = S.sessions || {}; S.sessions[key] = { since: Date.now() / 1000 }; applyPlaying(); if (S.det && S.det.key === key) renderDetail(); pollSoon(); } }
+  if (r.choose_emulator) { return chooseEmulator(key, r.choose_emulator, r.default, r.missing_default); } if (r.error === 'emu_missing') { modal({ title: 'Emulador necessário', text: r.message, ok: 'Ir para Emuladores', cancel: 'Não fazer nada', onOk: () => setView('emulation') }); } else if (r.error === 'needs_setup') { modal({ title: 'Falta configurar o emulador', text: r.message, ok: 'Abrir guia', cancel: 'Não fazer nada', onOk: () => emuGuide(r.system, () => {}), buttons: [{ label: 'Abrir mesmo assim', fn: () => play(key, after, emulator, optimize, true) }] }); } else if (r.error && r.linux_runner) { modal({ title: 'Falta um componente do sistema', text: r.error, ok: 'Ajustes', cancel: 'Fechar', onOk: () => { openSettings('play'); } }); } else if (r.error) toast('err', 'Não foi possível abrir', r.error); else if (r.preparing) { toast('info', 'Preparando o Proton', r.hint, [{ label: 'Ver fila', fn: () => setView('queue') }]); } else { toast('ok', 'Jogo aberto', r.hint || (r.tracked ? 'Contando o tempo de jogo…' : '')); S.sessions = S.sessions || {}; S.sessions[key] = { since: Date.now() / 1000 }; applyPlaying(); if (S.det && S.det.key === key) renderDetail(); pollSoon(); } }
 
 async function linuxStatus() {
   const el = $('#lxst'); if (!el) return; const st = await api.get('/api/linux'); if (!st || !st.linux) return;
@@ -1818,7 +1812,7 @@ async function crashDialog(key, title) {
   modal({ title: `${title} fechou sozinho`, wide: true, html: `<p>${esc(why)}</p>${n > 1 ? `<p class="mut" style="font-size:12px">${n}ª vez seguida.</p>` : ''}
     <div class="sgrid">${acts.map((a, i) => `<button class="sact" onclick="$('#modal').classList.remove('on');S._crashActs[${i}][3]()">${I[a[0]] || I.cog}<div><b>${esc(a[1])}</b><small>${esc(a[2])}</small></div></button>`).join('')}</div>
     <p class="mut" style="font-size:12px;margin-top:12px">Se o jogo só abre um launcher próprio e fecha, ignore este aviso.</p>`,
-    ok: 'Fechar', noCancel: true, buttons: [{ label: 'Apagar e adicionar de novo', fn: () => confirmUninstall(key) }, { label: 'Não avisar para este jogo', fn: () => { setCfg({ crash_mute: [...new Set([...(S.config.crash_mute || []), key])] }); toast('ok', 'Combinado', `${title} não vai mais gerar este aviso. Dá para voltar em Configurações › Jogar.`); } }] });
+    ok: 'Fechar', noCancel: true, buttons: [{ label: 'Apagar e adicionar de novo', fn: () => confirmUninstall(key) }, { label: 'Não avisar para este jogo', fn: () => { setCfg({ crash_mute: [...new Set([...(S.config.crash_mute || []), key])] }); toast('ok', 'Combinado', `${title} não vai mais gerar este aviso. Dá para voltar em Ajustes › Jogar.`); } }] });
 }
 function confirmUninstall(key) { const d = (S.det && S.det.key === key) ? S.det : (S.byKey[key] || {}); const local = d.kind === 'local', rom = key.startsWith('rom:'), repoRom = d.kind === 'rom' && !rom; modal({ title: local || rom ? `Remover ${d.title} da biblioteca?` : `Remover ${d.title}?`, text: local || rom ? 'Os arquivos do jogo NÃO serão apagados — só a entrada no launcher (o tempo jogado se perde).' : repoRom ? `A ROM baixada será apagada e o jogo volta a aparecer na Store:\n${d.exe || d.dir || ''}` : `A pasta será apagada e o jogo volta a aparecer na Store:\n${d.dir || ''}`, ok: 'Remover', danger: true, onOk: async () => { await api.post('/api/uninstall', { key }); const g = S.byKey[key]; if (g) g.installed = false; if (local || rom) toast('', 'Removido da biblioteca', d.title, [{ label: 'Desfazer', fn: undoRemove }, { label: 'OK', fn: () => {} }]); else toast('', 'Removido', d.title); closeDetail(); await loadCatalog(false); } }); }
 async function calcSize(key, el) { if (el) el.textContent = 'Calculando…'; const r = await api.post('/api/game/size', { key }); if (r.error) { if (el) el.textContent = r.error; return; } const g = S.byKey[key]; if (g) g.size = r.size; if (el) el.outerHTML = esc(fmt(r.size)) + (r.partial ? ' <small style="color:var(--muted)">(parcial — pasta muito grande)</small>' : ` <small style="color:var(--muted)">(${pl(r.files, 'arquivo', 'arquivos')})</small>`); }
@@ -2067,7 +2061,7 @@ async function sysEmus(sid) {
   const linked = new Set(s.options);
   const row = em => `<label class="impg ${em.id === s.emulator ? 'dup' : ''}" style="cursor:default"><input type="radio" name="sysDef" value="${em.id}" ${em.id === s.emulator ? 'checked' : ''} onchange="api.post('/api/emulator/select',{system:'${sid}',id:this.value})"><div class="t"><b>${esc(em.title)}${em.custom ? ' <span class="pill" style="font-size:10px;padding:1px 6px">meu</span>' : ''}</b><small>${em.installed ? esc(em.exe_path) : 'não instalado'}</small></div>${em.installed ? '<span class="pill ok">instalado</span>' : `${em.source !== 'manual' ? `<button class="btn s xs" onclick="installEmu('${em.id}')">${I.dl} Instalar</button>` : ''}<button class="btn s xs" title="Já tenho: apontar o .exe" onclick="pointEmuExe('${em.id}','${sid}')">${I.folder} .exe</button>`}${!(e.systems[sid].emulator === em.id && !em.custom && (em.systems || []).includes(sid)) && !((em.systems || []).includes(sid)) ? `<button class="btn d xs" title="Desvincular deste console" onclick="api.post('/api/emulator/remove_system',{system:'${sid}',id:'${em.id}'}).then(()=>sysEmus('${sid}'))">${I.x}</button>` : ''}</label>`;
   const others = all.filter(em => !linked.has(em.id));
-  modal({ title: `Emuladores — ${s.name}`, wide: true, html: `<p style="color:var(--muted);font-size:12.5px;margin:0 0 8px">O marcado é o <b>padrão</b>. Se mais de um estiver instalado, na hora de jogar o Ludrix pergunta qual usar (é possível desligar isso em Configurações → Biblioteca).</p>
+  modal({ title: `Emuladores — ${s.name}`, wide: true, html: `<p style="color:var(--muted);font-size:12.5px;margin:0 0 8px">O marcado é o <b>padrão</b>. Se mais de um estiver instalado, na hora de jogar o Ludrix pergunta qual usar (é possível desligar isso em Ajustes → Biblioteca).</p>
     <div class="implist" style="max-height:40vh">${s.options.map(id => e.emulators[id]).filter(Boolean).map(row).join('')}</div>
     ${others.length ? `<div class="mrow" style="margin-top:10px"><select class="mi" id="seAdd">${others.map(em => `<option value="${em.id}">${esc(em.title)}${em.installed ? '' : ' (não instalado)'}</option>`).join('')}</select><button class="btn s sm" onclick="api.post('/api/emulator/add_system',{system:'${sid}',id:$('#seAdd').value}).then(()=>sysEmus('${sid}'))">+ Vincular</button><button class="btn s sm" onclick="$('#modal').classList.remove('on');addCustomEmu()">+ Meu .exe</button></div>` : ''}`,
     ok: 'Fechar', noCancel: true, onOk: () => renderEmulation() });
@@ -2212,25 +2206,15 @@ async function qAct(action, key) {
 }
 
 function themesHtml(c) {
-  const cur = c.face || DEFAULT_FACE, th = c.theme || 'system', isFile = String(th).startsWith('file:');
-  const faces = (S.faces || []).map(f => `<button class="tcard tface${!isFile && cur === f.id ? ' on' : ''}" onclick="pickFace(${jsq(f.id)})" title="${esc(f.description || '')}"><img class="pv" src="/api/theme/${enc(f.id)}/preview" alt="" loading="lazy"><span>${esc(f.name)}</span></button>`).join('');
-  const imported = (S.themes || []).filter(t => t.id && t.id.startsWith('file:'));
-  const themeCards = imported.map(t => `<button class="tcard ttheme${th === t.id ? ' on' : ''}" data-theme="${esc(t.id)}" onclick="pickTheme(${jsq(t.id)})" title="Clique para aplicar. Clique com o botão direito para editar, exportar ou apagar"><span class="tsw" style="${themeSwatch(t)}"></span><span>${esc(t.name || t.id)}</span></button>`).join('');
-  const modeSeg = `<div class="seg tmode">${[['system', 'Sistema'], ['dark', 'Escuro'], ['light', 'Claro']].map(([v, l]) => `<button class="${(isFile ? (c.theme_mode || 'system') : (th === 'system' ? 'system' : th)) === v ? 'on' : ''}" onclick="${isFile ? `setCfg({theme_mode:'${v}'})` : `setCfg({theme:'${v}'})`}">${l}</button>`).join('')}</div>`;
   return `
-  <div class="sec tsec"><h3>Estilo do Ludrix</h3><p>Escolha a cara do launcher. A prévia mostra como a biblioteca fica em cada uma.</p>
-    <div class="tgrid">${faces || '<span class="mut">Carregando estilos…</span>'}</div></div>
-  <div class="sec tsec"><h3>Claro ou escuro</h3><p>Vale para o estilo escolhido. <b>Sistema</b> acompanha o ${OSN()}.</p>
-    <div class="frow"><div class="l"><b>Modo</b><span>${isFile ? 'Modo do tema importado' : 'Modo do estilo atual'}</span></div>${modeSeg}</div>
+  <div class="sec"><h3>Tema</h3>
+    <div class="frow"><div class="l"><b>Estúdio de Aparência</b><span>Pré-visualize faces, temas e presets sem gravar; confirme quando estiver pronto. As escolhas são salvas no perfil ativo. Preset atual: <b style="display:inline">${esc(appearancePresetTitle(c.appearance_preset || 'custom'))}</b></span></div><button class="btn p sm" onclick="appearanceStudio()">${I.spark} Abrir estúdio</button></div>
+    <div class="frow"><div class="l"><b>Claro ou escuro</b><span><b style="display:inline;font-size:12px">Sistema</b> acompanha o ${OSN()}</span></div>
+      ${(c.theme || 'system').startsWith('file:') ? cfgSel('theme_mode', [['system', 'Sistema'], ['dark', 'Escuro'], ['light', 'Claro']], c.theme_mode || 'system') : cfgSel('theme', [['system', 'Sistema'], ['dark', 'Escuro'], ['light', 'Claro']], c.theme || 'system')}</div>
     ${modeIsSystem() ? `<div class="frow"><div class="l"><b>Quando "Sistema"</b><span>Seguir o ${OSN()} troca junto com o modo claro/escuro dele; por horário usa as horas abaixo</span></div>
       ${cfgSel('theme_schedule', [[false, 'Seguir o ' + OSN()], [true, 'Por horário']], !!c.theme_schedule)}${c.theme_schedule ? `<span class="mut">claro das</span><input class="mi" style="width:70px" value="${esc(c.theme_light_from || '07:00')}" onchange="setCfg({theme_light_from:this.value})"><span class="mut">às</span><input class="mi" style="width:70px" value="${esc(c.theme_light_to || '19:00')}" onchange="setCfg({theme_light_to:this.value})">` : ''}</div>` : ''}
-  </div>
-  <div class="sec tsec"><h3>Temas importados</h3><p>Temas <code>.lxtheme</code> de terceiros. Importe, exporte, edite ou apague quando quiser.</p>
-    <div class="tgrid">${themeCards || '<span class="mut">Nenhum tema importado ainda.</span>'}</div>
-    <div class="tactions"><button class="btn p sm" onclick="themeImport()">${I.plus || ''} Importar tema</button>${imported.length ? `<button class="btn s sm" onclick="themeDeleteAll()">Apagar os ${imported.length} importados</button>` : ''}</div>
   </div>`;
 }
-
 function themeSwatch(t) {
   if (t.swatch) { const light = document.documentElement.dataset.light === '1', sw = t.swatch[light ? 'light' : 'dark'] || t.swatch.dark; if (Array.isArray(sw) && sw.length >= 2) return themeSwatch({ vars: { bg: sw[0], card: sw[1] }, accent: t.accent }); }
   const v = t.vars || {}, bg = toHex(v.bg) || (t.scheme === 'light' ? '#f4f4f6' : '#141418'), card = toHex(v.card) || toHex(v.bg2) || (t.scheme === 'light' ? '#ffffff' : '#1e1e23'), acc = toHex(v.accent) || toHex(t.accent) || '#6b93d6';
@@ -2240,8 +2224,7 @@ function themeSwatch(t) {
 function selHtml(opts, cur, on, cls) { return `<select class="sel ${cls || ''}" onchange="${on}">${opts.map(([v, l]) => `<option value="${esc(JSON.stringify(v))}" ${v === cur ? 'selected' : ''}>${esc(String(l))}</option>`).join('')}</select>`; }
 function cfgSel(key, opts, cur, after) { return selHtml(opts, cur, `setCfg({${key}:JSON.parse(this.value)})${after || ''}`); }
 function settingsTab(id, jump) { S.tab.settings = id; if (jump) S._settingsJump = jump; renderSettings(); }
-function settingsSub(id) { S.tab.settingsSub = id === 'temas' ? 'temas' : 'visual'; renderSettings(); }
-/** Abre Configurações já na aba certa (uma renderização só, sem passar pela aba anterior). */
+/** Abre Ajustes já na aba certa (uma renderização só, sem passar pela aba anterior). */
 function settingsBack() { const to = S._settingsFrom && S._settingsFrom !== 'settings' ? S._settingsFrom : 'home'; S._settingsFrom = null; setView(to); }
 function openSettings(tab, jump) { S.tab.settings = tab; if (jump) S._settingsJump = jump; if (S.view !== 'settings') return setView('settings'); renderSettings(true); }
 async function cset(patch) { const r = await api.post('/api/custom/set', patch); if (r.error) return toast('err', 'Personalizar', r.error); S.custom = r; applyCustom(); if (S.view === 'settings' && S.tab.settings === 'custom') renderSettings(); }
@@ -2254,6 +2237,8 @@ function applyCustom() {
   const l = $('#customLink'); if (l) l.href = '/api/custom.css?v=' + (++customV);
   applyAnim();
 }
+const GRAD_PRESETS = [['off', 'Nenhum'], ['accent', 'Da cor de destaque'], ['aurora', 'Aurora'], ['crepusculo', 'Crepúsculo'], ['oceano', 'Oceano'], ['brasa', 'Brasa'], ['floresta', 'Floresta'], ['neblina', 'Neblina'], ['uva', 'Uva'], ['custom', 'Minhas cores']];
+const GRAD_COLORS = { aurora: ['#6d28d9', '#0ea5e9', '#10b981'], crepusculo: ['#f97316', '#db2777', '#312e81'], oceano: ['#0c4a6e', '#0369a1', '#22d3ee'], brasa: ['#7f1d1d', '#ea580c', '#facc15'], floresta: ['#052e16', '#15803d', '#a3e635'], neblina: ['#1e293b', '#64748b', '#cbd5e1'], uva: ['#3b0764', '#a21caf', '#f472b6'] };
 function customHtml(k) {
   const on = !!k.on, fx = k.fx || {}, nav = k.nav || {}, win = k.window || {}, cards = k.cards || {}, cols = k.colors || {}, gr = k.gradient || {};
   const dis = on ? '' : 'style="opacity:.45;pointer-events:none"';
@@ -2323,24 +2308,9 @@ function rgbToHex(v) { const m = v.match(/rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/); re
 function autoScale() { const z = (S.config?.app_zoom || 100) / 100; const r = Math.min(window.innerWidth * z / 1500, window.innerHeight * z / 860); const s = 1 + (r - 1) * 0.6; return Math.round(Math.min(1.35, Math.max(0.8, s)) * 20) / 20; }
 function applyScale() { const s = (S.config.ui_scale || autoScale()) * (document.body.classList.contains('sofa') ? (S.config.sofa_zoom || 1.15) : 1); document.documentElement.style.setProperty('--scale', s); document.documentElement.style.fontSize = (13 * s) + 'px'; document.body.classList.toggle('compact', (S.config.density || 'normal') === 'compact'); document.body.classList.toggle('noglass', S.config.glass === false); }
 let rzT = 0; window.addEventListener('resize', () => { if (S.config.ui_scale) return; cancelAnimationFrame(rzT); rzT = requestAnimationFrame(() => { const s = autoScale(); if (String(s) !== document.documentElement.style.getPropertyValue('--scale')) applyScale(); }); });
-// botão do cabeçalho: alterna claro/escuro pelo mesmo campo que Configurações › Aparência › Temas usa
-function curScheme() {
-  const t = S.config.theme || 'system';
-  const isFile = String(t).startsWith('file:');
-  const sys = mq && mq.matches ? 'light' : 'dark';
-  if (isFile) return S.config.theme_mode === 'dark' || S.config.theme_mode === 'light' ? S.config.theme_mode : sys;
-  return t === 'dark' || t === 'light' ? t : sys;
-}
-function toggleScheme() {
-  const next = curScheme() === 'dark' ? 'light' : 'dark';
-  const isFile = String(S.config.theme || '').startsWith('file:');
-  setCfg(isFile ? { theme_mode: next } : { theme: next });
-}
-function syncSchemeBtn() {
-  const b = document.getElementById('schemeBtn'); if (!b) return;
-  b.dataset.mode = curScheme();
-}
 async function setCfg(patch) {
+  if (!Object.prototype.hasOwnProperty.call(patch || {}, 'appearance_preset') && Object.keys(patch || {}).some(k => APPEARANCE_CONFIG_KEYS.has(k)))
+    patch = { ...patch, appearance_preset: 'custom' };
   const r = await api.post('/api/config', patch);
   if (r && !r.error) {
     S.config = r; api.emit('config', patch);
@@ -2349,12 +2319,11 @@ async function setCfg(patch) {
     if ('language' in patch) { location.reload(); return r; }
     applyTheme(); applyAnim(); applyScale();
     if ('rail_icons' in patch) applyRailIcons();
-    if ('app_bg' in patch || 'app_bg_intensity' in patch) applyChrome();
-    if ('cover_as_bg' in patch) gameFocus(S._focusKey || null);
     if ('game_backdrop' in patch || 'backdrop_blur' in patch || 'backdrop_dim' in patch || 'accent_from_cover' in patch || 'cover_accent_intensity' in patch || 'cover_accent_contrast' in patch || 'cover_slideshow' in patch || 'cover_slideshow_secs' in patch) gameFocus(S._focusKey || S.stageKey || null);
     if ('nav_hide_playing' in patch) applyPlaying();
     if ('nav_hidden' in patch || 'nav_order' in patch) applyNavItems();
-    if ('nav_layout' in patch || 'nav_style' in patch) { applyChrome(); renderView(); }
+    if ('nav_layout' in patch) { applyChrome(); renderView(); }
+    if ('nav_collapse' in patch) applyChrome();
     if ('watch_dirs' in patch) api.post('/api/dirs/watch', {});
     if ('reduce_motion' in patch || 'detail_art' in patch || 'high_contrast' in patch || 'settings_adv' in patch) applyMotion();
     if ('clock' in patch) applyClock();
@@ -2528,7 +2497,7 @@ async function exportLibrary(fmt, keys) {
 async function handleEvent(ev) {
   if (ev.type === 'flash_cover') { if (S.view === 'flash') { const c = document.querySelector(`.fcard[data-fid="${CSS.escape(ev.id)}"] .fart`); if (c && !c.querySelector('img')) c.insertAdjacentHTML('afterbegin', `<img src="/flash/cover/${esc(ev.id)}?t=${Date.now()}" onload="this.classList.add('ld')" onerror="this.remove()">`); } return; }
   if (ev.type === 'updates_state') { if (S.view === 'settings' && S.tab.settings === 'system') loadUpdates(); return; }
-  if (ev.type === 'update_available') { toast('info', 'Tem atualização nova', 'Versão ' + ev.version + (ev.rev ? ' (correção ' + ev.rev + ')' : '') + ' — veja em Configurações › Sistema › Atualizações', [{ label: 'Abrir', fn: () => { openSettings('system', 'Atualizações'); } }]); return; }
+  if (ev.type === 'update_available') { toast('info', 'Tem atualização nova', 'Versão ' + ev.version + (ev.rev ? ' (correção ' + ev.rev + ')' : '') + ' — veja em Ajustes › Sistema › Atualizações', [{ label: 'Abrir', fn: () => { openSettings('system', 'Atualizações'); } }]); return; }
   if (ev.type === 'after_queue') { afterQueueSync({ action: ev.action, at: ev.at }); return; }
   if (ev.type === 'done') {
     if (ev.kind === 'update') { toast('ok', 'Atualização baixada', 'Pronta para aplicar', [{ label: 'Ver', fn: () => { openSettings('system', 'Atualizações'); } }]); S.upd = null; if (S.view === 'settings' && S.tab.settings === 'system') loadUpdates(false); return; }
@@ -2570,7 +2539,7 @@ async function handleEvent(ev) {
   } else if (ev.type === 'meta_ready' || ev.type === 'library_warm') {
     metaReloadSoon();
     const g = S.byKey[ev.key]; if (g) { g.cv = ev.cv; g.has_meta = true; if (ev.genres && ev.genres.length) g.genres = ev.genres; if (ev.year) g.year = ev.year; if (ev.creator) g.creator = ev.creator; if (ev.hero_ok) g.hero_ok = true; }
-    if (ev.hero_ok) { if (S.det && S.det.key === ev.key && $('#detail').classList.contains('on')) { const h = $('#dHero'); if (h && !h.classList.contains('himg')) { const d = await api.get('/api/game/' + enc(ev.key)); S.det = d; renderDetail(); } } }
+    if (ev.hero_ok) { const nb = $('#nowbar'); if (nb && nb.dataset.key === ev.key) { nb.dataset.cv = ''; nowbarFill(); } if (S.det && S.det.key === ev.key && $('#detail').classList.contains('on')) { const h = $('#dHero'); if (h && !h.classList.contains('himg')) { const d = await api.get('/api/game/' + enc(ev.key)); S.det = d; renderDetail(); } } }
     if (S.home && S.home.games && S.home.games[ev.key]) S.home.games[ev.key].cv = ev.cv;
     TH.err.delete(ev.key); TH.tries[ev.key] = 0;
     if (ev.found === false && ev.mine && S.config.auto_metadata !== false && !S._askedMeta?.has(ev.key)) {
@@ -2607,6 +2576,7 @@ async function handleEvent(ev) {
 
 let modalGen = 0;
 function modal(o) {
+  guideDismiss();
   const m = $('#modal'), b = $('#modalBox'), gen = ++modalGen;
   b.classList.toggle('wide', !!o.wide); b.classList.remove('ged-box');
   b.innerHTML = `<h3>${esc(o.title)}</h3>${o.text ? `<p>${esc(o.text)}</p>` : ''}${o.html || ''}
@@ -2854,50 +2824,6 @@ function homeOrder(list) {
   return [...list].sort((a, b) => score(b) - score(a) || a.title.localeCompare(b.title, 'pt'));
 }
 async function refreshHome() { if (S.view !== 'home') return; try { S.home = await api.get('/api/home'); } catch (e) { return; } if (S.view === 'home' && !filtersActive() && !S.q) { const el = $('#homeTop'); if (el) el.outerHTML = homeTop(); syncStrips(); } }
-// ===== Início: resumo, continuar jogando, atalhos para cada tela e pastas =====
-function renderInicio() {
-  const v = $('#view'); if (!v || S.view !== 'inicio') return;
-  const games = (S.games || []).filter(g => g.installed && !g.dup_of && !g.hidden);
-  const played = games.filter(g => g.last_played).sort((a, b) => (b.last_played || 0) - (a.last_played || 0));
-  const most = games.filter(g => g.playtime >= 60).sort((a, b) => (b.playtime || 0) - (a.playtime || 0));
-  const totalSec = games.reduce((t, g) => t + (g.playtime || 0), 0);
-  const systems = new Set(games.map(g => g.system).filter(Boolean)).size;
-  const h = new Date().getHours(), hi = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
-  const cov = g => `/cover/${enc(g.key)}?v=${g.cv || 0}`;
-  const tile = (g, sub) => `<button class="ini-tile" onclick="panelOpen(${jsq(g.key)})" title="${esc(g.title)}"><span class="ini-cov"><img src="${cov(g)}" alt="" loading="lazy" onerror="dph(this)"></span><b>${esc(g.title)}</b><small>${esc(sub)}</small></button>`;
-  const last = played[0];
-  const hero = last
-    ? `<section class="ini-hero"><div class="ini-bg" style="background-image:url('${last.hero_ok ? '/hero/' : '/cover/'}${enc(last.key)}')"></div><div class="ini-hin">
-        <span class="ini-kick">Continuar jogando</span><h2>${esc(last.title)}</h2>
-        <p>${esc([lastPlayedText(last.last_played), last.playtime >= 60 ? fmtTime(last.playtime) + ' jogados' : ''].filter(Boolean).join(' · '))}</p>
-        <div class="ini-acts"><button class="btn p" onclick="play(${jsq(last.key)})">${I.play} Jogar</button><button class="btn s" onclick="panelOpen(${jsq(last.key)})">${I.folder} Painel do jogo</button></div></div></section>`
-    : `<section class="ini-hero ini-empty"><div class="ini-hin"><span class="ini-kick">Biblioteca vazia</span><h2>Nenhum jogo instalado ainda</h2><p>Baixe um jogo na Loja ou adicione um jogo que já está no seu computador. Ele aparece aqui.</p><div class="ini-acts"><button class="btn p" onclick="setView('store')">${I.store} Ir para a Loja</button><button class="btn s" onclick="setView('home')">${I.home} Biblioteca</button></div></div></section>`;
-  const stats = `<div class="ini-stats"><div><small>Jogos instalados</small><b>${games.length}</b></div><div><small>Tempo jogado</small><b>${totalSec >= 60 ? esc(fmtTime(totalSec)) : '—'}</b></div><div><small>Já jogados</small><b>${played.length}</b></div><div><small>Plataformas</small><b>${systems || '—'}</b></div></div>`;
-  const L = [['home', 'Biblioteca', 'Seus jogos instalados', I.home], ['store', 'Loja', 'Baixar jogos das fontes', I.store], ['emulation', 'Emuladores', 'Consoles e ROMs', I.gamepad], ['mods', 'Mods', 'Mods e ferramentas', I.wrench], ['central', 'Central', 'Otimizar e preparar o PC', I.cpu], ['flash', 'Rápidos', 'Jogos rápidos e pequenos', I.play], ['downloads', 'Fila', 'Downloads em andamento', I.dl], ['settings', 'Configurações', 'Aparência, biblioteca, sistema', I.cog]];
-  const launch = L.map(([id, t, d, ic]) => `<button class="ini-l" onclick="setView('${id}')"><i>${ic}</i><span><b>${esc(t)}</b><small>${esc(d)}</small></span></button>`).join('')
-    + `<button class="ini-l" onclick="openPath(${jsq(S.config.games_dir_effective || '')})"><i>${I.folder}</i><span><b>Pasta de jogos</b><small>Onde ficam os jogos instalados</small></span></button>`;
-  const sec = (t, sub, body) => `<section class="ini-sec"><header><h3>${t}</h3>${sub ? `<small>${sub}</small>` : ''}</header>${body}</section>`;
-  if (!S.hw && !S._hwReq) { S._hwReq = api.get('/api/hardware').then(d => { S._hwReq = null; S.hw = d || { error: 'sem resposta' }; if (S.view === 'inicio') renderInicio(); }); }
-  const pcSec = sec('Seu PC', '', hwHtml(S.hw));
-  const recent = played.length ? `<div class="ini-tiles">${played.slice(0, 10).map(g => tile(g, lastPlayedText(g.last_played) || '—')).join('')}</div>` : '<p class="ini-none">Nada jogado ainda. Os jogos que você abrir aparecem aqui.</p>';
-  const top = most.length ? `<div class="ini-tiles">${most.slice(0, 6).map(g => tile(g, fmtTime(g.playtime) + ' jogados')).join('')}</div>` : '<p class="ini-none">O tempo de jogo aparece aqui depois da primeira sessão.</p>';
-  const tips = [
-    ['/', 'busca em toda a biblioteca, de qualquer tela.'],
-    ['Capa', 'clique numa capa para abrir o painel do jogo: pasta, saves, mods e capa.'],
-    ['Fundo', 'em Configurações › Aparência › Fundo, escolha um fundo borrado ou ligue as capas grandes como fundo.'],
-    ['Temas', 'em Configurações › Aparência › Temas você troca o visual inteiro: Padrão ou Grafite, Ardósia e Névoa.'],
-  ].map(([k, t]) => `<li><b>${esc(k)}</b><span>${esc(t)}</span></li>`).join('');
-  v.innerHTML = `<div class="ini">
-    <header class="ini-top"><small>${hi}</small><h1>Início</h1></header>
-    ${hero}
-    ${stats}
-    ${sec('Atalhos', 'Abra uma tela do Ludrix', `<div class="ini-launch">${launch}</div>`)}
-    ${pcSec}
-    ${sec('Jogados recentemente', last ? `${played.length} no total` : '', recent)}
-    ${sec('Mais jogados', '', top)}
-    ${sec('Dicas', '', `<ul class="ini-tips">${tips}</ul>`)}
-  </div>`;
-}
 const SORTS = [['az', 'A–Z'], ['year', 'Ano'], ['size', 'Tamanho'], ['recent', 'Recentes'], ['most', 'Mais jogados'], ['count', 'Vezes jogado'], ['added', 'Adicionados'], ['dev', 'Desenvolvedora'], ['score', 'Sua nota'], ['fresh', 'Novos nas fontes']];
 const WEEK = 7 * 86400;
 const FLAG_TEST = {
@@ -3069,6 +2995,7 @@ function sortForView(v) { const k = v === 'store' ? 'sort_store' : 'sort_by', de
 function homeTop() {
   const hm = S.home;
   let h = `<div id="homeTop">`;
+  if (hm && stageOn()) h += stageHtml(hm);
   if (hm) {
     const playing = hm.sections.playing || [];
     h += playing.map(k => { const g = hm.games[k], sess = S.sessions[k] || {}; if (!g) return ''; return `<div class="now"><img src="/thumb/${enc(k)}?v=${g.cv || 0}" onerror="this.remove()"><div style="flex:1"><b>${esc(g.title)}</b><span>Jogando agora · sessão de ${fmtTime(Date.now() / 1000 - (sess.since || Date.now() / 1000))} · total ${fmtTime(g.playtime)}</span></div><button class="btn s sm" onclick="openGame(${jsq(k)})">Detalhes</button><button class="btn d sm" onclick="stopGame(${jsq(k)})">Fechar jogo</button></div>`; }).join('');
@@ -3079,6 +3006,7 @@ const stageOn = () => S.config.home_spot !== false;
 const short = (t, n = 220) => { t = (t || '').replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; const cut = t.slice(0, n), i = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? ')); return i > 80 ? cut.slice(0, i + 1) : cut.replace(/\s\S*$/, '') + '…'; };
 function gotoGrid() { if (S.view !== 'home') { setView('home'); setTimeout(gotoGrid, 350); return; } const g = $('#grid'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function playLbl(key) { const g = S.byKey[key]; return g && g.missing ? `${I.search} Localizar arquivo` : `${I.play} Jogar`; }
+function stageHtml(hm) { return ''; }
 function nowKey(hm) {
   hm = hm || S.home;
   const sk = S.panelKey || S.nowKey;
@@ -3089,6 +3017,34 @@ function nowKey(hm) {
   return any ? [any.key, 'Da biblioteca'] : ['', ''];
 }
 function newSpam() { if (S._nsG !== S.games) { S._nsG = S.games; const now = Date.now() / 1000; S._nsV = (S.games || []).filter(g => g.added_at && now - g.added_at < 7 * 86400 && !g.playtime).length > 12; } return S._nsV; }
+function stageInner(key, label) {
+  const g = S.byKey[key]; if (!g) return '';
+  const live = S.sessions && S.sessions[key], sys = g.system && g.system !== 'pc' ? (S.systems[g.system] || g.system) : 'PC';
+  const lp = g.last_played ? new Date(g.last_played * 1000) : null;
+  const sess = live ? 'jogando agora' : lp ? `última sessão ${lastPlayedText(g.last_played)}, ${String(lp.getHours()).padStart(2, '0')}:${String(lp.getMinutes()).padStart(2, '0')}` : 'nunca jogado';
+  const meta = [sys, g.playtime >= 60 ? fmtTime(g.playtime) : '', sess].filter(Boolean).join(' · ');
+  const total = ((S.home || {}).stats || {}).playtime || 0, pct = total && g.playtime ? Math.max(1, Math.round(g.playtime / total * 100)) : 0;
+  const primary = !g.installed && g.avail ? `<button class="btn p" onclick="openGame(${jsq(g.avail)})">${I.dl} Baixar da Loja</button>` : `<button class="btn p" onclick="play(${jsq(key)})">${live ? I.x + ' Encerrar' : g.missing ? I.search + ' Localizar' : I.play + (g.last_played ? ' Continuar' : ' Jogar')}</button>`;
+  const next = (((S.home || {}).sections || {}).recent || []).filter(k => k !== key && S.byKey[k] && S.byKey[k].installed).slice(0, 3);
+  return `<img class="ncov" src="/thumb/${enc(key)}?v=${g.cv || 0}" alt="" decoding="async" onclick="openGame(${jsq(key)})" onerror="this.style.visibility='hidden'">
+    <div class="nt"><b title="${esc(g.title)}" onclick="openGame(${jsq(key)})">${esc(g.title)}</b><small>${esc(meta)}</small>${pct ? `<div class="pr"><i style="--v:${pct}%"></i><span>${pct} %</span></div>` : `<div class="pr"><span class="lbl">${esc(label || '')}</span></div>`}</div>
+    ${next.length ? `<div class="nnext"><small>Depois</small>${next.map(k => { const n = S.byKey[k]; return `<img src="/thumb/${enc(k)}?v=${n.cv || 0}" alt="" title="${esc(n.title)}" decoding="async" onclick="selectGame(${jsq(k)})" ondblclick="openGame(${jsq(k)})" onerror="this.remove()">`; }).join('')}</div>` : '<span></span>'}
+    <div class="nacts"><button class="btn ic" title="Mais" onclick="ctxMenu(${jsq(key)},event.clientX,event.clientY)">${I.dots}</button><button class="btn" onclick="openGame(${jsq(key)})">${I.info}<span>Detalhes</span></button>${primary}</div>`;
+}
+function nowbarInner(key, label) {
+  if (vidroFace()) return stageInner(key, label);
+  const g = S.byKey[key]; if (!g) return '';
+  const live = S.sessions && S.sessions[key], sys = g.system && g.system !== 'pc' ? (S.systems[g.system] || g.system) : 'PC';
+  const sub = [g.last_played ? cap(lastPlayedText(g.last_played)) : 'Nunca jogado', g.playtime >= 60 ? fmtTime(g.playtime) : '', sys, g.year || ''].filter(Boolean).join(' · ');
+  return `<div class="nbcov" onclick="openGame(${jsq(key)})"><div class="ph">${esc(g.title)}</div><img src="/thumb/${enc(key)}?v=${g.cv || 0}" alt="" decoding="async" onload="this.classList.add('ld')" onerror="this.remove()"></div>
+    <div class="nbtxt"><small class="nbl">${label}</small><h2 onclick="openGame(${jsq(key)})" title="${esc(g.title)}">${esc(g.title)}</h2><div class="nbsub">${esc(sub)}</div>
+      <div class="nbacts">${!g.installed && g.avail ? `<button class="btn p xs" onclick="openGame(${jsq(g.avail)})">${I.dl} Baixar da Loja</button>` : `<button class="btn p xs" onclick="play(${jsq(key)})">${live ? I.x + ' Encerrar' : playLbl(key)}</button>`}<button class="btn s xs" onclick="openGame(${jsq(key)})">${I.info}<span>Detalhes</span></button><button class="btn s xs" onclick="openPath(${jsq(g.dir || '')},${jsq(key)})">${I.folder}<span>Pasta</span></button><button class="btn s xs ic ${g.fav ? 'on' : ''}" title="Favorito" onclick="toggleFav(${jsq(key)});this.classList.toggle('on')">${I.star}</button></div></div>${nbNext(key)}`;
+}
+function nbNext(key) {
+  const ks = (((S.home || {}).sections || {}).recent || []).filter(k => k !== key && S.byKey[k] && S.byKey[k].installed).slice(0, 3);
+  if (!ks.length) return '';
+  return `<div class="nbnext"><small>Depois</small>${ks.map(k => { const g = S.byKey[k]; return `<img src="/thumb/${enc(k)}?v=${g.cv || 0}" alt="" title="${esc(g.title)}" decoding="async" onclick="selectGame(${jsq(k)})" ondblclick="openGame(${jsq(k)})" onerror="this.remove()">`; }).join('')}</div>`;
+}
 const STRIPS = [['recent', 'Continuar', g => g.last_played ? cap(lastPlayedText(g.last_played)) : ''], ['added', 'Novos na biblioteca', g => g.system && g.system !== 'pc' ? (S.systems[g.system] || g.system) : (g.year || 'PC')], ['most', 'Mais jogados', g => g.playtime >= 60 ? fmtTime(g.playtime) : '']];
 function syncStrips() {
   const lp = $('#view .libpanel'); if (!lp) return;
@@ -3110,6 +3066,17 @@ function homeStrips() {
   }).filter(Boolean);
   return rows.length ? `<div class="strips">${rows.join('')}</div>` : '';
 }
+function nbHero(key) { const g = S.byKey[key]; return g && g.hero_ok ? `--nbimg:url('/hero/${enc(key)}?v=${g.cv || 0}')` : ''; }
+function nowbarFill() {
+  const nb = $('#nowbar'); if (!nb || S.view !== 'home') return;
+  const [key, label] = nowKey(); if (!key) return;
+  const cvNow = String((S.byKey[key] || {}).cv || 0);
+  if (nb.dataset.key === key && nb.dataset.label === label && nb.dataset.cv === cvNow) return;
+  nb.dataset.key = key; nb.dataset.label = label; nb.dataset.cv = cvNow;
+  const h = nbHero(key); nb.style.cssText = h; nb.classList.toggle('hb', !!h);
+  nb.classList.remove('nbsw'); void nb.offsetWidth; nb.classList.add('nbsw');
+  nb.innerHTML = nowbarInner(key, label);
+}
 const W_ART = {
   lib: `<svg viewBox="0 0 320 180"><rect x="18" y="26" width="92" height="128" rx="10" class="f1"/><rect x="26" y="34" width="76" height="92" rx="6" class="f2"/><rect x="34" y="132" width="60" height="12" rx="6" class="acc"/><g class="f1"><rect x="128" y="26" width="52" height="70" rx="6"/><rect x="190" y="26" width="52" height="70" rx="6"/><rect x="252" y="26" width="52" height="70" rx="6"/><rect x="128" y="106" width="52" height="48" rx="6"/><rect x="190" y="106" width="52" height="48" rx="6"/><rect x="252" y="106" width="52" height="48" rx="6"/></g><rect x="190" y="26" width="52" height="70" rx="6" class="sel"/></svg>`,
   store: `<svg viewBox="0 0 320 180"><rect x="18" y="22" width="284" height="60" rx="10" class="f1"/><rect x="30" y="34" width="120" height="10" rx="5" class="f3"/><rect x="30" y="52" width="70" height="8" rx="4" class="f2"/><rect x="230" y="38" width="60" height="26" rx="8" class="acc"/><g class="f1"><rect x="18" y="96" width="62" height="60" rx="6"/><rect x="92" y="96" width="62" height="60" rx="6"/><rect x="166" y="96" width="62" height="60" rx="6"/><rect x="240" y="96" width="62" height="60" rx="6"/></g><path d="M49 118v20m-9-8 9 8 9-8" class="ln"/><path d="M123 118v20m-9-8 9 8 9-8" class="ln"/></svg>`,
@@ -3124,9 +3091,9 @@ const W_STEPS = [
   { art: 'store', t: 'Store', d: 'Adicione fontes de jogos (sites, coleções do archive.org, listas .json). A Store mostra o que elas oferecem; baixou, o jogo entra na biblioteca sozinho — com capa e descrição buscadas automaticamente.' },
   { art: 'emu', t: 'Emuladores', d: 'Instale emuladores com um clique e traga suas ROMs. O Ludrix configura o caminho, guarda seus saves e abre cada jogo no emulador certo.' },
   { art: 'mods', t: 'Mods, redists e ferramentas', d: 'Ferramentas de mod e os VC++ e DirectX que os jogos pedem — tudo verificado e instalado daqui.' },
-  { art: 'console', t: 'Modo Console e controle', d: 'Um programa à parte para a TV: monitor inteiro, capas numa esteira, temas próprios. Controle, teclado ou mouse. Abra em Configurações › Ao jogar › Modo Console (ou pelo LudrixConsole.exe).' },
-  { art: 'look', pick: true, t: 'Tema', d: 'Cada tema tem cor própria, organização da Biblioteca e versão clara e escura. Clique em um para aplicar na hora; dá para trocar depois em Configurações › Aparência.' },
-  { art: 'hub', t: 'Pronto', d: 'Para começar, adicione um jogo que já está no PC ou ligue uma fonte na Store. Cada botão mostra uma explicação ao passar o mouse; este tour fica em Configurações › Sistema › Sobre.', last: true },
+  { art: 'console', t: 'Modo Console e controle', d: 'Um programa à parte para a TV: monitor inteiro, capas numa esteira, temas próprios. Controle, teclado ou mouse. Abra em Ajustes › Ao jogar › Modo Console (ou pelo LudrixConsole.exe).' },
+  { art: 'look', pick: true, t: 'Tema', d: 'Cada tema tem cor própria, organização da Biblioteca e versão clara e escura. Clique em um para aplicar na hora; dá para trocar depois em Ajustes › Aparência.' },
+  { art: 'hub', t: 'Pronto', d: 'Para começar, adicione um jogo que já está no PC ou ligue uma fonte na Store. Cada botão mostra uma explicação ao passar o mouse; este tour fica em Ajustes › Sistema › Sobre.', last: true },
 ];
 function firstRun() {
   if (S.config.bootstrap_done) return setupWizard();
@@ -3154,7 +3121,7 @@ function setupWizard(from = 0) {
 }
 function setupRender() {
   const st = SETUP_STEPS[SW_I], c = S.config;
-  $('#swSteps').innerHTML = `<div class="slogo">${logoSvg()}<b>LudrixHub</b></div>` + SETUP_STEPS.map((x, i) => `<div class="sstep ${i === SW_I ? 'on' : i < SW_I ? 'ok' : ''}" onclick="SW_I=${i};setupRender()"><i>${i < SW_I ? I.check : i + 1}</i><span>${x.t}</span></div>`).join('') + `<small>Tudo isso pode ser mudado depois em Configurações.</small>`;
+  $('#swSteps').innerHTML = `<div class="slogo">${logoSvg()}<b>LudrixHub</b></div>` + SETUP_STEPS.map((x, i) => `<div class="sstep ${i === SW_I ? 'on' : i < SW_I ? 'ok' : ''}" onclick="SW_I=${i};setupRender()"><i>${i < SW_I ? I.check : i + 1}</i><span>${x.t}</span></div>`).join('') + `<small>Tudo isso pode ser mudado depois em Ajustes.</small>`;
   let h = '';
   if (st.id === 'hello') h = `<div class="shero">${logoSvg()}</div><h2>Bem-vindo ao LudrixHub</h2><p class="lead">Um lugar só para os seus jogos: os que já estão no PC, os que você baixar das suas fontes e os de console emulados — com capa, tempo jogado e tudo organizado.</p>
     <div class="sgrid">${[[I.grid, 'Biblioteca', 'Seus jogos com capa grande, favoritos e tempo jogado.'], [I.dl, 'Store', 'Baixe das fontes que você adicionar; o jogo entra na biblioteca sozinho.'], [I.gamepad, 'Emuladores', 'Consoles antigos com emulador instalado em um clique.'], [I.layout, 'Modo Console', 'Tela cheia para a TV, com controle, teclado ou mouse.']].map(([ic, t, d]) => `<div class="scard2">${ic}<b>${t}</b><span>${d}</span></div>`).join('')}</div>
@@ -3164,11 +3131,11 @@ function setupRender() {
     <div class="shint"><b>Dica</b> A pasta padrão fica junto do launcher, em <span class="code">games${SEP()}</span>. Jogos que você já tem instalados não são movidos — eles só entram na biblioteca.</div>
     <div class="sdisks" id="swDisks">${setupDisksHtml()}</div>`;
   else if (st.id === 'look') h = `<h2>Tema</h2><p class="lead">Cada tema muda cor, formas e a organização da Biblioteca. Clique em um para aplicar na hora.</p>${welcomePicker()}`;
-  else if (st.id === 'play') { const cur = c.after_launch || 'ask'; h = `<h2>Ao abrir um jogo</h2><p class="lead">Vale para todo jogo aberto pelo launcher. Dá para trocar em Configurações › Ao jogar.</p>
+  else if (st.id === 'play') { const cur = c.after_launch || 'ask'; h = `<h2>Ao abrir um jogo</h2><p class="lead">Vale para todo jogo aberto pelo launcher. Dá para trocar em Ajustes › Ao jogar.</p>
     <div class="sopts">${[['ask', I.help, 'Perguntar sempre', 'Antes de abrir, mostra as três opções abaixo (com "lembrar").'], ['minimize', I.tray, 'Minimizar para a bandeja', 'Some da barra de tarefas e volta quando o jogo fechar. Conta o tempo jogado.'], ['none', I.play, 'Só abrir o jogo', 'O launcher continua aberto normalmente.'], ['close', I.power, 'Fechar o launcher', 'Sai da memória por completo; o tempo da sessão não é contado.']].map(([v, ic, t, d]) => `<button class="sopt ${cur === v ? 'on' : ''}" onclick="setCfg({after_launch:'${v}'}).then(setupRender)">${ic}<div><b>${t}</b><span>${d}</span></div></button>`).join('')}</div>`; }
   else h = `<div class="shero">${I.check}</div><h2>Pronto</h2><p class="lead">Três formas de adicionar jogos à biblioteca:</p>
     <div class="sgrid acts">${[['addLocal()', I.plus, 'Adicionar um jogo que já tenho', 'Aponte o .exe ou a pasta; capa e descrição vêm sozinhas.'], ["setView('store')", I.dl, 'Ligar uma fonte na Store', 'Cole o link de um pacote .json ou de uma coleção do archive.org.'], ["setView('emulation')", I.gamepad, 'Instalar um emulador', 'PS1, PS2, GameCube, Wii e mais — com um clique.']].map(([fn, ic, t, d]) => `<button class="scard2" onclick="setupDone();${esc(fn)}">${ic}<b>${t}</b><span>${d}</span></button>`).join('')}</div>
-    <p class="mut">Cada botão mostra uma explicação ao passar o mouse; em cada aba há "Precisa de ajuda?". O tour completo fica em Configurações › Sistema › Sobre.</p>`;
+    <p class="mut">Cada botão mostra uma explicação ao passar o mouse; em cada aba há "Precisa de ajuda?". O tour completo fica em Ajustes › Sistema › Sobre.</p>`;
   $('#swBody').innerHTML = h;
   $('#swBack').style.visibility = SW_I ? '' : 'hidden'; $('#swSkip').style.display = st.id === 'done' ? 'none' : '';
   $('#swNext').textContent = st.id === 'done' ? 'Começar a usar' : 'Continuar';
@@ -3275,7 +3242,7 @@ function askAfter(key) {
     <button onclick="askGo(${jsq(key)},'minimize')">${I.tray}<div><b>Minimizar para a bandeja</b><small>Fica no ícone perto do relógio e volta quando o jogo fechar. Conta o tempo jogado.</small></div></button>
     <button onclick="askGo(${jsq(key)},'close')">${I.power}<div><b>Fechar o launcher</b><small>Mata o launcher da memória. O tempo dessa sessão não é contado.</small></div></button>
     <button onclick="askGo(${jsq(key)},'none')">${I.play}<div><b>Só abrir o jogo</b><small>O launcher continua aberto normalmente.</small></div></button></div>
-    <label class="remember"><input type="checkbox" id="askRem"> Lembrar minha escolha (é possível mudar em Configurações)</label>` });
+    <label class="remember"><input type="checkbox" id="askRem"> Lembrar minha escolha (é possível mudar em Ajustes)</label>` });
   setTimeout(() => gpFocusFirst('.askrow button'), 50);
 }
 async function askGo(key, after) { const rem = $('#askRem')?.checked; $('#modal').classList.remove('on'); if (rem) await setCfg({ after_launch: after }); play(key, after); }
@@ -3285,7 +3252,7 @@ window.onCloseAsk = function () {
   modal({ title: 'Fechar o Ludrix?', text: 'O que fazer quando você clicar no X?', noOk: true, cancel: 'Não fazer nada', html: `<div class="askrow">
     <button onclick="closeGo('tray')">${I.tray}<div><b>Esconder na bandeja</b><small>Some da barra de tarefas e fica no ícone perto do relógio. Um clique nele traz o launcher de volta.</small></div></button>
     <button onclick="closeGo('quit')">${I.power}<div><b>Fechar o launcher</b><small>Sai por completo, inclusive da bandeja.</small></div></button></div>
-    <label class="remember"><input type="checkbox" id="closeRem" checked> Lembrar minha escolha (é possível mudar em Configurações)</label>` });
+    <label class="remember"><input type="checkbox" id="closeRem" checked> Lembrar minha escolha (é possível mudar em Ajustes)</label>` });
   setTimeout(() => gpFocusFirst('.askrow button'), 50);
 };
 async function closeGo(what) { const rem = $('#closeRem')?.checked; $('#modal').classList.remove('on'); if (rem) await setCfg({ close_action: what }); winCmd(what === 'tray' ? 'hide' : 'quit'); }
@@ -3343,7 +3310,7 @@ async function ctxDo(key, id) {
   if (id.startsWith('coll:')) return collToggle(id.slice(5), key);
   switch (id) {
     case 'play': return play(key);
-    case 'play_opt': return askAfter(key);
+    case 'play_opt': return play(key, S.config.after_launch === 'ask' ? undefined : S.config.after_launch, undefined, true);
     case 'play_with': { const d = await api.get('/api/game/' + enc(key)); const opts = d.emu?.installed_options || []; if (opts.length < 2) return toast('', 'Só um emulador', 'Vincule outro em Emuladores → ⚙ do console.'); return chooseEmulator(key, opts, d.emu.emulator); }
     case 'stop': return stopGame(key);
     case 'install': return openGame(key);
@@ -3627,22 +3594,114 @@ async function loadModsFor(key) {
     <div class="sites">${r.sites.map(s => `<button class="site ${s.specific ? 'sp' : ''}" onclick="api.post('/api/open_url',{url:${jsq(s.url)}})" title="${esc(s.desc)}">${I.ext} ${esc(s.name)}</button>`).join('')}</div>`;
 }
 
-applyAnim(); applyVisualFx(); poll();
-Promise.resolve(loadCatalog(false))
-  .then(() => api.get('/api/open_tab'))
-  .then(r => { if (r && r.tab === 'custom') openSettings('custom'); })
-  .catch(e => console.warn('Abrir aba inicial:', e));
+const PROF = { list: [], active: '', ask: true };
+function profInitials(name) { return String(name || '').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?'; }
+function profAvatar(p, cls = '') { return `<i class="pav ${cls}${p.avatar ? ' img' : ''}" style="--pc:${esc(p.color || '#5c6b82')}">${p.avatar ? `<img src="/api/profiles/avatar/${esc(p.id)}?v=${p.avatar}" alt="">` : esc(profInitials(p.name))}</i>`; }
+async function profPhoto(id, clear) {
+  const r = await api.post('/api/profiles', { op: clear ? 'avatar_clear' : 'avatar', id });
+  if (!r || r.error) return toast('err', 'Perfis', (r || {}).error || '');
+  if (r.cancelled) return;
+  profSet(r.profiles); profRail(); if (S.view === 'settings') renderSettings(true);
+}
+function profSet(info) { if (!info || !Array.isArray(info.list)) return; PROF.list = info.list; PROF.active = info.active || ''; PROF.ask = info.ask !== false; S.config.profiles = { active: PROF.active, ask: PROF.ask, list: PROF.list }; profRail(); }
+function profActive() { return PROF.list.find(p => p.id === PROF.active) || null; }
+function profRail() {
+  const bot = $('#railBot'); if (!bot) return;
+  let b = $('#profBtn');
+  if (!PROF.list.length) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.className = 'bell pavbtn'; b.id = 'profBtn'; b.onclick = e => profMenu(e); bot.prepend(b); }
+  const p = profActive() || { name: '—', color: '#5c6b82' };
+  b.title = `Perfil: ${p.name}`; b.innerHTML = `${profAvatar(p)}<span class="hl">${esc(p.name)}</span>`;
+}
+function profMenu(e) {
+  if (e) e.stopPropagation();
+  const r = e && e.currentTarget ? e.currentTarget.getBoundingClientRect() : { right: 80, top: 80 };
+  const items = PROF.list.map(p => ({ label: p.name, icon: p.id === PROF.active ? 'check' : 'user', hint: p.id === PROF.active ? 'ativo' : '', fn: () => profSwitch(p.id) }));
+  items.push({ sep: true }, { label: 'Novo perfil…', icon: 'plus', fn: () => profNew() }, { label: 'Gerenciar perfis…', icon: 'cog', fn: () => { openSettings('general', 'Perfis'); } });
+  showCtxLocal(items, r.right + 6, r.top, 'Perfis');
+}
+async function profSwitch(id) {
+  if (!id || id === PROF.active) return;
+  const r = await api.post('/api/profiles', { op: 'switch', id });
+  if (!r || r.error) return toast('err', 'Perfis', (r || {}).error || '');
+  location.reload();
+}
+function profNew(fromPicker) {
+  modal({ title: 'Novo perfil', text: 'Nome de quem vai usar este perfil. Tema, aparência e preferências ficam separados; a biblioteca é a mesma para todos.', input: '', ok: 'Criar', wait: true, onOk: async v => {
+    if (!v) return;
+    const r = await api.post('/api/profiles', { op: 'create', name: v });
+    if (!r || r.error) return toast('err', 'Perfis', (r || {}).error || '');
+    profSet(r.profiles);
+    if (fromPicker) return profPickerRender();
+    if (S.view === 'settings') renderSettings(true);
+    toast('ok', 'Perfil criado', r.profile.name, PROF.list.length > 1 ? [{ label: 'Usar agora', fn: () => profSwitch(r.profile.id) }] : null);
+  } });
+}
+function profRename(id) {
+  const p = PROF.list.find(x => x.id === id); if (!p) return;
+  modal({ title: 'Renomear perfil', input: p.name, ok: 'Salvar', wait: true, onOk: async v => {
+    if (!v) return; const r = await api.post('/api/profiles', { op: 'update', id, name: v });
+    if (!r || r.error) return toast('err', 'Perfis', (r || {}).error || ''); profSet(r.profiles); if (S.view === 'settings') renderSettings(true);
+  } });
+}
+async function profColor(id, color) { const r = await api.post('/api/profiles', { op: 'update', id, color }); if (!r || r.error) return toast('err', 'Perfis', (r || {}).error || ''); profSet(r.profiles); if (S.view === 'settings') renderSettings(true); }
+function profRemove(id) {
+  const p = PROF.list.find(x => x.id === id); if (!p) return;
+  modal({ title: 'Apagar perfil', text: `Apagar “${p.name}”? Só as preferências desse perfil somem; jogos, capas e saves continuam.${id === PROF.active ? ' É o perfil em uso: o Ludrix reabre ' + (PROF.list.length > 1 ? 'em outro perfil.' : 'sem perfis.') : ''}`, ok: 'Apagar', danger: true, onOk: async () => {
+    const r = await api.post('/api/profiles', { op: 'remove', id });
+    if (!r || r.error) return toast('err', 'Perfis', (r || {}).error || '');
+    if (r.reload) return location.reload();
+    profSet(r.profiles); if (S.view === 'settings') renderSettings(true);
+  } });
+}
+async function profAsk(on) { const r = await api.post('/api/profiles', { op: 'ask', ask: !!on }); if (!r || r.error) return toast('err', 'Perfis', (r || {}).error || ''); profSet(r.profiles); if (S.view === 'settings') renderSettings(true); }
+let profPickDone = null;
+function profPickerRender() {
+  let el = $('#profpick'); if (!el) { el = document.createElement('div'); el.id = 'profpick'; el.className = 'profpick'; document.body.append(el); }
+  el.innerHTML = `<div class="pfbox"><div class="pflogo">${logoSvg()}</div><h2>Quem vai jogar?</h2><div class="pflist">${PROF.list.map(p => `<button class="pfp" data-id="${esc(p.id)}">${profAvatar(p, 'lg')}<span>${esc(p.name)}</span></button>`).join('')}</div><div class="pffoot"><button class="btn s sm" onclick="profNew(true)">+ Novo perfil</button></div></div>`;
+  el.querySelectorAll('.pfp').forEach(b => b.onclick = () => profPick(b.dataset.id));
+  const cur = el.querySelector(`.pfp[data-id="${PROF.active}"]`) || el.querySelector('.pfp'); if (cur) cur.focus();
+  requestAnimationFrame(() => el.classList.add('on'));
+}
+async function profPick(id) {
+  const el = $('#profpick'); if (!el) return;
+  if (id !== PROF.active) {
+    const r = await api.post('/api/profiles', { op: 'switch', id });
+    if (!r || r.error) return toast('err', 'Perfis', (r || {}).error || '');
+    if (L.on !== Boolean(r.language && r.language !== 'pt-BR')) return location.reload();
+    profSet(r.profiles);
+  }
+  el.classList.remove('on'); setTimeout(() => el.remove(), 350);
+  const done = profPickDone; profPickDone = null; if (done) done();
+}
+async function profileGate() {
+  let info = null; try { info = await api.get('/api/profiles'); } catch (e) { return; }
+  if (!info || info.error) return;
+  profSet(info);
+  if (info.list.length < 2 || info.ask === false) return;
+  await initLang(info.language);
+  await new Promise(resolve => { profPickDone = resolve; profPickerRender(); });
+}
+document.addEventListener('keydown', e => {
+  const el = $('#profpick'); if (!el || !el.classList.contains('on')) return;
+  const list = [...el.querySelectorAll('.pfp')]; if (!list.length) return;
+  const i = list.indexOf(document.activeElement);
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); list[(i + 1) % list.length].focus(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
+});
+
+applyAnim(); applyVisualFx(); profileGate().then(() => { loadCatalog(false); poll(); });
 
 const GB = n => n ? (n / 2 ** 30).toFixed(n > 2 ** 30 * 100 ? 0 : 1) + ' GB' : '—';
 const MB = n => !n ? '—' : n >= 2 ** 30 ? (n / 2 ** 30).toFixed(1) + ' GB' : Math.round(n / 2 ** 20) + ' MB';
 function hwHtml(hw) {
-  if (!hw) return `<div class="ini-pcbody" id="s-pc"><p class="ini-none">Lendo o hardware…</p></div>`;
-  if (hw.error) return `<div class="ini-pcbody" id="s-pc"><p class="ini-none">Não consegui ler o hardware${hw && hw.error ? ': ' + esc(hw.error) : ''}.</p></div>`;
+  if (!hw) return `<div class="sec" id="s-pc"><h3>Seu PC</h3><p>Lendo o hardware…</p></div>`;
+  if (hw.error) return `<div class="sec" id="s-pc"><h3>Seu PC</h3><p>Não consegui ler o hardware${hw && hw.error ? ': ' + esc(hw.error) : ''}.</p></div>`;
   const t = hw.tier || {}; const lvl = { high: ['ALTO', 'green'], mid: ['MÉDIO', 'amber'], low: ['BÁSICO', 'muted'] }[t.level] || ['?', 'muted'];
   const gpus = hw.gpus && hw.gpus.length ? hw.gpus : [{ name: 'Não identificada', vram: 0 }];
   const ramUse = hw.ram.total ? Math.round((1 - hw.ram.available / hw.ram.total) * 100) : 0;
   const bar = (f, col) => `<div class="hwbar"><i style="width:${Math.max(2, Math.min(100, f))}%;background:var(--${col || 'accent'})"></i></div>`;
-  return `<div class="ini-pcbody" id="s-pc"><div class="hwhead"><span class="pill ${lvl[1] === 'green' ? 'ok' : lvl[1] === 'amber' ? 'warn' : ''}">Perfil ${lvl[0]}</span><span style="flex:1"></span><button class="btn s sm" onclick="S.hw=null;renderInicio()">${I.refresh} Atualizar</button></div>
+  return `<div class="sec" id="s-pc"><div class="hwhead"><h3>Seu PC</h3><span class="pill ${lvl[1] === 'green' ? 'ok' : lvl[1] === 'amber' ? 'warn' : ''}">Perfil ${lvl[0]}</span><span style="flex:1"></span><button class="btn s sm" onclick="S.hw=null;renderSettings()">${I.refresh} Atualizar</button></div>
     <p>${esc(t.hint || '')}</p>
     <div class="hwgrid">
       <div class="hw"><span class="k">${I.cpu} Processador</span><b>${esc(hw.cpu.name)}</b><small>${hw.cpu.cores} núcleos · ${hw.cpu.threads} threads${hw.cpu.mhz ? ' · ' + (hw.cpu.mhz / 1000).toFixed(1) + ' GHz' : ''}</small></div>
@@ -3656,11 +3715,20 @@ function hwHtml(hw) {
 
 let NOTIFS = [];
 async function loadNotifs() { try { NOTIFS = await api.get('/api/notifications'); } catch (e) { return; } renderBell(); }
+const BELL_FLT = { dl: ['repack', 'store'], err: ['error'], upd: ['update'], sys: ['warn', 'info', 'ok'] };
+const BELL_FLT_LBL = { all: 'Todas', dl: 'Downloads', err: 'Erros', upd: 'Atualizações', sys: 'Sistema' };
+let BELL_F = 'all', BELL_PREV = null;
+function bellRing() { const b = $('#bell'); if (!b || document.documentElement.dataset.anim === 'off') return; b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring'); clearTimeout(bellRing._t); bellRing._t = setTimeout(() => b.classList.remove('ring'), 3300); }
+function bellFilter(k) { BELL_F = k; renderBell(); }
 function renderBell() {
   const un = NOTIFS.filter(n => !n.read).length; const b = $('#bellN'); b.textContent = un > 9 ? '9+' : un; b.style.display = un ? 'grid' : 'none';
-  const bl = $('#bell'); const prevUn = +(bl.dataset.un || 0); bl.dataset.un = un; bl.classList.toggle('alerta', un > 0); if (un > prevUn) { bl.classList.remove('sacode'); void bl.offsetWidth; bl.classList.add('sacode'); }
+  if (BELL_PREV !== null && un > BELL_PREV) bellRing();
+  BELL_PREV = un;
   const ic = { error: I.warn, warn: I.warn, ok: I.check, repack: I.dl, info: I.check, update: I.refresh, store: I.magnet };
-  $('#bellList').innerHTML = NOTIFS.length ? NOTIFS.map(n => `<div class="bn ${n.read ? '' : 'un'} ${n.kind}" onclick="notifOpen(${jsq(n.id)})">${ic[n.kind] || I.info}<div><b>${esc(n.title)}</b><span>${esc(n.text || '')}</span><small>${ago(n.at)}</small></div>${n.kind === 'repack' && n.key ? `<button class="btn p xs" onclick="event.stopPropagation();runRepack(${jsq(n.key)})">Instalar</button>` : ''}</div>`).join('') : '<div class="empty" style="padding:30px 10px"><b>Tudo em dia</b>Nenhuma notificação.</div>';
+  const inF = (k, n) => (BELL_FLT[k] || []).includes(n.kind);
+  $('#bellFlt').innerHTML = Object.keys(BELL_FLT_LBL).map(k => { const c = k === 'all' ? NOTIFS.length : NOTIFS.filter(n => inF(k, n)).length; return `<button class="bfl ${BELL_F === k ? 'on' : ''}" onclick="bellFilter('${k}')">${BELL_FLT_LBL[k]}<i>${c}</i></button>`; }).join('');
+  const list = BELL_F === 'all' ? NOTIFS : NOTIFS.filter(n => inF(BELL_F, n));
+  $('#bellList').innerHTML = list.length ? list.map(n => `<div class="bn ${n.read ? '' : 'un'} ${n.kind}" onclick="notifOpen(${jsq(n.id)})">${ic[n.kind] || I.info}<div><b>${esc(n.title)}</b><span>${esc(n.text || '')}</span><small>${ago(n.at)}</small></div>${n.kind === 'repack' && n.key ? `<button class="btn p xs" onclick="event.stopPropagation();runRepack(${jsq(n.key)})">Instalar</button>` : ''}</div>`).join('') : (NOTIFS.length ? '<div class="empty" style="padding:30px 10px"><b>Nada deste tipo</b>Escolha outro filtro.</div>' : '<div class="empty" style="padding:30px 10px"><b>Tudo em dia</b>Nenhuma notificação.</div>');
 }
 const HELP = {
   home: { t: 'Biblioteca', p: 'Todos os seus jogos num lugar só: instalados no PC, baixados pelo Ludrix, importados de outros launchers e ROMs já baixadas.', s: ['Clique numa capa para selecionar; dois cliques ou botão direito abrem os detalhes. Ctrl+clique seleciona vários para favoritar, atualizar metadados ou remover de uma vez.', 'Use a busca (tecla /), a categoria e a ordenação na barra de tarefas. O botão Filtros abre um painel lateral com todos os critérios: situação, origem, categoria, gênero, desenvolvedora, ano, quando jogou, quando adicionou, tempo jogado e tamanho; marque quantos quiser. Uma combinação pode ser salva pelo botão Salvar e reaplicada pela lista "Filtros salvos".', '"Adicionar jogo" aceita um .exe, um atalho ou uma pasta inteira. Jogos com faixa NÃO ENCONTRADO mudaram de lugar: Jogar neles abre a opção de apontar a pasta nova.', 'Busca com prefixo: dev:nintendo (desenvolvedora), ano:2017 ou ano:2010s (ano ou década), gen:rpg (gênero), sis:snes (sistema), origem:steam (origem). Dá para misturar com palavras normais, como "mario sis:gba".', 'Arrastar um .exe, atalho ou ROM para a janela adiciona o jogo à biblioteca.'] },
@@ -3670,7 +3738,7 @@ const HELP = {
   central: { t: 'Central Ludrix', p: 'Dependências que os jogos pedem (Visual C++, DirectX, .NET…) e o Minecraft com os launchers que você já tem.', s: ['Se um jogo fecha na hora ou reclama de .dll, instale as dependências marcadas como faltando; o pacote Clássico cobre quase tudo.', 'Em Minecraft, o Ludrix acha as edições e os launchers instalados e coloca o Minecraft na Biblioteca; Jogar abre o launcher escolhido.'] },
   flash: { t: 'Jogos rápidos', p: 'Jogos leves que abrem dentro do launcher: Flash (pelo Ruffle), HTML5 e jogos de site.', s: ['Meus jogos é o que já está pronto; Baixar mais é o acervo.', 'Clique para jogar; Esc fecha; "Tela cheia" ocupa a janela inteira.', 'Adicionar aceita .swf, .zip ou pasta com index.html e links de sites.'] },
   downloads: { t: 'Fila', p: 'Tudo o que está baixando, extraindo ou já terminou, separado por situação.', s: ['Agora: o que está baixando; Pausados: retome quando quiser; Precisam de atenção: falharam — tente de novo ou remova.', 'Pausar, retomar e cancelar ficam no próprio item.', 'Concluídos ficam no histórico até você limpar.'] },
-  settings: { t: 'Configurações', p: 'Uma aba por assunto: comportamento (Geral), visual (Aparência e Personalizar), exibição dos jogos (Biblioteca), ao jogar (Ao jogar), fontes e downloads (Store e downloads), manutenção (Ferramentas) e máquina (Sistema).', s: ['A lista à esquerda mostra as seções da aba atual; clique para ir direto. A busca no alto acha qualquer opção e pula para ela, mesmo em outra aba.', '"Opções avançadas" mostra o que quase ninguém precisa mexer; "Redefinir esta aba" volta só aquela aba ao padrão.', 'Configurações marcadas com "reiniciar" valem depois de reabrir o Ludrix.'] },
+  settings: { t: 'Ajustes', p: 'Uma aba por assunto: comportamento (Geral), visual (Aparência e Personalizar), exibição dos jogos (Biblioteca), ao jogar (Ao jogar), fontes e downloads (Store e downloads), manutenção (Ferramentas) e máquina (Sistema).', s: ['A lista à esquerda mostra as seções da aba atual; clique para ir direto. A busca no alto acha qualquer opção e pula para ela, mesmo em outra aba.', '"Opções avançadas" mostra o que quase ninguém precisa mexer; "Redefinir esta aba" volta só aquela aba ao padrão.', 'Ajustes marcados com "reiniciar" valem depois de reabrir o Ludrix.'] },
 };
 function toggleHelp(e) {
   if (e) e.stopPropagation();
@@ -3684,7 +3752,7 @@ function toggleHelp(e) {
   setTimeout(() => document.addEventListener('click', helpOut, { once: true }), 0);
 }
 function helpOut(e) { const p = $('#helppop'); if (!p.contains(e.target) && !$('#helpBtn').contains(e.target)) p.classList.remove('on'); else if (p.classList.contains('on')) setTimeout(() => document.addEventListener('click', helpOut, { once: true }), 0); }
-function toggleBell() { $('#helppop').classList.remove('on'); const p = $('#bellpop'); const on = p.classList.toggle('on'); if (on) { const r = $('#bell').getBoundingClientRect(); p.style.top = (r.bottom + 10) + 'px'; p.style.right = (innerWidth - r.right) + 'px'; p.style.left = 'auto'; loadNotifs(); setTimeout(() => document.addEventListener('click', bellOut, { once: true }), 0); } }
+function toggleBell() { $('#helppop').classList.remove('on'); const p = $('#bellpop'); const on = p.classList.toggle('on'); if (on) { loadNotifs(); setTimeout(() => document.addEventListener('click', bellOut, { once: true }), 0); } }
 function bellOut(e) { const p = $('#bellpop'); if (!p.contains(e.target) && !$('#bell').contains(e.target)) p.classList.remove('on'); else if (p.classList.contains('on')) setTimeout(() => document.addEventListener('click', bellOut, { once: true }), 0); }
 async function notifOpen(id) { const n = NOTIFS.find(x => x.id === id); if (!n) return; await api.post('/api/notifications/ack', { id }); n.read = true; renderBell(); if (n.action && n.action.startsWith('scan-dir:')) { $('#bellpop').classList.remove('on'); scanRun('windows', n.action.slice(9)); return; } if (n.action === 'store-new') { $('#bellpop').classList.remove('on'); S.tab.store = 'games'; flagOnly('fresh'); const rid = String(n.key || '').replace(/^store:/, ''); if (rid && S.repos.some(r => r.id === rid)) { S.flt.repos.add(rid); renderLibrary(); } return; } if (n.key === 'integrity') { $('#bellpop').classList.remove('on'); integrityCheck(); return; } if (n.action === 'updates') { $('#bellpop').classList.remove('on'); checkUpdates(); return; } if (n.action && n.action.startsWith('settings:')) { $('#bellpop').classList.remove('on'); closeDetail(); openSettings(n.action.slice(9)); return; } if (n.key && !n.key.startsWith('flash:') && S.byKey[n.key]) { $('#bellpop').classList.remove('on'); openGame(n.key); } }
 function discToolAsk(key, r) {
@@ -3927,34 +3995,9 @@ function centralHtml(tab, r, mc) {
     minecraft: `<button class="btn s" onclick="renderCentral(true)">${I.refresh} Procurar de novo</button>`,
     disk: `<button class="btn s" onclick="diskLoad(true)" ${S.disk && S.disk.pending ? 'disabled' : ''}>${I.refresh} Recalcular</button>` }[tab];
   $('#view').innerHTML = `<div class="h1"><h2>Central Ludrix</h2><span>${sub}</span><div class="acts">${ONLINE ? '' : '<span class="offl">sem conexão</span>'}${acts}</div></div>
-    ${cenKpi(r, mc)}<div class="tabs ctabs">${CENTRAL_TABS.map(([id, n]) => `<button class="${tab === id ? 'on' : ''}" onclick="centralTab('${id}')">${n}${badge[id]}</button>`).join('')}</div>
-    ${tab === "redists" ? cenToolbar() : ""}<div class="cbody">${body}</div>`;
+    <div class="tabs ctabs">${CENTRAL_TABS.map(([id, n]) => `<button class="${tab === id ? 'on' : ''}" onclick="centralTab('${id}')">${n}${badge[id]}</button>`).join('')}</div>
+    <div class="cbody">${body}</div>`;
 }
-function cenKpi(r, mc) {
-  const items = r.items || [], miss = items.filter(i => i.state === 'missing');
-  const unk = items.filter(i => i.state !== 'missing' && i.state !== 'installed');
-  const sz = miss.reduce((a, i) => a + (i.size || 0), 0);
-  const ed = (mc.editions || []).filter(e => e.installed).length;
-  const d = S.disk;
-  const free = d && d.disks ? d.disks.filter(k => k.total).reduce((a, k) => a + k.free, 0) : 0;
-  const cur = S.tab.central || 'redists';
-  const card = (id, v, l, sub, tip) => `<button class="cen-k ${cur === id ? 'on' : ''}" onclick="centralTab('${id}')"><span class="cen-kl">${l}<i class="cen-i" tabindex="0" data-tip="${esc(tip)}">i</i></span><b>${v}</b><small>${sub}</small></button>`;
-  return `<div class="cen-kpi">${card('redists', miss.length ? miss.length : (unk.length ? unk.length : 'Tudo'), 'Dependências', miss.length ? pl(miss.length, 'faltando', 'faltando') + (sz ? ` · ${fmt(sz)} para baixar` : '') : (unk.length ? 'não verificadas neste PC' : 'todas instaladas'), 'Bibliotecas que jogos antigos pedem. Faltando, os jogos podem fechar na hora.')}${card('minecraft', ed, 'Minecraft', ed ? pl(ed, 'edição encontrada', 'edições encontradas') : 'nenhuma edição', 'Edições e launchers encontrados neste PC.')}${card('disk', d ? (fmt(free) || '0 B') : '…', 'Espaço livre', d ? 'nos discos com jogos' : 'calculando', 'Espaço livre somado nos discos onde há jogos do Ludrix.')}</div>`;
-}
-function cenKeep(i) {
-  const c = S.cen || {}; const f = c.f || 'all', q = String(c.q || '').trim().toLowerCase();
-  if (f === 'missing' && i.state !== 'missing') return false;
-  if (f === 'ok' && i.state !== 'installed') return false;
-  if (q && !String(i.title || '').toLowerCase().includes(q)) return false;
-  return true;
-}
-function cenToolbar() {
-  const f = (S.cen && S.cen.f) || 'all', q = (S.cen && S.cen.q) || '';
-  const chip = (id, n) => `<button class="chip ${f === id ? 'on' : ''}" onclick="cenSet('${id}')">${n}</button>`;
-  return `<div class="cen-bar"><div class="chips">${chip('all', 'Todas')}${chip('missing', 'Faltando')}${chip('ok', 'Instaladas')}</div><input class="mi cen-q" id="cenQ" placeholder="Procurar biblioteca…" value="${esc(q)}" oninput="cenQ(this.value)"></div>`;
-}
-function cenSet(f) { S.cen = Object.assign({ f: 'all', q: '' }, S.cen, { f }); renderCentral(); }
-function cenQ(v) { S.cen = Object.assign({ f: 'all', q: '' }, S.cen, { q: v }); const b = document.querySelector('#view .cbody'); if (b && S.redists) b.innerHTML = redistsHtml(S.redists); }
 async function centralTab(id) { S.tab.central = id; await renderCentral(); if (id === 'disk') diskLoad(false); }
 let DISK_T = 0;
 function diskSub() {
@@ -3972,7 +4015,7 @@ async function diskLoad(refresh) {
 }
 function diskHtml(d) {
   if (!d) return `<div class="note">Calculando o tamanho das pastas…</div>`;
-  if (!d.games.length) return emptyHtml(I.folder, 'Nenhum jogo em pasta', 'Só jogos instalados em pasta entram aqui. ROMs e jogos abertos por link (Steam, Epic…) não contam.');
+  if (!d.games.length) return emptyHtml('folder', 'Nenhum jogo em pasta', 'Só jogos instalados em pasta entram aqui. ROMs e jogos abertos por link (Steam, Epic…) não contam.');
   const byDisk = new Map();
   for (const g of d.games) { const k = g.disk || '?'; if (!byDisk.has(k)) byDisk.set(k, []); byDisk.get(k).push(g); }
   const disks = d.disks.filter(k => byDisk.has(k.mount)).concat(byDisk.has('?') ? [{ mount: '?', total: 0, free: 0, games: 0 }] : []);
@@ -4056,16 +4099,19 @@ function redistsHtml(r) {
   const st = { installed: ['ok', 'instalado'], missing: ['warn', 'faltando'], unknown: ['', ''] };
   const jobOf = id => S.jobs['redist:' + id];
   const bundleJob = id => S.jobs['redist:bundle:' + id];
-  const item = i => { const j = jobOf(i.id); return `<div class="tile ${st[i.state][0]}"><div class="tt"><b title="${esc(i.title)}">${esc(i.title)}</b><span class="pill">${esc(i.arch)}</span><i class="cen-i" tabindex="0" data-tip="${esc(i.note || ((r.groups || []).find(g => g.id === i.group) || {}).desc || "")}">i</i>${st[i.state][1] ? `<span class="pill ${st[i.state][0] === 'warn' ? 'warn' : st[i.state][0]}">${st[i.state][1]}</span>` : ''}</div>${i.note ? `<div class="td">${esc(i.note)}</div>` : ''}
+  const item = i => { const j = jobOf(i.id); return `<div class="tile ${st[i.state][0]}"><div class="tt"><b title="${esc(i.title)}">${esc(i.title)}</b><span class="pill">${esc(i.arch)}</span>${st[i.state][1] ? `<span class="pill ${st[i.state][0] === 'warn' ? 'warn' : st[i.state][0]}">${st[i.state][1]}</span>` : ''}</div>${i.note ? `<div class="td">${esc(i.note)}</div>` : ''}
     ${j ? progHtml(j, 'redist:' + i.id) : `<div class="ta">${i.state === 'installed' ? `<button class="btn s" onclick="redistInstall('${i.id}')" title="Reinstalar/reparar">${I.refresh} Reparar</button>` : `<button class="btn ${i.state === 'missing' ? 'p' : 's'}" ${ONLINE || i.downloaded ? '' : 'disabled'} onclick="redistInstall('${i.id}')">${I.dl} Instalar${i.downloaded ? '' : ' · ' + fmt(i.size)}</button>`}</div>`}</div>`; };
   return `${!r.windows && !r.prefix_ready ? `<div class="note warn">O prefixo do Proton ainda não existe. Ele é criado na primeira instalação daqui ou ao abrir um jogo de Windows.</div>` : ''}
     <div class="gh"><h3>Pacotes</h3><span>instalam várias de uma vez</span></div>
     <div class="tiles narrow">${r.bundles.map(b => { const j = bundleJob(b.id); const todo = b.items.filter(id => (r.items.find(i => i.id === id) || {}).state !== 'installed').length; return `<div class="tile"><div class="tt"><b>${esc(b.title)}</b></div><div class="td">${esc(b.desc)}</div>${j ? progHtml(j, 'redist:bundle:' + b.id) : `<div class="ta"><button class="btn ${b.id === 'classic' ? 'p' : 's'}" ${todo && ONLINE ? '' : 'disabled'} onclick="redistBundle('${b.id}')">${I.dl} ${todo ? `Instalar ${todo === 1 ? '1 que falta' : todo + ' que faltam'}` : 'Tudo instalado'}</button></div>`}</div>`; }).join('')}</div>
-    ${r.groups.map(g => `<div class="gh"><h3>${esc(g.name)}</h3><span>${esc(g.desc)}</span></div><div class="tiles wide">${r.items.filter(i => i.group === g.id && cenKeep(i)).map(item).join('')}</div>`).join('')}`;
+    ${r.groups.map(g => `<div class="gh"><h3>${esc(g.name)}</h3><span>${esc(g.desc)}</span></div><div class="tiles wide">${r.items.filter(i => i.group === g.id).map(item).join('')}</div>`).join('')}`;
 }
 async function redistInstall(id) { const r = await api.post('/api/redist/install', { id }); if (r.error) return toast('err', 'Não foi possível concluir', r.error); S.jobs['redist:' + id] = { stage: 'download', fraction: 0, detail: 'Iniciando…' }; renderCentral(); pollSoon(); }
 async function redistBundle(id) { const r = await api.post('/api/redist/bundle', { id }); if (r.error) return toast('err', 'Não foi possível concluir', r.error); if (r.queued === 0) return toast('ok', 'Já está tudo instalado', ''); S.jobs['redist:bundle:' + id] = { stage: 'download', fraction: 0, detail: 'Iniciando…' }; renderCentral(); pollSoon(); }
 
+const G = { id: null, i: 0, el: null };
+function guide() { }
+function guideDismiss() { }
 
 function hashStr(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
 async function installFlash(id) { const r = await api.post('/api/flash/install', { id }); if (r.error) return toast('err', 'Não foi possível concluir', r.error); S.jobs['flash:' + id] = { stage: 'download', fraction: 0, detail: 'Iniciando…' }; qfabSync(); renderFlash(); pollSoon(); }
@@ -4201,6 +4247,15 @@ function baseChrome() {
   if (st) { st.before(bot); bot.appendChild(st); } else rail.appendChild(bot);
 }
 baseChrome();
+(() => {
+  const rail = $('#rail'); if (!rail) return;
+  const open = () => document.body.classList.add('nav-open');
+  const close = () => { if (!rail.matches(':hover') && !rail.contains(document.activeElement)) document.body.classList.remove('nav-open'); };
+  rail.addEventListener('mouseenter', open);
+  rail.addEventListener('mouseleave', close);
+  rail.addEventListener('focusin', open);
+  rail.addEventListener('focusout', () => setTimeout(close, 0));
+})();
 
 /* Atalhos: Ctrl +/−/0 mudam "Tamanho de tudo"; Shift+R sorteia um jogo instalado. */
 const ZOOM_STEPS = [80, 90, 100, 115, 130, 150];
@@ -4228,6 +4283,7 @@ document.addEventListener('keydown', e => {
   if (!e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || (e.key || '').toLowerCase() !== 'r') return;
   const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
   if ($('#modal').classList.contains('on') || ($('#welcome') && $('#welcome').classList.contains('on'))) return;
+  const st = $('#appearanceStudio'); if (st && getComputedStyle(st).display !== 'none') return;
   e.preventDefault(); sortearJogo();
 });
 
@@ -4243,7 +4299,3 @@ function applyVisualFx() {
   if (r) { b.style.setProperty('--r', r[0] + 'px'); b.style.setProperty('--cr', r[0] + 'px'); b.style.setProperty('--cc', r[1] + 'px'); }
   else { b.style.removeProperty('--r'); b.style.removeProperty('--cr'); b.style.removeProperty('--cc'); }
 }
-
-// r4: pop-ups da navbar fecham com clique fora, na fase de captura (outros cliques param a propagação)
-document.addEventListener('pointerdown', e => { const b = $('#bellpop'), h = $('#helppop'); if (b && b.classList.contains('on') && !b.contains(e.target) && !$('#bell').contains(e.target)) b.classList.remove('on'); if (h && h.classList.contains('on') && !h.contains(e.target) && !$('#helpBtn').contains(e.target)) h.classList.remove('on'); }, true);
-$('#bell').addEventListener('animationend', e => { if (e.target.tagName === 'svg' || e.target.id === 'bell') $('#bell').classList.remove('sacode'); });

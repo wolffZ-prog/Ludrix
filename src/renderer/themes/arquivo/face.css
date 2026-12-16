@@ -4,6 +4,7 @@
    Escuro e claro via tokens --arq-*. Layout: cabeçalho em duas linhas, lateral em painel,
    herói do jogo atual, painel da aba. Usa CSS nesting (Chromium ≥ 120).
    =================================================================================== */
+@font-face{font-family:"Inter";src:url(/ui/fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{--r:0px}
 @keyframes arqIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes arqFade{from{opacity:0}to{opacity:1}}
@@ -12,17 +13,17 @@ html[data-light="1"] body.bs.face.face[data-face=arquivo]{
   --arq-pnl:rgba(255,255,255,.55);--arq-pnlh:rgba(255,255,255,.78);--arq-pnl2:rgba(21,24,29,.05);--arq-pnl3:rgba(21,24,29,.1);
   --arq-line:rgba(21,24,29,.22);--arq-hair:rgba(21,24,29,.12);--arq-br:rgba(21,24,29,.6);
   --arq-ink:#15181d;--arq-ink2:#3c424b;--arq-ink3:#6a717c;--arq-fill:#15181d;--arq-onfill:#fff;--arq-in:rgba(255,255,255,.5);
-  --arq-pop:rgba(246,244,240,.94);--arq-acc:#ff7a3c;--arq-blur:14px;--arq-bgc:#e9e6e1;
-  --arq-wall:radial-gradient(ellipse 40% 30% at 30% 25%,rgba(255,110,50,.62),transparent 60%),radial-gradient(ellipse 50% 40% at 20% 40%,rgba(70,160,200,.6),transparent 65%),radial-gradient(ellipse 30% 50% at 55% 30%,rgba(255,90,30,.5),transparent 60%),radial-gradient(ellipse 60% 40% at 70% 80%,rgba(100,180,220,.55),transparent 65%),radial-gradient(ellipse 40% 30% at 30% 85%,rgba(255,140,80,.42),transparent 60%),linear-gradient(180deg,#f3f0ea,#dad6cf);
+  --arq-pop:rgba(246,244,240,.94);--arq-acc:#d9777a;--arq-blur:14px;--arq-bgc:#e9e6e1;
+  --arq-wall:radial-gradient(ellipse 40% 30% at 30% 25%,rgba(217,119,122,.5),transparent 60%),radial-gradient(ellipse 50% 40% at 20% 40%,rgba(40,40,44,.45),transparent 65%),radial-gradient(ellipse 30% 50% at 55% 30%,rgba(217,119,122,.36),transparent 60%),radial-gradient(ellipse 60% 40% at 70% 80%,rgba(40,40,44,.4),transparent 65%),radial-gradient(ellipse 40% 30% at 30% 85%,rgba(217,119,122,.3),transparent 60%),linear-gradient(180deg,#f3f0ea,#dad6cf);
 }
 
 html body.bs.face.face[data-face=arquivo]{
-  --font-text:"Manrope",system-ui,sans-serif;--font-disp:"Manrope",system-ui,sans-serif;--arq-mono:"Cascadia Mono","Consolas","DejaVu Sans Mono",ui-monospace,monospace;
+  --font-text:"Inter",system-ui,sans-serif;--font-disp:"Inter",system-ui,sans-serif;--arq-mono:"Cascadia Mono","Consolas","DejaVu Sans Mono",ui-monospace,monospace;
   --arq-r:10px;--arq-rp:6px;--arq-rs:6px;--arq-ltt:uppercase;--arq-lsk:1;
   --arq-pnl:rgba(7,8,11,.72);--arq-pnlh:rgba(7,8,11,.86);--arq-pnl2:rgba(255,255,255,.06);--arq-pnl3:rgba(255,255,255,.11);
   --arq-line:rgba(255,255,255,.18);--arq-hair:rgba(255,255,255,.1);--arq-br:rgba(255,255,255,.55);
   --arq-ink:#eef0f3;--arq-ink2:#c7ccd4;--arq-ink3:#8a919c;--arq-fill:#eef0f3;--arq-onfill:#111;--arq-in:rgba(0,0,0,.25);
-  --arq-pop:rgba(9,10,13,.95);--arq-acc:#ff7a3c;--arq-blur:14px;--arq-bgc:#0e1013;
+  --arq-pop:rgba(9,10,13,.95);--arq-acc:#d9777a;--arq-blur:14px;--arq-bgc:#0e1013;
   --arq-wall:radial-gradient(ellipse 40% 30% at 30% 25%,rgba(255,120,60,.3),transparent 60%),radial-gradient(ellipse 50% 40% at 20% 40%,rgba(90,170,200,.3),transparent 65%),radial-gradient(ellipse 30% 50% at 55% 30%,rgba(255,90,30,.22),transparent 60%),radial-gradient(ellipse 60% 40% at 70% 80%,rgba(120,190,220,.24),transparent 65%),radial-gradient(ellipse 40% 30% at 30% 85%,rgba(255,140,80,.18),transparent 60%),linear-gradient(180deg,#1a1d23,#07080a);
   --arq-wblur:64px;--arq-deco-op:.5;--arq-deco-blur:3px;
   --accent:var(--arq-ink);--accent2:var(--arq-ink2);--on-accent:var(--arq-onfill);
@@ -77,6 +78,9 @@ html body.bs.face.face[data-face=arquivo]{
   & .rail .rbot .bell svg,& .rail .rbot .rb svg{display:block;width:13px;height:13px;flex:none;color:var(--arq-ink3)}
   & .rail .rbot .bell .hl,& .rail .rbot .rb span{display:inline!important;opacity:1;font:inherit;letter-spacing:inherit;text-transform:var(--arq-ltt);white-space:nowrap;color:inherit}
   & .rail .rbot #bellN{position:absolute;right:10px;top:50%;transform:translateY(-50%);left:auto;min-width:0;height:auto;padding:0;border:0;border-radius:var(--arq-r);background:transparent;color:var(--arq-acc);font:400 9px var(--arq-mono);box-shadow:none}
+  & .rail .rbot .pavbtn{order:9;height:46px;margin-top:6px;padding-top:8px;border-top:1px solid var(--arq-hair)}
+  & .rail .rbot .pav{width:26px;height:26px;border:1px solid var(--arq-ink);border-radius:var(--arq-r);background:transparent;color:var(--arq-ink);font:700 11px var(--arq-mono);display:grid;place-items:center;flex:none;margin:0;box-shadow:none}
+  & .rail .rbot .pavbtn .hl{font-weight:700}
 
   /* ---------- cabeçalho: ©LUDRIX · rótulo da aba · busca · janela / MMXXVI · categorias · carimbo ---------- */
   & header.top{height:var(--hdr);min-height:var(--hdr);flex:none;display:grid!important;flex-wrap:nowrap;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:var(--tbh) 48px 18px;align-items:start;gap:0 22px;padding:0 20px 0 20px!important;margin:0;background:transparent!important;border:0;box-shadow:none;backdrop-filter:none;position:relative;z-index:6}
@@ -103,7 +107,7 @@ html body.bs.face.face[data-face=arquivo]{
   & header.top .chips:empty{display:none!important}
   & header.top .sp,& header.top .seg{display:none}
   & header.top .bell{grid-row:2;align-self:center;width:30px;height:30px;border:1px solid var(--arq-line);border-radius:var(--arq-r);background:transparent;color:var(--arq-ink2)}
-  &.frameless header.top .wctl{grid-row:1;grid-column:1/5;justify-self:end;display:flex;align-items:stretch;gap:0;margin:0 -20px 0 0!important;position:static;height:var(--tbh);align-self:start}
+  & header.top .wctl,&.frameless header.top .wctl{grid-row:1;grid-column:1/5;justify-self:end;display:flex;align-items:stretch;gap:0;margin:0 -20px 0 0!important;position:static;height:var(--tbh);align-self:start}
   & header.top .wctl button{width:46px;height:var(--tbh);border-radius:0!important;color:var(--arq-ink2);background:transparent;border:0;margin:0;padding:0;display:grid;place-items:center}
   & header.top::before,& header.top::after{pointer-events:none}
   & header.top .wctl button:hover{background:var(--arq-pnl3);color:var(--arq-ink)}
@@ -203,8 +207,8 @@ html body.bs.face.face[data-face=arquivo]{
   & .card.gp-focus{outline:1px solid var(--arq-ink);outline-offset:0}
   & .card .cov{border-radius:var(--arq-r);box-shadow:none;background:var(--arq-pnl3)}
   & .card:hover .cov{box-shadow:none}
-  & .card h4{font:400 9.5px/1.3 var(--arq-mono);letter-spacing:.5px;text-transform:var(--arq-ltt);text-align:left;padding:10px 0 0;margin:0;color:var(--arq-ink)}
-  & .card .sub{font:400 8.5px/1.3 var(--arq-mono);color:var(--arq-ink3);justify-content:flex-start;padding:4px 0 6px;text-transform:var(--arq-ltt);letter-spacing:.3px}
+  & .card h4{font:400 9.5px/1.3 var(--arq-mono);letter-spacing:.5px;text-transform:var(--arq-ltt);text-align:left;padding:10px 4px 0;margin:0;color:var(--arq-ink)}
+  & .card .sub{font:400 8.5px/1.3 var(--arq-mono);color:var(--arq-ink3);justify-content:flex-start;padding:4px 4px 6px;text-transform:var(--arq-ltt);letter-spacing:.3px}
   & .card .sub .g{color:var(--arq-ink3)}
   & .card .ph{border-radius:var(--arq-r);font:400 9px var(--arq-mono);letter-spacing:calc(1px * var(--arq-lsk));text-transform:var(--arq-ltt)}
   & .card.sk{border-color:var(--arq-hair)}
@@ -246,10 +250,10 @@ html body.bs.face.face[data-face=arquivo]{
   & .vtile .vt-acts .btn{height:30px;padding:0 12px;font-size:9px}
   & .vtile .vt-acts .btn.ic{width:30px;padding:0;justify-content:center}
   & .vtile .vt-acts .prog{flex:1}
-  & .mcard,& .tcard,& .rcard,& .pk,& .dlcard,& .qcard,& .fcard,& .scard,& .kcard,& .gcard,& .ucard,& .tool,& .item,& .pkg,& .redist,& .src,& .job,& .qrow,& .dlrow,& .nrow,& .hrow,& .prow{background:transparent;border:1px solid var(--arq-hair);box-shadow:none}
-  & .vbody :is(.mcard,.tcard,.rcard,.pk,.dlcard,.qcard,.fcard,.scard,.kcard,.gcard,.ucard,.tool,.item,.pkg,.redist,.src,.job):hover{border-color:var(--arq-br);background:var(--arq-pnl2)}
-  & .vbody :is(.mcard,.tcard,.rcard,.pk,.dlcard,.qcard,.fcard,.scard,.kcard,.gcard,.ucard,.tool,.item,.pkg,.redist,.src,.job) b:first-child,& .vbody :is(.mcard,.pk,.tcard,.redist,.tool) h4,& .vbody :is(.mcard,.pk,.tcard,.redist,.tool)>b{font:400 11px/1.3 var(--arq-mono);letter-spacing:calc(1px * var(--arq-lsk));text-transform:var(--arq-ltt);color:var(--arq-ink)}
-  & .vbody :is(.mcard,.tcard,.pk,.redist,.tool) small,& .vbody :is(.mcard,.tcard,.pk,.redist,.tool) .sub{font:400 9px var(--arq-mono);letter-spacing:.5px;text-transform:var(--arq-ltt);color:var(--arq-ink3)}
+  & .mcard,& .pcard,& .tcard,& .rcard,& .pk,& .dlcard,& .qcard,& .fcard,& .scard,& .kcard,& .gcard,& .ucard,& .tool,& .item,& .pkg,& .redist,& .src,& .job,& .qrow,& .dlrow,& .nrow,& .hrow,& .prow{background:transparent;border:1px solid var(--arq-hair);box-shadow:none}
+  & .vbody :is(.mcard,.pcard,.tcard,.rcard,.pk,.dlcard,.qcard,.fcard,.scard,.kcard,.gcard,.ucard,.tool,.item,.pkg,.redist,.src,.job):hover{border-color:var(--arq-br);background:var(--arq-pnl2)}
+  & .vbody :is(.mcard,.pcard,.tcard,.rcard,.pk,.dlcard,.qcard,.fcard,.scard,.kcard,.gcard,.ucard,.tool,.item,.pkg,.redist,.src,.job) b:first-child,& .vbody :is(.mcard,.pcard,.pk,.tcard,.redist,.tool) h4,& .vbody :is(.mcard,.pcard,.pk,.tcard,.redist,.tool)>b{font:400 11px/1.3 var(--arq-mono);letter-spacing:calc(1px * var(--arq-lsk));text-transform:var(--arq-ltt);color:var(--arq-ink)}
+  & .vbody :is(.mcard,.pcard,.tcard,.pk,.redist,.tool) small,& .vbody :is(.mcard,.pcard,.tcard,.pk,.redist,.tool) .sub{font:400 9px var(--arq-mono);letter-spacing:.5px;text-transform:var(--arq-ltt);color:var(--arq-ink3)}
   & .vbody .tag,& .vbody .badge,& .vbody .pill,& .vbody .arch{font:400 8.5px var(--arq-mono);letter-spacing:calc(1.5px * var(--arq-lsk));text-transform:var(--arq-ltt);border:1px solid var(--arq-line);background:transparent;color:var(--arq-ink2);padding:2px 6px;box-shadow:none}
   & .vbody .pill.on,& .vbody .tag.on,& .vbody .badge.on{background:var(--arq-fill);color:var(--arq-onfill);border-color:var(--arq-fill)}
   & .vbody .ico,& .vbody .mi,& .vbody .ti,& .vbody .pi{background:var(--arq-pnl2);border:1px solid var(--arq-hair);color:var(--arq-ink);box-shadow:none}
@@ -273,9 +277,9 @@ html body.bs.face.face[data-face=arquivo]{
 
   & .vbody h4,& .tsec h4{font:300 13px/1.2 var(--font-disp);letter-spacing:4px;text-transform:uppercase;margin:26px 0 12px;color:var(--arq-ink)}
   & .vbody h4 span,& .tsec h4 span{font:400 8.5px var(--arq-mono);letter-spacing:calc(1.5px * var(--arq-lsk));color:var(--arq-ink3);background:transparent;border:1px solid var(--arq-hair);padding:1px 6px;margin-left:8px}
-  & .vbody :is(.toolc,.tile,.fcard,.dlc,.srcc,.repo,.qitem,.hitem,.nitem,.job,.mcard) {background:transparent;border:1px solid var(--arq-hair);box-shadow:none;transition:border-color .16s,background .16s}
-  & .vbody :is(.toolc,.tile,.fcard,.dlc,.srcc,.repo,.qitem,.mcard):hover{border-color:var(--arq-br);background:var(--arq-pnl2);transform:none}
-  & .vbody :is(.toolc .th,.tile .tt)>b,& .vbody :is(.toolc .th,.tile .tt) b,& .vbody .fcard>b,& .vbody :is(.toolc,.tile,.fcard,.dlc,.srcc,.repo,.qitem,.mcard)>div:first-child>div>b{font:400 11px/1.3 var(--arq-mono);letter-spacing:calc(1px * var(--arq-lsk));text-transform:var(--arq-ltt);color:var(--arq-ink)}
+  & .vbody :is(.toolc,.tile,.fcard,.dlc,.srcc,.repo,.qitem,.hitem,.nitem,.job,.pcard,.mcard) {background:transparent;border:1px solid var(--arq-hair);box-shadow:none;transition:border-color .16s,background .16s}
+  & .vbody :is(.toolc,.tile,.fcard,.dlc,.srcc,.repo,.qitem,.pcard,.mcard):hover{border-color:var(--arq-br);background:var(--arq-pnl2);transform:none}
+  & .vbody :is(.toolc .th,.tile .tt)>b,& .vbody :is(.toolc .th,.tile .tt) b,& .vbody .fcard>b,& .vbody :is(.toolc,.tile,.fcard,.dlc,.srcc,.repo,.qitem,.pcard,.mcard)>div:first-child>div>b{font:400 11px/1.3 var(--arq-mono);letter-spacing:calc(1px * var(--arq-lsk));text-transform:var(--arq-ltt);color:var(--arq-ink)}
   & .vbody :is(.toolc .th,.tile .tt) small,& .vbody .fcard>small,& .vbody :is(.toolc,.tile,.fcard)>div:first-child small{font:400 9px var(--arq-mono);letter-spacing:.5px;text-transform:var(--arq-ltt);color:var(--arq-ink3)}
   & .vbody :is(.toolc,.tile,.fcard) p,& .vbody .tile .td,& .vbody .toolc .for{font-size:11.5px;line-height:1.5;color:var(--arq-ink2)}
   & .vbody .toolc .th svg,& .vbody .tile .tt svg{color:var(--arq-ink)}
@@ -509,7 +513,7 @@ html body.bs.face.face[data-face=arquivo]{
 
   /* ---------- movimento reduzido ---------- */
   &.rm *,&.rm *::before,&.rm *::after{animation:none!important;transition:none!important}
-  /* movimento: segue só a opção do Ludrix (Configurações › Aparência › Animações / Reduzir movimento), como o Grafite */
+  @media (prefers-reduced-motion:reduce){& *,& *::before,& *::after{animation:none!important;transition:none!important}}
 
   /* ---------- larguras ---------- */
   @media (min-width:1600px){&{--sidew:248px}& .view{padding-right:24px}& header.top{padding-right:24px!important}}
@@ -518,150 +522,121 @@ html body.bs.face.face[data-face=arquivo]{
   @media (max-width:1150px){& .nowg{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"cov t acts"}& .nowg .nnext,& .nowg>span{display:none}& .nowg .nt b{font-size:clamp(24px,3vw,40px)}& .h1{flex-wrap:wrap;row-gap:10px}& .h1 .qchips{flex-wrap:wrap}& .h1 .cnt,& .h1>span{white-space:nowrap}& .vhead .h1>.btn.xs,& .vhead .h1 .filt>.btn{white-space:nowrap}}
   @media (max-width:1000px){& .h1 .cnt,& .h1>span{display:none}& .nowg .ncov{width:84px;height:118px}& .nowg .nt b{font-size:clamp(22px,2.8vw,34px)}}
   @media (max-width:960px){&{--sidew:184px}& header.top .crumb{display:none!important}& header.top{grid-template-columns:auto minmax(0,1fr) auto auto}& header.top .search{width:180px}& .nowg{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"cov t next" "cov acts acts"}& .nowg .nacts{align-self:start;justify-content:flex-start;margin-top:10px}& .nowg .ncov{width:84px;height:118px}& .nowg .nt b{font-size:30px}}
-  @media (max-width:720px){&{--sidew:68px;--hdr:108px}& header.top{grid-template-rows:var(--tbh) 44px 26px;gap:0 12px;padding-top:0!important}& header.top::after,& header.top .brandbtn::after{display:none}& header.top .brandbtn::before{font-size:20px}& header.top .search{width:150px}& .rail{margin-left:12px;padding:8px 4px}& .rail .rb{justify-content:center;padding:0;gap:0}& .rail .rb>svg{display:block;width:16px;height:16px}& .rail .rb>span,& .rail .rg .rb::before,& .rail .rb .n,& .rail .rx,& .rail .rbot .hl,& .rail .rbot .rb span,& .rail .rbot .rb svg~span{display:none!important}& .rail .rbot .bell,& .rail .rbot .rb{justify-content:center;padding:0}& .view{padding-left:12px;padding-right:12px}& .nowg{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"cov t" "cov acts";padding:12px}& .nowg .nnext,& .nowg>span{display:none}& .nowg .nt b{font-size:24px}& .nowg .ncov{width:70px;height:98px}}
+  @media (max-width:720px){&{--sidew:68px;--hdr:108px}& header.top{grid-template-rows:var(--tbh) 44px 26px;gap:0 12px;padding-top:0!important}& header.top::after,& header.top .brandbtn::after{display:none}& header.top .brandbtn::before{font-size:20px}& header.top .search{width:150px}& .rail{margin-left:12px;padding:8px 4px}& .rail .rb{justify-content:center;padding:0;gap:0}& .rail .rb>svg{display:block;width:16px;height:16px}& .rail .rb>span,& .rail .rg .rb::before,& .rail .rb .n,& .rail .rx,& .rail .rbot .hl,& .rail .rbot .rb span,& .rail .rbot .rb svg~span{display:none!important}& .rail .rbot .bell,& .rail .rbot .rb{justify-content:center;padding:0}& .rail .rbot .pavbtn{height:40px}& .view{padding-left:12px;padding-right:12px}& .nowg{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"cov t" "cov acts";padding:12px}& .nowg .nnext,& .nowg>span{display:none}& .nowg .nt b{font-size:24px}& .nowg .ncov{width:70px;height:98px}}
 }
 
 html body.bs.face.face.face[data-face=arquivo]{--hdr:94px;--tbh:26px}
 html body.bs.face.face.face[data-face=arquivo] #view .vhead .h1.seth{margin:0}
 
-/* ===== Ajustes de alinhamento, marca e cartões (face padrão) ===== */
-html body.bs.face.face.face[data-face=arquivo]{
-  /* cabeçalho das abas integrado ao painel: sem fixo, sem faixa, alinhado à grade */
-  & .vhead{position:relative;top:auto;z-index:auto;display:flex;flex-direction:column;gap:12px;margin:0 0 14px;padding:0 0 10px;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--arq-hair)}
-  & .h1 h2,& .vhead h2,& .h1 .cnt,& .h1>span:not(.sp){white-space:nowrap}
-  /* marca: Inter pesada, preenchida, com alinhamento à lateral */
-  & header.top .brandbtn{margin-left:6px}
-  & header.top .brandbtn::before{content:"©LUDRIX";font:800 22px/1 var(--font-text);letter-spacing:-.6px;color:var(--arq-ink)}
-  /* grade: cartões maiores e de medidas fixas */
-  & .grid,& .grid.mural{grid-template-columns:repeat(auto-fill,minmax(calc(var(--cw,150px) * .92),1fr));gap:18px 14px}
-  & header.top .search{position:relative;left:9px}
-  & .card .cov{aspect-ratio:2/3;height:auto}
-  & .card h4{height:calc(2 * 1.3 * 9.5px + 10px);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-  /* lateral em esquadro: sem cantos arredondados nos itens e no rodapé */
-  & .rail .rb,& .rail .rbot,& .rail .rbot .rb,& .rail .rbot .bell{border-radius:0}
-  & .endlist{font:400 8.5px var(--arq-mono);letter-spacing:calc(1.5px * var(--arq-lsk));text-transform:uppercase;color:var(--arq-ink3)}
-  & .endlist::before,& .endlist::after{background:var(--arq-hair)}
-}
+/* ===================================================================================
+   4.7.0 (só Face Arquivo)
+   - abas, sub-abas e Configurações no estilo chip da Biblioteca
+   - cards e painéis transparentes, sem contornos
+   - cards centralizados na grade
+   - rolagem da aba sem reservar espaço (não empurra o conteúdo para a esquerda)
+   =================================================================================== */
+html body.bs[data-face=arquivo] #app .tabs,
+html body.bs[data-face=arquivo] #app .subtabs,
+html body.bs[data-face=arquivo] #app .stabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 16px;padding:0;border:0;border-radius:0;background:transparent;width:max-content;max-width:100%}
+html body.bs[data-face=arquivo] #app .tabs button,
+html body.bs[data-face=arquivo] #app .subtabs button,
+html body.bs[data-face=arquivo] #app .stabs button{height:24px;padding:0 9px;border:1px solid transparent;border-radius:6px;background:transparent;box-shadow:none;color:var(--arq-ink2);font:400 12px/1 var(--arq-mono,"Cascadia Mono",Consolas,monospace);letter-spacing:1.5px;text-transform:uppercase;transition:background .15s,color .15s,border-color .15s}
+html body.bs[data-face=arquivo] #app .tabs button:hover,
+html body.bs[data-face=arquivo] #app .subtabs button:hover,
+html body.bs[data-face=arquivo] #app .stabs button:hover{color:var(--arq-ink);background:transparent;border-color:color-mix(in srgb,var(--arq-ink) 14%,transparent)}
+html body.bs[data-face=arquivo] #app .tabs button.on,
+html body.bs[data-face=arquivo] #app .subtabs button.on,
+html body.bs[data-face=arquivo] #app .stabs button.on{background:var(--arq-fill);border-color:var(--arq-fill);color:var(--arq-onfill);font-weight:500}
+html body.bs[data-face=arquivo] #app .tabs button.on::after,
+html body.bs[data-face=arquivo] #app .subtabs button.on::after,
+html body.bs[data-face=arquivo] #app .stabs button.on::after{display:none}
+html body.bs[data-face=arquivo] #app .tabs .n,
+html body.bs[data-face=arquivo] #app .subtabs .n,
+html body.bs[data-face=arquivo] #app .stabs .n{font:inherit;opacity:.7;margin-left:6px}
 
-/* ===== 4.6.5 — esquadro da biblioteca, chips na linha da busca, respiro dos títulos ===== */
-html body.bs.face.face.face[data-face=arquivo]{
-  /* margem única de 14px: sidebar e painel começam e terminam na mesma linha */
-  & #view{padding:14px 14px 14px 0!important;gap:0!important}
-  & #view .libpanel{margin:0;padding:16px 16px 16px}
-  & .rail{padding:14px 14px 14px 14px}
-  /* cabeçalho: busca e chips alinhados à borda direita do painel */
-  & header.top{position:relative;padding:0 14px 20px 0}
-  & header.top .search{left:28px}
-  & #view .libwrap{padding:0;margin:0;gap:0}
-  & header.top .chips{position:absolute;top:-26px;right:14px;height:26px;margin:0}
-  /* títulos com respiro: sem encostar na capa, sem cortar linhas */
-  & .card h4{height:auto;min-height:calc(2 * 1.3 * 9.5px + 24px);padding-top:14px;overflow:visible}
-}
+html body.bs[data-face=arquivo] #app .card,
+html body.bs[data-face=arquivo] #app .card:hover,
+html body.bs[data-face=arquivo] #app .card.sel{background:transparent!important;border:0!important;box-shadow:none!important}
+html body.bs[data-face=arquivo] #app :is(.libpanel,.vpanel,.nowg,.vtile){background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
-/* Rodada 8: com o painel de jogo aberto, o wrapper cresce com a página; o painel acompanha a rolagem sem o salto */
-html body.bs[data-face] #view .libwrap.pw{flex:none!important;min-height:auto!important;height:auto!important;align-items:start!important}
-html body.bs[data-face] #view .libwrap.pw .gpanel{position:sticky!important;top:0!important;align-self:start!important}
+html body.bs[data-face=arquivo] #app .grid:not(.lst){justify-content:center;grid-template-columns:repeat(auto-fill,calc(var(--cw,150px) * .74))!important}
+html body.bs[data-face=arquivo] #app .grid:not(.lst) .card{justify-self:center;text-align:center}
+html body.bs[data-face=arquivo] #app .grid:not(.lst) .card h4,
+html body.bs[data-face=arquivo] #app .grid:not(.lst) .card .sub{text-align:center;justify-content:center}
 
-/* claro: chip ativo com texto escuro sobre superfície clara (antes saía branco sobre cinza-claro) */
-html[data-light="1"] body.bs[data-face=arquivo] .chip.on,html[data-light="1"] body.bs[data-face=arquivo] .h1 .chip.on{color:#15181d!important;background:#e4dfd9!important;border-color:rgba(21,24,29,.28)!important}
+html body.bs[data-face=arquivo] #view{scrollbar-width:none}
+html body.bs[data-face=arquivo] #view::-webkit-scrollbar{width:0;display:none}
+html body.bs[data-face=arquivo] .view::-webkit-scrollbar{width:0;display:none}
+html body.bs[data-face=arquivo] .view{scrollbar-width:none}
+html body.bs[data-face=arquivo] .vsb{right:4px;width:12px}
 
-/* r2: marca na altura da navbar flutuante (topo) */
-html body.bs.face[data-face=arquivo][data-layout=top][data-navstyle=float] header.top .brandbtn{position:fixed!important;top:8px;left:22px;height:54px;align-items:center;z-index:700}
+/* 4.7.0 (r2): contornos de painéis internos e blocos das abas, sem tirar contorno de controles */
+html body.bs[data-face=arquivo] #app :is(.sec,.frow,.keyrow,.tile,.toolc,.fcard,.empty,.setfoot,.sadvbox,.steps>div,.src,.item,.sys,.hint,.note){border:0!important;box-shadow:none!important}
+html body.bs[data-face=arquivo] #app :is(.sec,.frow,.keyrow,.tile,.toolc,.fcard,.empty,.setfoot,.sadvbox,.steps>div,.src,.item,.sys){background:transparent!important}
 
-/* r3 (protótipo): Padrão com navbar no topo e flutuante. Cabeçalho recolhido; marca e botão de cor na linha da navbar; card centralizado e mais alto; rolagem na margem. */
-html body.bs.face[data-face=arquivo][data-layout=top][data-navstyle=float] header.top{height:0!important;min-height:0!important;padding:0!important;overflow:visible!important}
-html body.bs.face[data-face=arquivo][data-layout=top][data-navstyle=float] header.top .crumb,html body.bs.face[data-face=arquivo][data-layout=top][data-navstyle=float] header.top .search{display:none!important}
-html body.bs.face[data-face=arquivo][data-layout=top][data-navstyle=float] #schemeBtn{position:fixed!important;top:20px;right:16px;z-index:700}
-html body.bs.face[data-face=arquivo][data-layout=top][data-navstyle=float] #view{padding:24px 14px 14px!important;scrollbar-width:thin!important;scrollbar-color:var(--arq-line) transparent!important}
-html body.bs.face[data-face=arquivo][data-layout=top][data-navstyle=float] #view::-webkit-scrollbar{width:8px!important;height:auto!important}
-html body.bs.face[data-face=arquivo][data-layout=top][data-navstyle=float] #view::-webkit-scrollbar-thumb{background:var(--arq-line)!important;border:2px solid transparent!important;background-clip:padding-box!important;border-radius:8px}
-/* r4: card do centro mais transparente, sem linhas */
-html body.bs.face[data-face=arquivo][data-layout=top][data-navstyle=float] .libpanel{border:0!important;box-shadow:none!important;background:color-mix(in srgb,var(--arq-pnl) 45%,transparent)!important}
+/* 4.7.0 (r3): cabeçalho da aba sem barra fixa — rola junto com o conteúdo, sem fundo */
+html body.bs[data-face=arquivo] #app .vhead{position:static!important;top:auto;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border:0!important}
 
-/* r9b (protótipo): abas no estilo dos filtros da Biblioteca */
-html body.bs[data-face] #app .tabs,
-html body.bs[data-face] #app .subtabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 16px;padding:0;border:0;border-radius:0;background:transparent;width:max-content;max-width:100%}
-html body.bs[data-face] #app .tabs button,
-html body.bs[data-face] #app .subtabs button{height:24px;padding:0 9px;border:1px solid transparent;border-radius:6px;background:transparent;box-shadow:none;color:var(--muted);font:400 12px/1 var(--arq-mono,"Cascadia Mono",Consolas,monospace);letter-spacing:1.5px;text-transform:uppercase;transition:background .15s,color .15s,border-color .15s}
-html body.bs[data-face] #app .tabs button:hover,
-html body.bs[data-face] #app .subtabs button:hover{color:var(--text);background:transparent;border-color:color-mix(in srgb,var(--text) 14%,transparent)}
-html body.bs[data-face] #app .tabs button.on,
-html body.bs[data-face] #app .subtabs button.on{background:var(--bg2);border-color:var(--line);color:var(--text);font-weight:500}
-html body.bs[data-face] #app .tabs button.on::after,
-html body.bs[data-face] #app .subtabs button.on::after{display:none}
-html body.bs[data-face] #app .tabs button:focus-visible,
-html body.bs[data-face] #app .subtabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-html body.bs[data-face] #app .tabs .n,
-html body.bs[data-face] #app .subtabs .n{font:inherit;opacity:.7;margin-left:6px}
+/* 4.7.0 (r4): barra lateral só com ícones (nome no hover), busca centralizada, fundo com parallax */
+html body.bs.face.face.face[data-face=arquivo]{--sidew:64px!important}
+html body.bs[data-face=arquivo] header.top{position:relative}
+html body.bs.face.nav-collapse[data-nav=side] #app,html body.bs.face.nav-collapse[data-nav=side] #app.nav-open{--cw-side:64px!important}
+html body.bs.face.nav-collapse[data-nav=side] #app .rail{width:64px!important;min-width:0!important;max-width:64px!important;padding-left:10px!important;padding-right:10px!important;overflow:visible!important}
+html body.bs.face.nav-collapse[data-nav=side] #app .rail .rx{overflow:visible!important}
+html body.bs.face.nav-collapse[data-nav=side] #app .rail .rb{position:relative!important;justify-content:center!important;width:44px!important;margin:0 auto!important}
+html body.bs.face.nav-collapse[data-nav=side] #app .rail .rb>svg{display:block!important;width:18px!important;height:18px!important;flex:none!important;margin:0!important}
+html body.bs.face.nav-collapse[data-nav=side] #app .rail .rb>span,html body.bs.face.nav-collapse[data-nav=side] #app .rail .rbot .rb span,html body.bs.face.nav-collapse[data-nav=side] #app .rail .rbot .hl{display:block!important;position:absolute!important;left:calc(100% + 12px)!important;top:50%!important;transform:translate(-8px,-50%)!important;opacity:0!important;max-width:none!important;width:auto!important;overflow:visible!important;padding:7px 10px!important;margin:0!important;border-width:0!important;white-space:nowrap!important;background:var(--arq-pnl2)!important;color:var(--arq-ink)!important;font:400 10px/1 var(--arq-mono)!important;letter-spacing:1.5px!important;text-transform:uppercase!important;border-radius:6px!important;pointer-events:none!important;z-index:60!important;transition:opacity .18s ease,transform .24s cubic-bezier(.2,.8,.2,1)!important}
+html body.bs.face.nav-collapse[data-nav=side] #app .rail .rb:hover>span,html body.bs.face.nav-collapse[data-nav=side] #app .rail .rb:hover span,html body.bs.face.nav-collapse[data-nav=side] #app .rail .rb:focus-visible>span,html body.bs.face.nav-collapse[data-nav=side] #app .rail .rbot .rb:hover span,html body.bs.face.nav-collapse[data-nav=side] #app .rail .rbot .hl:hover{opacity:1!important;transform:translate(0,-50%)!important}
+html body.bs.face.nav-collapse[data-nav=side] #app .rail .rbot .hl{position:absolute!important;left:calc(100% + 12px)!important;top:50%!important;transform:translate(-8px,-50%)!important;opacity:0!important;max-width:none!important;overflow:visible!important;padding:7px 10px!important;background:var(--arq-pnl2)!important;color:var(--arq-ink)!important;border-width:0!important;white-space:nowrap!important;pointer-events:none!important;z-index:60!important}
+html[data-anim="off"] body.bs.face.nav-collapse[data-nav=side] #app .rail .rb>span{transition:none!important}
 
-/* barra de abas acima das duas colunas das Configurações */
-html body.bs[data-face] .setwrap .settings>.subtabs{column-span:all;margin:0;padding:0 0 22px}
+html body.bs.face.face[data-face=arquivo] header.top #qbox{position:absolute!important;left:50%!important;right:auto!important;top:calc(var(--tbh,30px) + 20px)!important;transform:translate(-50%,-50%)!important;grid-row:auto!important;grid-column:auto!important;width:260px!important;margin:0!important;z-index:4}
 
-/* cards das opções: mais ar e colunas alinhadas */
-html body.bs[data-face] #app .setwrap .settings .sec{padding:30px 30px 26px!important;margin:0 0 22px!important}
-html body.bs[data-face] .sec h3{margin-bottom:18px}
-html body.bs[data-face] .frow{padding:20px 22px;min-height:84px;gap:24px}
-html body.bs[data-face] .frow .l{padding-right:8px}
-html body.bs[data-face] .frow .l b{margin-bottom:6px}
-html body.bs[data-face] .frow .l span{line-height:1.6}
-html body.bs[data-face] .frow select,
-html body.bs[data-face] .frow input[type=text],
-html body.bs[data-face] .frow input[type=number]{width:160px;min-width:160px;flex:none}
-html body.bs[data-face] .frow input[type=range]{width:132px;flex:none}
-html body.bs[data-face] .frow .sw{flex:none}
+html body.bs.face.face.face[data-face=arquivo] #fx{inset:0!important;background:url(/ui/bg/arquivo-470.jpg) center/cover no-repeat!important;opacity:1!important;filter:none!important;transform:none!important}
+html body.bs.face.face.face[data-face=arquivo][data-arq-bg=grafite] #fx{background-image:url(/ui/bg/arquivo-grafite.jpg)!important}
+html body.bs.face.face.face[data-face=arquivo][data-arq-bg=musgo] #fx{background-image:url(/ui/bg/arquivo-musgo.jpg)!important}
+html body.bs.face.face.face[data-face=arquivo][data-arq-bg=ardosia] #fx{background-image:url(/ui/bg/arquivo-ardosia.jpg)!important}
 
-/* r10 (protótipo): cards sem linhas, como na Biblioteca; mais respiro no topo */
-html body.bs[data-face] #app #view .h1.seth{margin:34px 0 26px!important}
-html body.bs[data-face] #app .setwrap .settings .sec{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;padding:0 0 4px!important}
-html body.bs[data-face] #app .setwrap .settings .frow{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;padding:14px 0!important;min-height:0!important}
-html body.bs[data-face] #app .setwrap .settings .frow+.frow{margin-top:6px!important}
-html body.bs[data-face] #app .setwrap .settings .adv .frow{background:transparent!important}
-html body.bs[data-face] #app .setwrap .settings>.subtabs{margin:0 0 26px!important;padding:0 0 4px!important}
-html body.bs[data-face] #app .tile{border:0!important;background:transparent!important;box-shadow:none!important}
-/* r10: respiro no topo das abas com cabeçalho .h1 (como a Biblioteca) */
-html body.bs[data-face] #app #view .h1:first-child{padding-top:18px!important}
+/* 4.7.0 (r7): vidro fosco nos cards e painéis, para o texto ler sobre o fundo */
+html body.bs.face.face.face[data-face=arquivo]{--arq-glass:rgba(16,18,22,.12)}
+html[data-light="1"] body.bs.face.face.face[data-face=arquivo]{--arq-glass:rgba(255,255,255,.14)}
+html body.bs.face.face.face[data-face=arquivo] #app :is(.card,.card:hover,.card.sel,.vpanel,.libpanel,.sec,.tile,.toolc,.fcard,.empty,.setfoot,.sadvbox,.vtile,.nowg){background:var(--arq-glass)!important;backdrop-filter:blur(14px) saturate(115%)!important;-webkit-backdrop-filter:blur(14px) saturate(115%)!important;border:0!important;box-shadow:none!important}
 
-/* r11 (protótipo): Central Ludrix — resumo, filtro e balões */
-html body.bs[data-face] #app .cen-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 22px}
-html body.bs[data-face] #app .cen-k{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:16px 18px;border:0;border-radius:10px;background:color-mix(in srgb,var(--text) 4%,transparent);text-align:left;color:var(--text);cursor:pointer;box-shadow:none;transition:background .15s}
-html body.bs[data-face] #app .cen-k:hover{background:color-mix(in srgb,var(--text) 7%,transparent)}
-html body.bs[data-face] #app .cen-k.on{background:color-mix(in srgb,var(--text) 10%,transparent)}
-html body.bs[data-face] #app .cen-kl{display:flex;align-items:center;gap:6px;font:400 11px/1 var(--arq-mono,"Cascadia Mono",Consolas,monospace);letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
-html body.bs[data-face] #app .cen-k b{font:600 22px/1.1 var(--font-text);color:var(--text)}
-html body.bs[data-face] #app .cen-k small{font:400 12px/1.4 var(--font-text);color:var(--muted)}
-html body.bs[data-face] #app .cen-i{position:relative;display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--line);font:600 9px/1 var(--font-text);font-style:normal;letter-spacing:0;text-transform:none;color:var(--muted);cursor:help;flex:none}
-html body.bs[data-face] #app .cen-i::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%) translateY(4px);width:240px;padding:9px 11px;border-radius:8px;background:var(--card);border:1px solid var(--line2,var(--line));color:var(--text);font:400 11.5px/1.5 var(--font-text);letter-spacing:0;text-transform:none;white-space:normal;box-shadow:0 10px 24px -8px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:30}
-html body.bs[data-face] #app .cen-i:hover::after,
-html body.bs[data-face] #app .cen-i:focus-visible::after{opacity:1;transform:translateX(-50%) translateY(0)}
-html body.bs[data-face] #app .cen-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;flex-wrap:wrap}
-html body.bs[data-face] #app .cen-q{width:260px}
+/* 4.7.0 (r5): centralizar grades e alinhar alturas — controles com 30 px, pílulas com 24 px */
+html body.bs.face.face.face[data-face=arquivo] #app :is(.tiles,.toolgrid,.fgrid){justify-content:center!important;grid-template-columns:repeat(auto-fill,minmax(300px,340px))!important}
+html body.bs.face.face.face[data-face=arquivo] #app .h1,html body.bs.face.face.face[data-face=arquivo] #app .vhead{align-items:center!important}
+html body.bs.face.face.face[data-face=arquivo] #app :is(.btn,.chip,.tabs button,.subtabs button,.stabs button,.h1 .dd,.h1 #sort,.h1 .filt>.btn,.seg button){height:30px!important;min-height:30px!important;max-height:30px!important;box-sizing:border-box;display:inline-flex;align-items:center}
+html body.bs.face.face.face[data-face=arquivo] #app :is(.vchip,.pill,.ffav){height:24px!important;display:inline-flex;align-items:center}
 
-/* r12 (protótipo): Sobre sozinho, alinhado à esquerda, sem linhas */
-html body.bs[data-face] #app .setwrap .settings .sec.about{max-width:760px}
-html body.bs[data-face] #app .setwrap .settings .sec.about .abt{align-items:center;gap:18px;margin:0 0 22px}
-html body.bs[data-face] #app .setwrap .settings .sec.about .abt h3{font:600 20px/1.2 var(--font-text);letter-spacing:.5px;margin:0 0 6px}
-html body.bs[data-face] #app .setwrap .settings .sec.about .abt p{margin:0;font:400 13px/1.6 var(--font-text);color:var(--muted)}
-html body.bs[data-face] #app .setwrap .settings .sec.about .kv{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px 24px;margin:0!important;border:0!important;background:transparent!important}
-html body.bs[data-face] #app .setwrap .settings .sec.about .kv>*{border:0!important;background:transparent!important;padding:0;text-align:left;justify-self:start;font:400 13px/1.5 var(--font-text)}
-html body.bs[data-face] #app .setwrap .settings .sec.about .kv>b{color:var(--muted);font-weight:400}
-html body.bs[data-face] #app .setwrap .settings .sec.about .kv a{color:var(--accent2,var(--text));text-decoration:underline;text-underline-offset:3px}
+/* 4.7.0 (r6): ícones da capa no hover (coração e ···, em coluna à direita); sino com contador em bolinha branca, cresce e pisca vermelho ao chegar notificação; filtros por tipo */
+html body.bs.face.face.face[data-face=arquivo] .card .fav,html body.bs.face.face.face[data-face=arquivo] .card .cmore{position:absolute;right:8px;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;border:0;background:rgba(14,16,19,.55);color:#fff;box-shadow:none;opacity:0;transform:translateY(-4px);transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.2,1),background .15s;z-index:3}
+html body.bs.face.face.face[data-face=arquivo] .card .fav{top:8px}
+html body.bs.face.face.face[data-face=arquivo] .card .cmore{top:44px}
+html body.bs.face.face.face[data-face=arquivo] .card .fav svg,html body.bs.face.face.face[data-face=arquivo] .card .cmore svg{width:14px;height:14px;display:block}
+html body.bs.face.face.face[data-face=arquivo] .card:hover .fav,html body.bs.face.face.face[data-face=arquivo] .card:hover .cmore,html body.bs.face.face.face[data-face=arquivo] .card .fav.on{opacity:1;transform:none}
+html body.bs.face.face.face[data-face=arquivo] .card .fav:hover,html body.bs.face.face.face[data-face=arquivo] .card .cmore:hover{background:rgba(14,16,19,.8)}
+html body.bs.face.face.face[data-face=arquivo] .card .fav.on svg{fill:#ff5d6c;stroke:#ff5d6c;color:#ff5d6c}
 
-/* ===== r16 — abas em chips (como a Biblioteca) no menu de Configurações; Sobre com ícone maior; Seu PC em Início ===== */
-html body.bs[data-face] #app .setwrap .stabs{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:0;margin:0}
-html body.bs[data-face] #app .setwrap .stabs button{height:26px;width:auto;max-width:100%;padding:0 9px;gap:8px;margin:0;border:1px solid transparent;border-radius:6px;background:transparent;box-shadow:none;color:var(--muted);font:500 11px/1 var(--arq-mono,"Cascadia Mono",Consolas,monospace);letter-spacing:1.4px;text-transform:uppercase}
-html body.bs[data-face] #app .setwrap .stabs button svg{width:12px;height:12px}
-html body.bs[data-face] #app .setwrap .stabs button:hover{color:var(--text);background:transparent;border-color:color-mix(in srgb,var(--text) 14%,transparent)}
-html body.bs[data-face] #app .setwrap .stabs button.on{background:var(--bg2);border-color:var(--line);color:var(--text)}
-html body.bs[data-face] #app .setwrap .stabs button.on svg{color:var(--text)}
-html body.bs[data-face] #app .setwrap .stoc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:4px 0 0;padding:6px 0 0;border:0}
-html body.bs[data-face] #app .setwrap .stoc a{height:24px;display:inline-flex;align-items:center;padding:0 9px;margin:0;border:1px solid transparent;border-radius:6px;background:transparent;font:500 11px/1 var(--arq-mono,"Cascadia Mono",Consolas,monospace);letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);position:static}
-html body.bs[data-face] #app .setwrap .stoc a:hover{color:var(--text);border-color:color-mix(in srgb,var(--text) 14%,transparent)}
-html body.bs[data-face] #app .setwrap .stoc a.on{background:var(--bg2);border-color:var(--line);color:var(--text);font-weight:500}
-html body.bs[data-face] #app .setwrap .stoc a.on::before{display:none}
-html body.bs[data-face] #app .setwrap .settings .sec.about .abt{gap:26px;align-items:center}
-html body.bs[data-face] #app .setwrap .settings .sec.about .abtlogo{width:112px;height:112px;flex:none}
-html body.bs[data-face] #app .setwrap .settings .sec.about .abtlogo svg{width:100%;height:100%}
-html body.bs[data-face] #app .ini-pcbody .hwhead{margin:0 0 10px}
+html body.bs.face.face.face[data-face=arquivo] header.top #bell{position:relative;overflow:visible}
+html body.bs.face.face.face[data-face=arquivo] header.top #bell #bellN{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#fff;color:#0e1013;font:700 9px/17px var(--arq-mono);text-align:center;box-shadow:0 0 0 2px var(--arq-bgc,#15181d);z-index:2}
+@keyframes arqBellGrow{0%,100%{transform:scale(1)}25%{transform:scale(1.3)}50%{transform:scale(1.08)}75%{transform:scale(1.22)}}
+@keyframes arqBellBlink{0%,100%{background:transparent}50%{background:rgba(255,59,59,.22)}}
+html body.bs.face.face.face[data-face=arquivo] header.top #bell.ring{animation:arqBellBlink .5s steps(1) 6}
+html body.bs.face.face.face[data-face=arquivo] header.top #bell.ring svg{animation:arqBellGrow .7s ease 5;color:#ff3b3b}
+html[data-anim="off"] body.bs.face.face.face[data-face=arquivo] header.top #bell.ring,html[data-anim="off"] body.bs.face.face.face[data-face=arquivo] header.top #bell.ring svg{animation:none}
 
-/* 4.6.9: sem contornos em painéis, cards e linhas de cabeçalho, em todas as abas. Chips, botões e campos mantêm a borda. */
-html body.bs.face.face[data-face=arquivo] #app :is(.libpanel,.empty.art,.vpanel,.vhead,.vtile,.steps>div,.note,.ini-hero,.ini-stats>div,.hw,.ini-tips li,.sadvbox,.setfoot,.nowg,.gpanel,.fpanel,.card,.tile,.sec,.frow,.item,.sys,.src,.updcard,.hint){border:0}
+html body.bs.face.face.face[data-face=arquivo] .bellpop .bflt{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 6px}
+html body.bs.face.face.face[data-face=arquivo] .bellpop .bfl{height:26px;padding:0 9px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--arq-ink2);font:400 10px/1 var(--arq-mono);letter-spacing:1.2px;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s,border-color .15s}
+html body.bs.face.face.face[data-face=arquivo] .bellpop .bfl:hover{color:var(--arq-ink);border-color:color-mix(in srgb,var(--arq-ink) 14%,transparent)}
+html body.bs.face.face.face[data-face=arquivo] .bellpop .bfl.on{background:var(--arq-fill);color:var(--arq-onfill);border-color:var(--arq-fill)}
+html body.bs.face.face.face[data-face=arquivo] .bellpop .bfl i{font:inherit;font-style:normal;opacity:.7}
+
+/* 4.7.0 (r6b): contador do sino também na barra lateral — bolinha branca */
+html body.bs.face.face.face[data-face=arquivo] .rail #bell #bellN{position:absolute!important;top:50%!important;right:8px!important;left:auto!important;transform:translateY(-50%);min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#fff!important;color:#0e1013!important;font:700 9px/17px var(--arq-mono);text-align:center;box-shadow:none;border:0}
+
+/* 4.7.0 (r30): rodapé da barra (ajuda, sino, configurações) alinhado e com ícones maiores */
+html body.bs.face.face.face[data-face=arquivo] #app .rail .rbot{align-items:center;padding:12px 0 0;gap:0;margin-bottom:25px}
+html body.bs.face.face.face[data-face=arquivo] #app .rail .rbot .bell,html body.bs.face.face.face[data-face=arquivo] #app .rail .rbot .rb{position:relative!important;width:38px!important;height:38px!important;min-height:38px!important;margin:0 auto!important;padding:0!important;justify-content:center!important;gap:0!important;border-radius:var(--arq-r);color:var(--arq-ink2)}
+html body.bs.face.face.face[data-face=arquivo] #app .rail .rbot .bell svg,html body.bs.face.face.face[data-face=arquivo] #app .rail .rbot .rb svg{display:block!important;width:18px!important;height:18px!important;flex:none!important;margin:0!important;color:currentColor}
+html body.bs.face.face.face[data-face=arquivo] #app .rail .rbot .bell:hover,html body.bs.face.face.face[data-face=arquivo] #app .rail .rbot .rb:hover{color:var(--arq-ink)}
+html body.bs.face.face.face[data-face=arquivo] #app .rail .rbot #bellN{top:4px!important;right:4px!important;transform:none!important}

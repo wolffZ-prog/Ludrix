@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+<defs><pattern id='t' width='64' height='64' patternUnits='userSpaceOnUse'><g fill='none' stroke='rgba(242,178,48,.2)' stroke-width='1.5'><circle cx='32' cy='32' r='15'/><path d='M32 16 48 32 32 48 16 32Z'/><circle cx='0' cy='0' r='11'/><circle cx='64' cy='0' r='11'/><circle cx='0' cy='64' r='11'/><circle cx='64' cy='64' r='11'/></g></pattern></defs>
+<rect width="640" height="400" fill="#0c1f3d"/>
+<rect width="100" height="400" fill="#112a4f"/>
+<rect x="18" y="22" width="60" height="10" rx="2" fill="#f4ead6" opacity=".85"/>
+<rect x="18" y="58" width="64" height="7" rx="2" fill="#f2b230"/>
+<rect x="18" y="76" width="54" height="6" rx="2" fill="#f4ead6" opacity=".35"/>
+<rect x="18" y="92" width="54" height="6" rx="2" fill="#f4ead6" opacity=".35"/>
+<rect x="18" y="108" width="54" height="6" rx="2" fill="#f4ead6" opacity=".35"/>
+<rect x="124" y="24" width="190" height="16" rx="3" fill="#f2b230"/>
+<rect x="124" y="52" width="300" height="8" rx="3" fill="#f4ead6" opacity=".3"/>
+<g><rect x='124' y='92' width='152' height='128' rx='3' fill='#173562' stroke='rgba(255,236,190,.35)'/><rect x='129' y='97' width='142' height='118' rx='2' fill='url(#t)' opacity='.9'/></g><g><rect x='292' y='92' width='152' height='128' rx='3' fill='#173562' stroke='rgba(255,236,190,.35)'/><rect x='297' y='97' width='142' height='118' rx='2' fill='url(#t)' opacity='.9'/></g><g><rect x='460' y='92' width='152' height='128' rx='3' fill='#173562' stroke='rgba(255,236,190,.35)'/><rect x='465' y='97' width='142' height='118' rx='2' fill='url(#t)' opacity='.9'/></g><g><rect x='124' y='238' width='152' height='128' rx='3' fill='#173562' stroke='rgba(255,236,190,.35)'/><rect x='129' y='243' width='142' height='118' rx='2' fill='url(#t)' opacity='.9'/></g><g><rect x='292' y='238' width='152' height='128' rx='3' fill='#173562' stroke='rgba(255,236,190,.35)'/><rect x='297' y='243' width='142' height='118' rx='2' fill='url(#t)' opacity='.9'/></g><g><rect x='460' y='238' width='152' height='128' rx='3' fill='#173562' stroke='rgba(255,236,190,.35)'/><rect x='465' y='243' width='142' height='118' rx='2' fill='url(#t)' opacity='.9'/></g>
+</svg>

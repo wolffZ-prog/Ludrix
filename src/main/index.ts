@@ -122,7 +122,7 @@ function createWindow(url, recreate = false) {
     mainUrl = url;
     const iconPath = path.join(P.UI, 'icon.png');
     const icon = fs.existsSync(iconPath) ? electron.nativeImage.createFromPath(iconPath) : undefined;
-    const frameless = Boolean(backend?.store.config.frameless ?? false) && process.platform === 'win32';
+    const frameless = Boolean(backend?.store.config.frameless ?? true) && process.platform === 'win32';
     store.setRuntimeFrameless(frameless);
     const winBuild = process.platform === 'win32' ? Number((os.release().split('.')[2] || '0')) : 0;
     const acrylic = process.platform === 'win32' && winBuild >= 22621 && Boolean(backend?.store.config.acrylic);
@@ -472,7 +472,7 @@ function updateGuard() {
 /**
  * 4.4.0 — migração única: dados saem da pasta do programa (data\, themes\) para %APPDATA%\.ludrixdata e os restos de
  * versões antigas são apagados. Roda antes de tudo (ensureDirs/log/boot). Devolve linhas para o log.
- * Fica enquanto houver instalações antigas com data\ e themes\ na pasta do programa (4.0 a 4.3). Não remover sem checar isso.
+ * TODO(4.6): remover esta função e o arquivo migrated-4.4.json — todo mundo já terá passado pela 4.4.
  */
 function migrateData44(): string[] {
     const out: string[] = [];

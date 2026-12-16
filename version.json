@@ -1,9 +1,9 @@
 {
-  "version": "4.6.9",
+  "version": "4.7.0",
   "channel": "stable",
-  "date": "2026-12-15",
+  "date": "2026-09-05",
   "name": "LudrixHub",
-  "changelog": "Atualizador com a aparência nova; botões de janela sem duplicar com a moldura do Windows; painéis e cards sem contornos na face Arquivo.",
+  "changelog": "Abas no estilo chip, cards sem contornos e centralizados, rolagem sem empurrar o conteúdo.",
   "patch_min": "4.0.19",
   "release": "full"
 }

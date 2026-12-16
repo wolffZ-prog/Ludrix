@@ -11,6 +11,7 @@ function settingsData(fresh) {
   }
   const tab = S.tab.settings || 'general';
   if (tab === 'tools' && !S._cache && !S._cacheReq) S._cacheReq = api.get('/api/cache').then(d => { S._cacheReq = null; S._cache = d || {}; settingsCacheFill(); }).catch(() => { S._cacheReq = null; });
+  if (tab === 'system' && !S.hw && !S._hwReq) S._hwReq = api.get('/api/hardware').then(d => { S._hwReq = null; S.hw = d || { error: 'sem resposta' }; if (S.view === 'settings' && (S.tab.settings || 'general') === 'system') { const el = $('#s-pc'); if (el) el.outerHTML = hwHtml(S.hw); else renderSettings(); } }).catch(() => { S._hwReq = null; });
   return { themes: S.themes || [], repos: S.repos || [], cache: S._cache || null, hw: S.hw || null };
 }
 function settingsCacheFill() {
@@ -27,22 +28,27 @@ async function renderSettings(fresh) {
   const c = S.config; const tab = S.tab.settings || 'general';
   const sw = (k, label, desc) => `<div class="frow"><div class="l"><b>${label}${restartTag(k)}</b><span>${desc}</span></div><button class="sw ${c[k] ? 'on' : ''}" onclick="setCfg({${k}:!S.config.${k}})"></button></div>`;
   const TABS = [
-    ['general', 'Geral', 'cog', ['idioma', 'janela_geral', 'notificacoes', 'teclado', 'orientacao']],
-    ['appearance', 'Aparência', 'image', ['tema', 'fundo', 'janela', 'navegacao', 'sofa', 'escala', 'efeitos']],
+    ['general', 'Geral', 'cog', ['idioma', 'perfis', 'janela_geral', 'notificacoes', 'teclado', 'orientacao']],
+    ['appearance', 'Aparência', 'image', ['tema', 'janela', 'navegacao', 'sofa', 'escala', 'efeitos']],
     ['library', 'Biblioteca', 'home', ['cartoes', 'capas', 'pastas']],
     ['play', 'Ao jogar', 'play', ['ao_abrir', 'discord', 'linux', 'saves', 'emuladores', 'controle', 'console']],
     ['store', 'Store e downloads', 'dl', ['fontes', 'store', 'instalacao', 'torrent']],
     ['tools', 'Ferramentas', 'wrench', ['verificar', 'importar', 'exportar', 'diagnostico', 'limpeza']],
-    ['system', 'Sistema', 'cpu', ['segundo_plano', 'atualizacoes', 'dados', 'perigo']],
-    ['about', 'Sobre', 'info', ['sobre']],
+    ['system', 'Sistema', 'cpu', ['pc', 'segundo_plano', 'atualizacoes', 'dados', 'perigo', 'sobre']],
   ];
   S._settingsTabs = TABS;
-  const TAB_MAP = { updates: 'system', downloads: 'store' }; if (TAB_MAP[S.tab.settings]) { S._settingsJump = S._settingsJump || (S.tab.settings === 'updates' ? 'Atualizações' : S.tab.settings === 'about' ? 'Sobre' : ''); S.tab.settings = TAB_MAP[S.tab.settings]; }
+  const TAB_MAP = { updates: 'system', about: 'system', downloads: 'store' }; if (TAB_MAP[S.tab.settings]) { S._settingsJump = S._settingsJump || (S.tab.settings === 'updates' ? 'Atualizações' : S.tab.settings === 'about' ? 'Sobre' : ''); S.tab.settings = TAB_MAP[S.tab.settings]; }
   const sec = (id, title, rows, o = {}) => { const main = rows.filter(Boolean).join(''), adv = (o.adv || []).filter(Boolean).join(''); if (!main && !adv) return ''; return `<div class="sec${o.cls ? ' ' + o.cls : ''}${!main ? ' advonly' : ''}" id="s-${id}" data-sec="${esc(title)}"><h3>${title}${o.help ? ' ' + help(o.help) : ''}</h3>${o.p ? `<p>${o.p}</p>` : ''}${main}${adv ? `<div class="adv">${adv}</div>` : ''}</div>`; };
+  const accents = ['#6b93d6', '#22c55e', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6', '#eab308', '#f97316', '#8b5cf6'];
   const SEC = {
     idioma: () => sec('idioma', 'Idioma', [`
     <div class="frow"><div class="l"><b>Idioma do launcher${restartTag('language')}</b><span>Idioma dos textos da interface: Português (Brasil) ou English.</span></div>
       <select class="mi" style="width:auto;min-width:200px" onchange="setCfg({language:this.value})">${[['pt-BR', 'Português (Brasil)'], ['en', 'English']].map(([v, l]) => `<option value="${v}" ${(c.language || 'pt-BR') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`]),
+    perfis: () => { const pr = PROF.list, cols = ['#5c6b82', '#c0392b', '#d68910', '#1e8449', '#1f618d', '#7d3c98', '#117a65', '#884ea0']; return sec('perfis', 'Perfis', [`
+    <p>Cada pessoa com seu tema, aparência e preferências. Jogos, capas, saves e downloads são os mesmos para todos. Sem senha.</p>
+    ${pr.map(p => `<div class="frow prow"><div class="l pl">${profAvatar(p)}<b>${esc(p.name)}${p.id === PROF.active ? ' <small class="muted">· ativo</small>' : ''}</b></div><div class="pcols">${cols.map(c => `<button class="${c === p.color ? 'on' : ''}" style="--pc:${c}" title="Cor" onclick="profColor(${jsq(p.id)},'${c}')"></button>`).join('')}</div>${p.id !== PROF.active ? `<button class="btn s xs" onclick="profSwitch(${jsq(p.id)})">Usar</button>` : ''}<button class="btn s xs" onclick="profRename(${jsq(p.id)})">Renomear</button><button class="btn s xs" onclick="profPhoto(${jsq(p.id)})" title="PNG de até 64×64">${p.avatar ? 'Trocar foto' : 'Foto…'}</button>${p.avatar ? `<button class="btn s xs" onclick="profPhoto(${jsq(p.id)},true)" title="Voltar às iniciais">${I.x}</button>` : ''}<button class="btn s xs" onclick="profRemove(${jsq(p.id)})">Apagar</button></div>`).join('')}
+    <div class="frow"><div class="l"><b>${pr.length ? 'Outro perfil' : 'Criar o primeiro perfil'}</b><span>${pr.length ? 'Até 8 perfis. O novo começa com as preferências atuais.' : 'O primeiro perfil herda tudo como está hoje. A troca fica no canto da barra lateral.'}</span></div><button class="btn s xs" onclick="profNew()">+ Novo perfil</button></div>
+    ${pr.length > 1 ? `<div class="frow"><div class="l"><b>Perguntar quem vai jogar ao abrir</b><span>Desligado, o Ludrix abre direto no último perfil usado; a troca continua pelo avatar.</span></div><button class="sw ${PROF.ask ? 'on' : ''}" onclick="profAsk(!PROF.ask)"></button></div>` : ''}`]); },
     janela_geral: () => sec('janela_geral', 'Abrir e fechar', [`
     <div class="frow"><div class="l"><b>Abrir com o ${OSN()}</b><span>Inicia junto com o sistema, recolhido na bandeja</span></div><button class="sw ${c.autostart ? 'on' : ''}" onclick="setAutostart(!S.config.autostart)"></button></div>
     ${c.os === 'windows' ? `<div class="frow"><div class="l"><b>Atalho no Menu Iniciar</b><span>Registra o LudrixHub no Windows: nome e ícone certos na barra de tarefas e nas notificações. Só na sua conta</span></div><button class="sw ${c.start_menu !== false ? 'on' : ''}" onclick="setStartMenu(${c.start_menu === false})"></button></div>` : ''}
@@ -64,19 +70,13 @@ async function renderSettings(fresh) {
     <div class="frow" style="border:0;padding-top:4px"><div class="l"><span>Clique num atalho para trocar. Ctrl+1…9 troca de aba e Esc fecha, fixos.</span></div>${Object.keys(custom).length ? `<button class="btn s sm" onclick="setCfg({keymap:{}})">Voltar tudo ao padrão</button>` : ''}</div>`]); },
     orientacao: () => sec('orientacao', 'Orientação', [`
     <div class="frow"><div class="l"><b>Tour de boas-vindas</b><span>As telas da primeira abertura</span></div><button class="btn s sm" onclick="welcomeTour()">Ver de novo</button></div>`]),
-    fundo: () => sec('fundo', 'Fundo', [`
-    <div class="frow"><div class="l"><b>Fundo do Ludrix</b><span>Fica atrás de tudo e aparece através dos painéis. Fosco é liso, com um grão bem leve; os borrados ficam em tons sóbrios, e os que se movem mudam devagar</span></div>${cfgSel('app_bg', [['fosco', 'Fosco (liso)'], ['tema', 'Do tema'], ['aurora', 'Aurora (em movimento)'], ['malha', 'Malha (parado)'], ['brilho', 'Brilho (suave)']], c.app_bg || 'fosco')}</div>
-    <div class="frow"><div class="l"><b>Intensidade do fundo</b><span>Quanto o fundo aparece. Baixo = quase só a cor do tema</span></div><label class="zoom"><input type="range" min="10" max="100" step="5" value="${Math.max(10, Math.min(100, Number(c.app_bg_intensity ?? 60)))}" oninput="this.nextElementSibling.textContent=this.value+' %'" onchange="setCfg({app_bg_intensity:+this.value})"><span class="mut" style="min-width:42px;text-align:right">${Math.max(10, Math.min(100, Number(c.app_bg_intensity ?? 60)))} %</span></label></div>
-    ${sw('cover_as_bg', 'Usar capas grandes dos jogos de fundo', 'Com a opção ligada, um clique numa capa na Biblioteca põe essa capa como fundo do Ludrix, borrada. Clique em outra capa para trocar')}
-    `]),
-    tema: () => themesHtml(c),    tema: () => themesHtml(c),
+    tema: () => themesHtml(c),
     janela: () => sec('janela', 'Janela', [`
     ${S.config.os === 'windows' ? sw('frameless', 'Janela sem moldura do Windows', 'A barra de título segue o tema, com os botões de minimizar, maximizar e fechar desenhados pelo launcher. Vale após reabrir.') : ''}
     <div class="frow"><div class="l"><b>Relógio na barra de status</b><span>Útil com a janela sem moldura ou em tela cheia, quando a barra do Windows some</span></div>${cfgSel('clock', [['off', 'Desligado'], ['time', 'Hora'], ['datetime', 'Dia e hora']], c.clock || 'off')}</div>
     `], { adv: [`
 `] }),
     navegacao: () => sec('navegacao', 'Navegação', [`
-    <div class="frow"><div class="l"><b>Estilo da barra lateral</b><span>Clássica: ícones com nomes, como sempre foi. Flutuante: só ícones, centrados sob a marca, num cartão próprio que anima ao passar o mouse e não encosta no conteúdo. Vale no layout lateral</span></div>${cfgSel('nav_style', [['classic', 'Clássica'], ['float', 'Flutuante']], c.nav_style === 'float' ? 'float' : 'classic')}</div>
         <div class="frow" style="align-items:flex-start;flex-direction:column;gap:8px"><div class="l"><b>Abas</b><span>Arraste para mudar a ordem e desligue o que você não usa. O que estiver desligado continua acessível pela busca e pelo menu do logo.</span></div>
     <div class="navedit" id="navEdit">${navOrder().map(v => { const it = NAV_ITEMS.find(x => x[0] === v), hid = (c.nav_hidden || []).includes(v), svg = ($('#rail .rb[data-view="' + v + '"] svg') || {}).outerHTML || ''; return `<div class="nrow${hid ? ' off' : ''}" draggable="true" data-v="${v}" ondragstart="navDrag(event)" ondragover="navOver(event)" ondragleave="this.classList.remove('dt','db')" ondrop="navDrop(event)"><i class="grip">${I.dots}</i><span class="ic">${svg}</span><b>${esc(it[1])}</b>${v === 'home' ? '<small>sempre visível</small>' : `<button class="sw ${hid ? '' : 'on'}" onclick="navToggle(${jsq(v)})"></button>`}</div>`; }).join('')}</div>
     ${(c.nav_order || []).length || (c.nav_hidden || []).length ? `<button class="btn s xs" style="margin-top:10px" onclick="setCfg({nav_order:[],nav_hidden:[]})">Restaurar padrão</button>` : ''}</div>`]),
@@ -90,7 +90,7 @@ async function renderSettings(fresh) {
     `], { p: 'Ajusta o tamanho de textos, botões e capas para qualquer tela, de um notebook 1366×768 a uma TV 4K. <b>Auto</b> acompanha o tamanho da janela.' }),
     efeitos: () => sec('efeitos', 'Efeitos', [`
     ${sw('fx_scanlines', 'Linhas de varredura', 'Textura de monitor antigo por cima da tela. É só visual: não atrapalha cliques nem leitura')}
-    <div class="frow"><div class="l"><b>Animações</b><span>Transições entre telas, painéis e botões. Completas: todas. Leves: só as essenciais. Desligadas: nada se move. "Reduzir movimento" também desliga tudo</span></div>${cfgSel('animations', [['full', 'Completas'], ['light', 'Leves'], ['off', 'Desligadas']], c.animations || 'light')}</div>
+    <div class="frow"><div class="l"><b>Animações</b><span>Transições entre telas, painéis e botões. Completas: todas. Leves: só as essenciais. Desligadas: nada se move. "Reduzir movimento" no Estúdio também desliga tudo</span></div>${cfgSel('animations', [['full', 'Completas'], ['light', 'Leves'], ['off', 'Desligadas']], c.animations || 'light')}</div>
     <div class="frow"><div class="l"><b>Velocidade das animações</b><span>Lenta deixa as transições mais longas, rápida deixa mais curtas. Não tem efeito quando as animações estão desligadas</span></div>${cfgSel('anim_speed', [['lenta', 'Lenta'], ['normal', 'Normal'], ['rapida', 'Rápida']], c.anim_speed || 'normal')}</div>
     ${sw('anim_cascade', 'Cascata nos cartões', 'Os primeiros cartões da biblioteca entram um depois do outro. Precisa de animações completas')}
     ${sw('anim_press', 'Feedback de clique', 'Botões e cartões diminuem um pouco ao clicar')}
@@ -107,6 +107,8 @@ async function renderSettings(fresh) {
     ${c.accent_from_cover ? `<div class="frow"><div class="l"><b>Intensidade da cor da capa</b><span>0% mantém a cor base do tema; 100% usa toda a cor dominante da capa.</span></div><label class="zoom"><input type="range" min="0" max="100" step="5" value="${Math.max(0,Math.min(100,Number(c.cover_accent_intensity ?? 100)))}" oninput="S.config.cover_accent_intensity=+this.value;applyAccent();this.nextElementSibling.textContent=this.value+'%'" onchange="setCfg({cover_accent_intensity:+this.value})"><span class="mut" style="min-width:42px;text-align:right">${Math.max(0,Math.min(100,Number(c.cover_accent_intensity ?? 100)))}%</span></label></div>` : ''}
     ${c.accent_from_cover ? sw('cover_accent_contrast', 'Corrigir contraste da cor da capa', 'Ajusta a cor dinâmica para manter o destaque visível e o texto dos controles legível') : ''}
     ${sw('reduce_motion', 'Reduzir movimento', 'Corta transições e animações de uma vez, independente da configuração de animações do sistema')}
+    <div class="frow"><div class="l"><b>Fundo do Ludrix</b><span>Imagem de fundo do Face Arquivo. O quente é o padrão.</span></div><select class="sel" onchange="setCfg({arq_bg:this.value})">${[['quente','Quente'],['grafite','Grafite azul'],['musgo','Musgo'],['ardosia','Ardósia']].map(([v,l]) => `<option value="${v}" ${(S.config.arq_bg || 'quente') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    ${sw('nav_collapse', 'Menu recolhível', 'No layout com menu à esquerda, o menu mostra só os ícones e expande ao passar o mouse. A biblioteca se ajusta à largura.')}
     ${sw('high_contrast', 'Alto contraste', 'Bordas e textos mais fortes, sem transparência nem desfoque, foco bem marcado. Liga sozinho quando o Windows está em modo de alto contraste')}`]),
     cartoes: () => sec('cartoes', 'Cartões e listas', [`
     <div class="frow"><div class="l"><b>Biblioteca e Store</b><span>Com painel, clicar numa capa abre o jogo ao lado; grade mostra só as capas; lista mostra uma linha por jogo com ano, gênero, tamanho e tempo jogado</span></div>${cfgSel('view_mode', [['mural', 'Capas com painel lateral'], ['grid', 'Grade de capas'], ['list', 'Lista']], c.view_mode || 'mural')}</div>
@@ -160,7 +162,6 @@ async function renderSettings(fresh) {
     <div class="frow"><div class="l"><b>Tela cheia da janela</b><span>F11 alterna a tela cheia desta janela, sem sair dela</span></div><button class="btn s sm" onclick="toggleFullscreen()">${FS.on ? 'Sair da tela cheia' : 'Tela cheia agora'}</button></div>
     <button class="btn p sm" onclick="openConsole()">${I.gamepad} Abrir o Modo Console</button>`], { p: 'Um programa à parte, pensado para a TV: ocupa o monitor inteiro, mostra só os jogos instalados numa esteira de capas e tem temas próprios. Funciona com controle, teclado ou mouse. Ao abrir, esta janela fecha; lá dentro, "Voltar para a janela" reabre o Ludrix normal.' }),
     fontes: () => sec('fontes', 'Fontes de jogos', [`
-    ${sw('allow_lan_http', 'Repositórios na rede local', 'Deixa o Ludrix baixar de um NAS ou servidor da sua rede (endereços 192.168.x.x, 10.x e similares). Desligado, ele bloqueia esses endereços por segurança')}
     <button class="btn s sm" onclick="S.tab.store='sources';setView('store')">Abrir Store → Fontes</button>`], { p: `${repos.length} fontes configuradas (${repos.filter(r => r.enabled).length} ativas). Adicionar, ativar e remover fica na <b>Store → Fontes</b>.` }),
     store: () => sec('store', 'Store', [`
     ${sw('hero_enabled', 'Destaque rotativo na Store', 'O banner com um jogo em destaque no topo da Store')}
@@ -184,7 +185,6 @@ async function renderSettings(fresh) {
     verificar: () => sec('verificar', 'Verificar jogos', [`
     <div class="frow"><div class="l"><b>Procurar jogos que sumiram</b><span>Confere se a pasta, o executável ou a ROM de cada jogo ainda existem. Para os que mudaram de lugar, dá para apontar a pasta nova sem perder capa, tempo jogado e saves${S.config.last_lib_check ? ` · última verificação ${ago(S.config.last_lib_check)}` : ''}</span></div><button class="btn s sm" onclick="libraryCheck()">${I.search} Verificar</button></div>
     <div class="frow"><div class="l"><b>Jogos duplicados</b><span>Procura entradas com o mesmo nome ou o mesmo executável, comum depois de importar de dois lugares. A remoção não apaga arquivos do disco</span></div><button class="btn s sm" onclick="libraryDupes()">${I.search} Procurar</button></div>
-    <div class="frow"><div class="l"><b>Arquivos do launcher</b><span>${integrityLine(c.integrity)}</span></div><button class="btn s sm" onclick="integrityCheck()">${I.check} Verificar arquivos</button></div>
     <div class="frow"><div class="l"><b>Avisar ao abrir</b><span>Mostra um aviso ao iniciar quando algum jogo da biblioteca está com arquivo não encontrado</span></div><button class="sw ${S.config.warn_missing !== false ? 'on' : ''}" onclick="setCfg({warn_missing:!(S.config.warn_missing!==false)})"></button></div>`]),
     importar: () => sec('importar', 'Importar de outro launcher', [`
     <button class="btn p sm" onclick="importWizard()">${I.import} Importar biblioteca…</button>`], { p: 'Traz sua biblioteca do Playnite (pasta ou backup .zip), Heroic, Steam, Epic, GOG Galaxy, RetroBat / EmulationStation, LaunchBox, Pegasus ou atalhos da área de trabalho. Você confere a lista antes de adicionar.' }),
@@ -192,7 +192,7 @@ async function renderSettings(fresh) {
     <button class="btn s sm" onclick="exportLibrary()">${I.doc} Exportar agora</button>
     <div class="frow"><div class="l"><b>Enviar para a Steam</b><span>Cria os atalhos "não-Steam" com capa; os jogos aparecem na Steam e no Big Picture. A Steam precisa estar fechada. Rodar de novo atualiza os atalhos do Ludrix e não mexe nos outros</span></div><button class="btn s sm" onclick="exportSteam()">${I.ext} Enviar…</button></div>`], { p: 'Gera uma pasta em <span class="code">downloads\\</span> com a lista de jogos, metadados e capas em quatro formatos: pacote para o Playnite (<span class="code">playnite\\LudrixImport.pext</span>: dois cliques nele, depois menu Extensões › Ludrix › Importar), JSON completo do Ludrix, planilha CSV (Excel) e o <span class="code">library.json</span> de jogos avulsos do Heroic Games Launcher.', help: 'Para voltar a biblioteca inteira num Ludrix novo, use Sistema › Backup › "Fazer backup" (zip com tudo). "Exportar biblioteca" serve para levar os jogos a outro programa: o pacote do Playnite leva nome, capa, pasta, executável, tempo jogado, favoritos, gênero, ano e desenvolvedora; jogos já importados são atualizados, não duplicados. ROMs entram com o arquivo preenchido e o emulador é escolhido no Playnite. Playnite 11 em diante não aceita o pacote (sem PowerShell): aí vale o CSV.' }),
     dados: () => sec('dados', 'Backup', [`
-    <div class="frow"><div class="l"><b>Fazer backup agora</b><span>Um zip com tudo que é seu: ajustes, biblioteca (tempo jogado, favoritos, anotações), fontes, capas, temas e cópias de saves — sem os jogos. Você escolhe a pasta: pendrive, outro disco ou pasta sincronizada${c.backup_manual_at ? ' · último ' + ago(c.backup_manual_at) : ''}</span></div><button class="btn p sm" onclick="dataExport(this)">${I.dl} Fazer backup…</button></div>
+    <div class="frow"><div class="l"><b>Fazer backup agora</b><span>Um zip com tudo que é seu: ajustes, biblioteca (tempo jogado, favoritos, anotações), fontes, capas, temas, perfis e cópias de saves — sem os jogos. Você escolhe a pasta: pendrive, outro disco ou pasta sincronizada${c.backup_manual_at ? ' · último ' + ago(c.backup_manual_at) : ''}</span></div><button class="btn p sm" onclick="dataExport(this)">${I.dl} Fazer backup…</button></div>
     <div class="frow"><div class="l"><b>Restaurar um backup</b><span>Aponte um zip feito aqui (de qualquer versão). O conteúdo é listado antes de aplicar e o Ludrix reabre em seguida</span></div><button class="btn s sm" onclick="dataImport()">${I.folder} Restaurar…</button></div>
     <div class="frow"><div class="l"><b>Pasta dos backups</b><span>Onde o automático grava e o manual sugere.<br><code>${esc(c.backup_dir || c.auto_backup_dir || DL() + SEP() + 'backups' + SEP() + 'auto')}</code>${c.backup_dir || c.auto_backup_dir ? '' : '<br>Para sobreviver a um disco morto, aponte outro disco ou uma pasta sincronizada (OneDrive, Drive)'}</span></div><div class="ta"><button class="btn s sm" onclick="backupDir('pick')">${I.folder} Escolher…</button>${c.backup_dir || c.auto_backup_dir ? `<button class="btn s sm" onclick="backupDir('reset')">Padrão</button>` : ''}</div></div>
     ${sw('auto_backup', 'Backup automático semanal', `Uma vez por semana, ao abrir, grava um zip na pasta acima e guarda os 4 últimos. Os feitos à mão nunca são apagados${c.auto_backup_at ? ' · último ' + ago(c.auto_backup_at) : ''}`)}
@@ -205,6 +205,7 @@ async function renderSettings(fresh) {
     <div class="frow" style="margin-top:10px"><div class="l"><b>Imagens órfãs</b><span>Capas e miniaturas de jogos que não estão mais em nenhuma fonte nem na biblioteca (com mais de 30 dias). O Ludrix faz essa limpeza sozinho uma vez por semana</span></div><button class="btn s sm" onclick="imgGc(this)">${I.trash} Conferir</button></div>
     <div class="frow"><div class="l"><b>Restos de atualizações</b><span>Pacotes já aplicados, cópias temporárias do runtime, arquivos .old e caches vencidos. Roda sozinho depois de cada atualização; jogos, saves e capas nunca entram</span></div><button class="btn s sm" onclick="sweepCheck(this)">${I.trash} Conferir</button></div>
     <div style="margin-top:12px;display:flex;gap:8px"><button class="btn d sm" onclick="clearCache()">${I.trash} Limpar selecionados</button><button class="btn s sm" onclick="openPath(${jsq(c.root)})">${I.folder} Abrir pasta do app</button></div>`], { cls: 'wide', help: 'Tudo o que o launcher guarda aqui (capas, listas, informações) serve apenas para abrir mais rápido. Pode apagar sem receio: é baixado de novo quando necessário. Seus jogos e configurações não são afetados.', p: 'Tudo o que o launcher cria fica dentro da própria pasta. Selecione o que apagar:' }),
+    pc: () => hwHtml(hw),
     segundo_plano: () => sec('segundo_plano', 'Em segundo plano', [`
     ${sw('bg_warmup', 'Completar capas e informações ao abrir', 'Ao abrir, busca em lote as capas e descrições que faltam na biblioteca e no início da Store. Desligado, cada jogo é buscado apenas quando aparece na tela')}`], { help: 'Tudo aqui vem desligado. Sem nada ligado, o Ludrix parado não faz nada: nenhuma busca, nenhum acesso à internet, nenhuma tarefa em execução. Ele só responde ao que você pede.' }),
     atualizacoes: () => updatesHtml(),
@@ -212,14 +213,15 @@ async function renderSettings(fresh) {
     <p>Resetar o launcher apaga <b>tudo</b> que ele criou — jogos baixados, ROMs, emuladores, fontes, temas, configurações — e reabre como se fosse a primeira vez. Não tem volta.</p>
     <button class="btn d sm" onclick="factoryReset()">${I.trash} Resetar o Ludrix de fábrica…</button>`], { cls: 'danger', help: 'Volta o Ludrix ao estado de primeira execução. Apaga permanentemente: configurações, biblioteca, fontes, caches, metadados, temas importados, downloads e as pastas games/ e emulation/ (jogos baixados e ROMs). O que estiver fora da pasta do Ludrix não é tocado.' }),
     sobre: () => `
-  <div class="sec about" id="s-sobre" data-sec="Sobre"><div class="abt"><div class="abtlogo">${logoSvg()}</div><div><h3>Ludrix</h3><p>Um lugar só para os seus jogos: os de PC, os emulados, os atalhos e os Flash, com capa, tempo jogado e favoritos. Portátil: a pasta inteira vai com você.</p></div></div>
-    <div class="kv" style="margin-top:18px"><b>Versão</b><span>${esc(c.version || '')}${c.version_date ? ` · ${esc(c.version_date)}` : ''}</span><b>Novidades</b><span>${c.version_changelog ? `<a href="#" onclick="whatsNew();return false">Ver o que mudou nesta versão</a>` : 'Sem notas para esta versão'}</span><b>Repositório</b><span><a href="#" onclick="api.post('/api/open_url',{url:'https://github.com/wolffZ-prog/Ludrix'});return false">github.com/wolffZ-prog/Ludrix</a></span><b>Licença</b><span>MIT</span><b>Autor</b><span>WOLFFZ</span><b>Pasta</b><span>${esc(c.root)}</span><b>Motor da janela</b><span>${esc(c.engine || '')}</span></div>
+  <div class="sec about" id="s-sobre" data-sec="Sobre"><div class="abt"><div class="abtlogo">${logoSvg()}</div><div><h3>LudrixHub</h3><p>Criado e idealizado por <b>WOLFFZ</b></p></div></div>
+    <p>Um lugar só para os seus jogos: os de PC, os emulados, os atalhos e os Flash, com capa, tempo jogado e favoritos. Portátil — a pasta inteira vai com você.</p>
+    <p>O launcher não hospeda nem distribui jogos. Ele organiza o que você tem e lê as fontes que você adiciona.</p>
+    <div class="kv" style="margin-top:14px"><b>Versão</b><span>${esc(c.version || '')}${c.version_date ? ` <small style="color:var(--muted)">(${esc(c.version_date)})</small>` : ''} ${c.version_changelog ? `<a href="#" onclick="whatsNew();return false" style="color:var(--accent2);margin-left:8px">novidades</a>` : ''}</span><b>Pasta</b><span>${esc(c.root)}</span><b>Motor da janela</b><span>${esc(c.engine || '')}</span></div>
+    <div class="frow" style="margin-top:12px"><div class="l"><b>Arquivos do launcher</b><span>${integrityLine(c.integrity)}</span></div><div class="ta"><button class="btn s sm" onclick="integrityCheck()">${I.check} Verificar arquivos</button></div></div>
+    <p class="mut" style="margin-top:12px;font-size:11.5px">Ícones: Tabler, Phosphor e Pixelarticons (licença MIT). Fontes: Outfit e Manrope (SIL Open Font License).</p>
   </div>`,
   };
-  const APP_SUBS = [['visual', 'Visual'], ['temas', 'Temas']];
-  const appSub = S.tab.settingsSub === 'temas' ? 'temas' : 'visual';
-  const subBar = `<div class="subtabs" role="tablist" aria-label="Subseções de Aparência">${APP_SUBS.map(([id, n]) => `<button class="${appSub === id ? 'on' : ''}" role="tab" aria-selected="${appSub === id}" onclick="settingsSub('${id}')">${n}</button>`).join('')}</div>`;
-  const buildBody = tab => tab === 'custom' ? customHtml(S.custom || {}) : tab === 'appearance' ? subBar + (appSub === 'temas' ? ['tema'] : ((TABS.find(t => t[0] === 'appearance') || [])[3] || []).filter(id => id !== 'tema')).map(id => SEC[id] ? SEC[id]() : '').join('') : ((TABS.find(t => t[0] === tab) || TABS[0])[3] || []).map(id => SEC[id] ? SEC[id]() : '').join('');
+  const buildBody = tab => tab === 'custom' ? customHtml(S.custom || {}) : ((TABS.find(t => t[0] === tab) || TABS[0])[3] || []).map(id => SEC[id] ? SEC[id]() : '').join('');
   S._settingsBody = buildBody;
   const body = buildBody(tab);
   const tabBtn = ([id, n, ic]) => `<button class="${tab === id ? 'on' : ''}" data-tab="${id}" onclick="settingsTab('${id}')">${I[ic] || ''}<span>${n}</span></button>`;
@@ -237,7 +239,7 @@ async function renderSettings(fresh) {
     return;
   }
   S._setBodyHtml = body;
-  $('#view').innerHTML = `<div class="h1 seth"><button class="setback" onclick="settingsBack()" title="Voltar (Esc)" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><h2>Configurações</h2><span title="${esc(c.root)}">${esc(c.root)}</span></div>
+  $('#view').innerHTML = `<div class="h1 seth"><button class="setback" onclick="settingsBack()" title="Voltar (Esc)" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><h2>Ajustes</h2><span title="${esc(c.root)}">${esc(c.root)}</span></div>
     ${restartBanner()}<div class="setwrap">${asideHtml}
     <div class="settings" id="setBody" data-tab="${tab}">${body}</div></div>`;
   settingsToc();
@@ -257,7 +259,7 @@ function toggleAdv() {
 }
 const TAB_KEYS = {
   general: ['start_menu', 'file_assoc', 'win_notify', 'tray_enabled', 'tray_sleep', 'close_action', 'hotkey_enabled', 'popups', 'notify_sound', 'ui_sounds', 'ui_sounds_level', 'keymap'],
-  appearance: ['app_bg', 'app_bg_intensity', 'cover_as_bg', 'nav_style', 'fx_scanlines', 'fx_grain', 'card_radius', 'focus_ring', 'accent_from_cover', 'cover_accent_intensity', 'cover_accent_contrast', 'sofa_zoom', 'app_zoom', 'theme', 'theme_mode', 'face', 'accent', 'glass_alpha', 'theme_schedule', 'theme_light_from', 'theme_light_to', 'frameless', 'status_position', 'clock', 'layout', 'nav', 'nav_hidden', 'nav_order', 'rail_icons', 'ui_scale', 'card_size', 'density', 'acrylic', 'animations', 'glass', 'reduce_motion', 'parallax', 'high_contrast'], 
+  appearance: ['appearance_preset', 'nav_collapse', 'fx_scanlines', 'fx_grain', 'card_radius', 'focus_ring', 'accent_from_cover', 'cover_accent_intensity', 'cover_accent_contrast', 'sofa_zoom', 'app_zoom', 'theme', 'theme_mode', 'face', 'accent', 'glass_alpha', 'theme_schedule', 'theme_light_from', 'theme_light_to', 'frameless', 'status_position', 'clock', 'layout', 'nav', 'nav_hidden', 'nav_order', 'rail_icons', 'ui_scale', 'card_size', 'density', 'acrylic', 'animations', 'glass', 'reduce_motion', 'parallax', 'high_contrast'], 
   library: ['home_spot', 'fav_first', 'game_backdrop', 'backdrop_blur', 'backdrop_dim', 'cover_slideshow', 'cover_slideshow_secs', 'view_mode', 'group_by', 'card_ribbons', 'card_origin', 'card_playtime', 'detail_art', 'auto_metadata', 'web_covers', 'auto_rename', 'watch_dirs', 'auto_scan_dirs'],
   play: ['discord_enabled', 'after_launch', 'launch_splash', 'pause_downloads_playing', 'nav_hide_playing', 'crash_watch', 'crash_mute', 'save_auto_backup', 'emu_no_ask', 'gamepad_enabled', 'gamepad_speed'],
   store: ['hero_enabled', 'store_hide_installed', 'store_auto_refresh', 'store_notify_new', 'taskbar_progress', 'keep_archive', 'concurrent_downloads', 'dl_max_down', 'dl_schedule', 'dl_from', 'dl_to', 'shortcut_ask', 'repack_auto_open', 'torrent_max_down', 'torrent_max_up', 'torrent_seed_after'],
@@ -385,7 +387,7 @@ function themeEdit(id) {
     const sc = document.getElementById('tvScheme'); if (sc) data.scheme = sc.value;
     const r = await api.post('/api/theme/save', data); if (r.error) return toast('err', 'Não foi possível concluir', r.error);
     S.themes = await api.get('/api/themes/full'); if (S.config.theme === id) reloadTheme(); renderSettings(true);
-    toast('ok', 'Tema salvo', name);
+    appearanceStudioThemesChanged(); toast('ok', 'Tema salvo', name);
   } });
 }
 async function themeImport() {
@@ -397,10 +399,10 @@ function themeDeleteAll() {
   modal({ title: `Apagar os ${ids.length} temas importados?`, text: 'As pastas deles em themes serão removidas. Os temas Escuro e Claro continuam. É possível importar de novo depois.', ok: 'Apagar todos', danger: true, onOk: async () => {
     for (const id of ids) await api.post('/api/theme/delete', { id });
     S.config = await api.get('/api/config');
-    S.themes = await api.get('/api/themes/full'); reloadTheme(true); renderSettings(true); toast('ok', 'Temas apagados', pl(ids.length, 'tema', 'temas'));
+    S.themes = await api.get('/api/themes/full'); reloadTheme(true); renderSettings(true); appearanceStudioThemesChanged(ids); toast('ok', 'Temas apagados', pl(ids.length, 'tema', 'temas'));
   } });
 }
 function themeDelete(id, name) { modal({ title: `Apagar o estilo \"${name}\"?`, text: 'A pasta dele em themes será removida. É possível importar de novo depois.', ok: 'Apagar', danger: true, onOk: async () => {
   const r = await api.post('/api/theme/delete', { id }); if (r.error) return toast('err', 'Não foi possível concluir', r.error);
-  S.config = await api.get('/api/config'); S.themes = await api.get('/api/themes/full'); reloadTheme(true); renderSettings(true); toast('ok', 'Tema apagado', name);
+  S.config = await api.get('/api/config'); S.themes = await api.get('/api/themes/full'); reloadTheme(true); renderSettings(true); appearanceStudioThemesChanged([id]); toast('ok', 'Tema apagado', name);
 } }); }

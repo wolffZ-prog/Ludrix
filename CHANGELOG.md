@@ -1,99 +1,24 @@
 # Changelog
 
-## 4.6.9 — 2026-12-15 (atualizador, botões de janela e contornos)
+## 4.7.0 — 2026-09-05 (abas em chip, cards sem contornos e rolagem discreta)
 
-- **Atualizador com a aparência nova.** Fonte Manrope embutida, botões em chip, sem caixas com borda, janela de 660×540. Os textos e o comportamento são os mesmos.
-- **Windows: botões de janela não se repetem.** Com a moldura nativa do Windows, a barra própria do Ludrix não aparece mais. Ela só aparece quando a janela está sem moldura.
-- **Face Arquivo sem contornos.** Painéis, cards, tiles de emuladores, caixas da Início, avisos, cabeçalhos de aba e o rodapé de Configurações não têm mais contorno. Chips, botões e campos mantêm a borda.
+- **Abas no estilo chip.** Abas, sub-abas e as abas de Configurações seguem o estilo dos filtros da Biblioteca. Só no Face Arquivo.
+- **Cards sem contornos.** Cards e painéis ficam transparentes, sem borda, em todas as abas do Face Arquivo.
+- **Cards centralizados.** A grade de cards fica centralizada na área da aba.
+- **Rolagem sem empurrar.** A barra de rolagem da aba fica sobreposta na margem direita e não reserva espaço, então o conteúdo não se desloca para a esquerda.
+- **Cabeçalho sem barra fixa.** O cabeçalho de cada aba rola junto com o conteúdo, sem faixa escura fixa no topo.
+- **Barra lateral só com ícones.** A barra fica estreita e mostra só os ícones. Ao passar o mouse, o nome da aba aparece ao lado com animação.
+- **Busca centralizada** no cabeçalho.
+- **Fundo escolhível.** Ajustes › Aparência › Fundo do Ludrix: Quente (padrão), Grafite azul, Musgo ou Ardósia. Só no Face Arquivo.
+- **Cards em vidro fosco.** Cards e painéis ficam com fundo translúcido e desfocado, para o texto ler sobre o fundo.
+- **Layout centralizado e alturas iguais.** Grades de cards centralizadas, botões e abas com 30 px, pílulas com 24 px, cabeçalhos alinhados.
+- **Navbar sem mudança.** A navbar continua como estava na 4.6.2.
 
-## 4.6.8 — 2026-12-15 (moldura nativa e correção de layout dos temas)
-
-- **Windows: moldura nativa como padrão.** A barra de título e os botões do sistema voltam a ser os do Windows. A barra própria do Ludrix continua disponível em Configurações. Quem já tinha a configuração salva é migrado para a moldura nativa.
-- **Ardósia, Névoa, Papel e Grafite corrigidos com a navbar no topo.** Esses temas não usam mais a moldura compartilhada, que quebrava o cabeçalho e a navbar. Agora têm cabeçalho próprio, com ©LUDRIX, título da página e botão claro/escuro.
-- **Configurações: abas em chips.** Menu principal e subseções seguem o estilo das abas da Biblioteca, sem bordas.
-- **Sobre separado.** Aba própria com versão, novidades, repositório, licença, autor e pasta. O ícone ficou maior. "Verificar arquivos" foi para Ferramentas › Verificar jogos.
-- **Seu PC em Início.** O perfil de hardware saiu de Sistema e aparece na tela Início.
-- **Central:** cards de Dependências, Minecraft e Espaço, com balões e filtros; o card Dependências não marca mais como instalado o que não foi verificado.
-- **Atalho "Selecionar todos"** renomeado; o texto não corta mais.
-- **Desenvolvimento:** `npm run test:unit` roda em paralelo (~32 s, antes ~80 s).
-
-## 4.6.7 — 2026-12-15 (fonte Manrope, cabeçalho e correção de layout)
-
-- **Tema novo: Papel.** Tinta e papel: tons quentes e fosco, linhas finas e cantos discretos, sem brilho, vidro nem cor forte; destaque de ocre. Escuro e claro (o claro não é branco puro). Aparece na galeria de Configurações › Aparência › Temas.
-- **Descrições de Ardósia e Névoa** atualizadas (já não citam Outfit nem Rubik).
-- **Fonte nova em todo o Ludrix: Manrope.** Substitui Hanken Grotesk, Outfit, Rubik e Inter nos temas e no texto padrão. O corpo do texto usa peso 500, para leitura mais firme e sem parecer antiga.
-- **Texto volta ao tamanho anterior (13 px).** O aumento global para 14 px da 4.6.6 empurrava títulos, abas e cards em algumas janelas. Fica para um ajuste de tamanho específico, testado.
-- **Animações do Padrão iguais ao Grafite.** O Padrão não desliga mais as animações quando o Windows pede movimento reduzido. Continuam ligadas por padrão, e "Reduzir movimento" em Configurações › Aparência desliga tudo nos dois temas.
-- **Botão claro/escuro no cabeçalho.** Ícone de sol ou lua que alterna o modo do tema atual.
-- **Fundo Fosco (novo padrão).** Fundo liso, com grão leve, sem manchas coloridas. Quem tinha o fundo "Do tema" passa para o Fosco; dá para voltar em Configurações › Aparência › Fundo.
-- **Chip ativo no claro do Padrão:** texto escuro sobre superfície clara.
-- **Créditos corrigidos.** O "Sobre" cita a Manrope, que agora está no app.
-- **Fontes removidas do pacote:** Outfit, Inter e Hanken. Rubik fica só para o modo console.
-- **Desenvolvimento mais rápido:** compilação TypeScript incremental (recompilação sem mudanças: ~3,5 s, antes ~7 s). Testes unitários rodam em paralelo e o teste de sessões foi dividido em três arquivos: `npm run test:unit` caiu de ~80 s para ~32 s.
-
-## 4.6.6 — 2026-12-15 (animações do Padrão, interface e desempenho)
-
-- **Animações do tema Padrão iguais às do Grafite.** O Padrão desligava tudo quando o sistema operacional pedia movimento reduzido (animações do Windows desligadas), e o Grafite não. Agora os dois seguem a mesma regra: só a opção do Ludrix decide. Continuam ligadas por padrão, e "Reduzir movimento" em Configurações › Aparência desliga tudo nos dois temas.
-- **Fonte nova.** Texto padrão em Hanken Grotesk (no Padrão e no Grafite). Os títulos continuam em Outfit; a Névoa mantém Rubik.
-- **Texto um pouco maior.** Corpo do texto de 13 para 14 px, com entrelinha de 1,5.
-- **Botão claro/escuro no cabeçalho.** Um ícone de sol ou lua alterna o modo claro e escuro do tema atual. Usa o mesmo ajuste de Configurações › Aparência › Temas.
-- **Fundo Fosco (novo padrão).** Fundo liso, com um grão bem leve, sem manchas coloridas. Quem tinha o fundo "Do tema" passa para o Fosco nesta versão; o fundo pode ser trocado em Configurações › Aparência › Fundo.
-- **Ajuste no claro do Padrão.** O chip de filtro ativo ficou com texto escuro sobre superfície clara (antes saía branco sobre cinza).
-- **Desempenho do desenvolvimento.** A compilação TypeScript agora é incremental (`tsconfig.json`): uma recompilação sem mudanças levou cerca de 2,4 s, contra cerca de 7 s antes.
-- **Datas.** 4.6.5 e 4.6.6 com a data correta, 2026-12-15.
-
-## 4.6.5 — 2026-12-15 (Esquadro, detalhes, navegação e Configurações)
-
-- **Detalhes sem salto.** Abrir os detalhes com a biblioteca rolada não move mais a página: a rolagem fica onde estava até o painel fechar, e o painel acompanha a rolagem. Os botões Pasta, Saves, Mods, Capa e Editar ganharam folga, e as estatísticas (Tempo, Última vez, Sessões) cabem inteiras.
-- **Navbar flutuante (opcional).** Em Configurações › Aparência › Visual, "Estilo da barra lateral": **Clássica** (a de sempre, padrão) ou **Flutuante**. A flutuante mostra só ícones, centrados sob a marca, num cartão próprio que anima ao passar o mouse. Ela tem coluna reservada e não cobre o conteúdo. As plataformas aparecem como ícones num cartão próprio, e o menu rola quando há muitas. A busca fica no cabeçalho, como nos outros estilos.
-- **Estúdio de Aparência removido por completo.** Saíram a tela, as regras, os presets de aparência, os testes, os atalhos e as capturas de documentação.
-- **Aparência com sub-abas.** Configurações › Aparência tem **Visual** (janela, navegação, modo sofá, escala, efeitos) e **Temas**: galeria de estilos com prévia, Claro ou escuro, e temas importados (importar, editar, exportar, apagar).
-- **Ajustes virou Configurações.** Nome novo em todos os textos, menus e na busca. Todas as abas e opções foram conferidas contra o restante do Ludrix.
-- **Repositórios na rede local.** A opção que existia só no servidor (`allow_lan_http`) agora aparece em Configurações › Fontes de jogos.
-- **Limpeza.** Removidas as opções que não faziam nada (`text_size` e o preset de aparência antigo).
-
-### Rodada 10: navbar horizontal, temas, fundo e Início
-- Navbar flutuante agora é horizontal, menor e centralizada: uma barra só com ícones, numa linha própria acima da tela (não fica na frente de nada). Busca continua no cabeçalho; plataformas seguem em ícones.
-- Temas: removidos Azulejo, Carimbo, Caderno, Cassete, Pixel e Planetário. Ficam Padrão e Grafite, e entram dois temas novos, sóbrios: Ardósia (fonte Outfit, cinza-azulado fosco) e Névoa (fonte Rubik, cinza frio quase neutro).
-- Configurações › Aparência › Fundo: fundo do Ludrix em Do tema, Aurora (em movimento), Malha (parado) ou Brilho (suave), todos borrados, com intensidade ajustável.
-- "Usar capas grandes dos jogos de fundo" (Configurações › Aparência › Fundo): com a opção ligada, um clique numa capa na Biblioteca põe essa capa como fundo do Ludrix, borrada.
-- Nova tela Início: resumo da biblioteca (instalados, tempo jogado, plataformas), "Continuar jogando" com botão Jogar, atalhos para cada tela e pasta de jogos, jogados recentemente, mais jogados e dicas.
-
-### Esquadro da biblioteca (rodada 7)
-
-- **Esquadro (Padrão).** Sidebar e painel começam na mesma linha (y do primeiro item = topo do painel) e terminam na mesma linha que o bloco de Ajuda. A busca e os chips ficam alinhados à borda direita do painel, e a marca alinhada ao texto da sidebar.
-- **Chips de categoria na linha da busca.** O seletor "Todas as categorias" saiu do topo da janela e fica dentro do cabeçalho, logo abaixo da busca.
-- **Títulos com respiro.** Os nomes dos jogos ficaram 14 px abaixo da capa, em vez de encostar nela. As legendas mantêm altura fixa de duas linhas.
-- **Faixa Continuar e grade no mesmo eixo.** Título, faixa e grade começam e terminam nas mesmas bordas do painel.
-
-## 4.6.4 — 2026-12-15 (Biblioteca em esquadro)
-
-- **Biblioteca alinhada e em esquadro (Padrão).** A barra de abas deixou de ser fixa e voltou ao painel, alinhada à grade (sem faixa clara em Ajustes). Cartões maiores (7 colunas), capa 2:3 e legenda de altura fixa. A marca "©LUDRIX" agora usa Inter pesada. A lista termina com "N jogos · fim da lista", para não parecer sem fim. Itens da lateral sem cantos arredondados.
-- **Abas sem fixo.** O cabeçalho das abas deixou de ser fixo ao rolar: volta ao painel e segue a grade. A faixa clara de Ajustes saiu junto.
-- **Fim da lista.** Quando a biblioteca termina, aparece "N jogos · fim da lista" no lugar de "mostrando x de y".
-
-## 4.6.3 — 2026-12-09 (Personalização na tela e correções)
-
-- **Menu lateral fixo de novo.** O menu recolhível saiu por completo: ele virava só ícones, expandia no mouse e reajustava a biblioteca a cada passagem, o que travava. Não há mais a opção. Quem estava com o menu recolhido volta ao menu aberto.
-- **Animações completas por padrão.** O padrão passa de Leves para Completas (migração única; uma escolha feita depois fica como está). Os cartões sobem e ampliam a capa no hover, os ícones da navegação e os botões respondem ao mouse, e a entrada das telas dura um pouco mais. Só usam transform e opacity; "Desligadas" e "Reduzir movimento" continuam valendo.
-- **Faixa "Continuar" sem estilo fora do Padrão.** O markup novo (`.strips.vrow`, cabeçalho `.rh`) não tinha regras no CSS base; em temas de cores e caras que não são Grafite as capas saíam em tamanho cheio, empilhadas. Agora o CSS base cobre esse markup.
-- **Hover dos cartões corrigido.** A cascata e a entrada das telas deixavam o último estado da animação preso, o que anulava a elevação no hover. Agora não.
-- **Pacotes de temas.** O pacote Remaster foi adaptado (assinatura removida, caras com nomes únicos, fundo branco puro corrigido) e saiu um pacote de 10 temas novos, em arquivos separados do programa.
-- **Personalização chega à tela.** As cores e o fundo de Ajustes › Personalizar eram salvos, mas a página nunca carregava o CSS personalizado. Agora carrega. Um teste ponta a ponta (`tools/e2e/personalizar.js`) confere a cor na página e o retorno ao tema ao desligar.
-- **"Abrir mesmo assim" funciona.** O botão gerava um erro interno (variável inexistente) e não abria o jogo.
-- **Modo Console leva a Personalizar.** Ajustes do Modo Console ganhou "Personalizar", que abre a janela do Ludrix direto na aba Personalizar. Antes só dava para voltar à janela e procurar a aba.
-- **Jogar e… pergunta antes de abrir.** Antes, a opção abria o jogo igual a Jogar quando o padrão já estava definido. Agora sempre mostra as três opções: minimizar, fechar o launcher ou só abrir o jogo.
-- **Barra do jogo atual removida.** Ela já não aparecia na tela desde a 4.6.1 (o elemento não existia mais). O código e o CSS dela saíram.
-- **Código morto removido.** Ganchos vazios de guia, a opção de otimizar que não fazia nada, constantes sem uso, um seletor de colunas que apontava para um elemento inexistente e um ramo do controle que nunca executava.
-- **Verificação mais dura.** `node tools/check.js` confere se todo id usado pela tela existe no HTML, e `npm run test:e2e` inclui o teste de personalização.
-
-## 4.6.2 — 2026-12-09 (Ícones novos e página do GitHub refeita)
+## 4.6.2 — 2026-09-05 (Ícones novos e página do GitHub refeita)
 
 - **Ícone novo do Ludrix.** O Ludrix original usa o ícone escuro. Vale no executável, na janela, na bandeja, no instalador, na tela de carregamento, nos logos da interface e no favicon.
 - **Modo console com ícone branco.** `LudrixConsole.exe`, a janela e o favicon do modo console usam o ícone branco, para diferenciar do launcher.
 - **Página do GitHub refeita.** README em português e inglês reorganizados, com o ícone novo, imagem de pré-visualização social e capturas atuais.
-- **Perfis locais removidos.** O recurso saiu por completo: seletor "Quem vai jogar?", seção Perfis em Ajustes, rota e avatar de perfil. Na primeira abertura, as preferências do perfil que estava ativo viram as do Ludrix e os arquivos de perfil são apagados, uma vez só. Biblioteca, capas, saves e downloads não mudam.
-- **Dados no lugar certo.** Na instalação, ajustes, biblioteca, capas, backups e logs ficam em `%APPDATA%\.ludrixdata`, como a documentação já dizia. Antes, o launcher forçava a pasta `data\` ao lado do programa, e o atualizador usava `%APPDATA%`, então cada parte olhava um lugar. Na primeira abertura, a pasta `data\` antiga é movida para `%APPDATA%\.ludrixdata`. Com `portable.txt`, nada muda: os dados continuam dentro da pasta.
 
 ## 4.6.1 — 2026-09-05 (Botões de voltar, fundo do jogo e instalador silencioso)
 

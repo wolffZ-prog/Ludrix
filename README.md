@@ -78,7 +78,7 @@
     </td>
     <td width="50%" valign="top">
       <h3>Aparência sua</h3>
-      Oito faces, temas <code>.lxtheme</code> e configurações de aparência em que cada controle diz o que muda.
+      Oito faces, presets, temas <code>.lxtheme</code> e um Estúdio de Aparência em que cada controle diz o que muda.
     </td>
   </tr>
   <tr>
@@ -104,6 +104,7 @@
 - **Dependências:** detecta o que falta (Visual C++, DirectX, .NET, PhysX e outros) e instala em lote. Minecraft: detecta o launcher oficial e as alternativas.
 - **Sessão de jogo:** "Jogando agora" aparece enquanto o jogo roda e some quando ele fecha. Serviços de outros programas na pasta do jogo não prendem a sessão.
 - **Movimento:** telas, botões e cartões têm transições curtas. "Reduzir movimento" desliga tudo.
+- **Perfis locais:** cada pessoa com seu tema, aparência e preferências. Sem senha. Biblioteca, capas, saves e downloads são os mesmos para todos.
 - **Barra de navegação:** no alto (padrão), lateral só com ícones, lateral com nomes, embaixo, ou solta, separada do conteúdo.
 - **Ajustes em tela cheia:** ao abrir Ajustes, o menu recolhe e a página ocupa a moldura inteira. A seta no canto (ou Esc) volta para a tela de origem.
 - **Sistema:** bandeja, iniciar com o Windows (opcional), instância única por pasta, memória do tamanho e da posição da janela, zip de diagnóstico.
@@ -114,7 +115,21 @@
 
 ## Aparência
 
-Tudo que muda o visual fica em **Configurações › Aparência**. A sub-aba **Temas** importa, exporta, edita e apaga temas `.lxtheme`. Cada controle mostra o que muda, e a prévia aparece na hora.
+Tudo que muda o visual fica no **Estúdio de Aparência** (Ajustes › Aparência › Abrir estúdio). Ele tem cinco abas. O modo (Sistema, Escuro ou Claro) fica sempre no topo. Nada é salvo até você confirmar em **Aplicar ao perfil**; as cores de fundo são a exceção e salvam na hora. Cada controle mostra o que muda.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/capturas/estudio-presets.png" alt="Estúdio, Presets"><br><sub><b>Presets.</b> Ponto de partida. Cada cartão diz o que muda: base, modo, animações, cor da capa, vidro e leitura.</sub></td>
+    <td width="50%"><img src="docs/img/capturas/estudio-faces.png" alt="Estúdio, Base"><br><sub><b>Base.</b> Uma face embutida ou um tema importado por vez. Trocar de base mantém o modo e a cor de destaque.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/img/capturas/estudio-accent.png" alt="Estúdio, Cores"><br><sub><b>Cores.</b> Cor de destaque (automática, do Windows ou sua), cor da capa do jogo em foco e as cores de fundo atrás da moldura.</sub></td>
+    <td width="50%"><img src="docs/img/capturas/estudio-effects.png" alt="Estúdio, Efeitos"><br><sub><b>Efeitos.</b> Animações (Completas, Leves ou Desligadas), reduzir movimento, arte no topo dos detalhes e alto contraste.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/img/capturas/estudio-themes.png" alt="Estúdio, Temas"><br><sub><b>Temas.</b> Importe <code>.lxtheme</code>, salve a aparência atual como tema, edite nome, autor e modo, exporte, apague um ou apague todos.</sub></td>
+  </tr>
+</table>
 
 As oito faces embutidas ficam sobre a mesma moldura do Ludrix (menu, cabeçalho e cartões). Cada face tem paleta, fundo e peças próprias.
 
@@ -151,7 +166,7 @@ Além das oito faces, o Ludrix aceita temas de terceiros em dois formatos:
 - **Pacote de cara** (`.lxtheme` com `theme.json`, `face.css`, `dark.css`, `light.css` e `preview.png`): um front-end completo, com a própria disposição, escuro e claro.
 - **Tema de cores** (`theme.json` com `vars`, destaque, layout da barra, ícones e, se quiser, `extra.css`, papéis de parede e fontes): o formato clássico, por cima da Padrão. Formato completo em [docs/TEMAS.md](docs/TEMAS.md).
 
-Importe em **Configurações › Aparência › Temas**, ou solte o arquivo na janela.
+Importe em **Estúdio de Aparência › Temas**, ou solte o arquivo na janela.
 
 ## Modo Console
 

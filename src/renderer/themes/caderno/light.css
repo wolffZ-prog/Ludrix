@@ -1,0 +1,30 @@
+:root{
+  --bg:#f6f7f1;
+  --bg2:#eef1e6;
+  --panel:#eef1e6;
+  --card:#fffef9;
+  --card2:#f5f6ee;
+  --line:rgba(40,90,140,.18);
+  --line2:rgba(40,90,140,.32);
+  --text:#223048;
+  --muted:#56627a;
+  --muted2:#8a95aa;
+  --green:#2e8b57;
+  --green2:#2e8b57;
+  --red:#d24b4b;
+  --amber:#d59a1c;
+  --shadow:none;
+  --glow1:transparent;
+  --glow2:transparent;
+  --glow3:transparent;
+  --ph-from:#f5f6ee;
+  --ph-to:#fffef9;
+  --img-fade:rgba(0,0,0,.5);
+  --logo-bg:#eef1e6;
+  --mono:#223048;
+  --mono2:#56627a;
+  --gl:rgba(70,120,180,.13);
+  --margin:rgba(210,75,75,.4);
+  --tape:rgba(255,214,110,.7);
+  color-scheme:light;
+}

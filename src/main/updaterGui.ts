@@ -64,36 +64,30 @@ function mdHtml(text: string) {
     return out.join('');
 }
 
-function html(p: any, iconData: string, restore: boolean, fromVer: string, fontCss: string) {
-    const css = `${fontCss}
+function html(p: any, iconData: string, restore: boolean, fromVer: string) {
+    const css = `
 :root{--bg:${p.bg};--card:${p.card};--text:${p.text};--muted:${p.muted};--acc:${p.accent};--accfg:${p.accentFg};--red:${p.red};--ok:${p.green};--line:${p.line};--btn:${p.bg2}}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
-body{background:radial-gradient(ellipse 75% 60% at 0% 0%,color-mix(in srgb,var(--acc) 24%,transparent),transparent 70%),var(--bg);color:var(--text);font:14px Manrope,'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column;padding:22px 26px 20px;gap:10px;user-select:none;-webkit-user-select:none}
-.mono{font-family:'Cascadia Mono',Consolas,'DejaVu Sans Mono',ui-monospace,monospace}
-.lbl{font-family:'Cascadia Mono',Consolas,'DejaVu Sans Mono',ui-monospace,monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
-.head{display:flex;align-items:center;gap:14px}
-.head img{width:48px;height:48px;border-radius:10px;flex:none}
-.head .t{flex:1;min-width:0}
-.head .t b{display:block;font-size:24px;font-weight:700;letter-spacing:-.3px;line-height:1.15;margin-top:3px}
-.head .v{color:var(--muted);text-align:right;white-space:pre-line;line-height:1.6;font-family:'Cascadia Mono',Consolas,'DejaVu Sans Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.4px}
-#info{font-size:17px;font-weight:700;margin-top:14px;min-height:22px}#info.err{color:var(--red)}
-#kind{color:var(--muted);font-family:'Cascadia Mono',Consolas,'DejaVu Sans Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.3px;min-height:16px;margin-top:-4px}#kind.ok{color:var(--ok)}#kind.bad{color:var(--red)}
-.box{flex:1;min-height:90px;overflow:auto;border-top:1px solid var(--line);padding:14px 10px 6px 0;line-height:1.5;user-select:text;-webkit-user-select:text}
-.box::-webkit-scrollbar{width:8px}.box::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
-.box h3{font-family:'Cascadia Mono',Consolas,'DejaVu Sans Mono',ui-monospace,monospace;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--acc);margin:16px 0 6px}.box h3:first-child{margin-top:0}
-.box h4{font-size:14px;font-weight:700;margin:12px 0 2px}
-.box p{margin:4px 0}.box ul{margin:4px 0 6px;padding-left:18px}.box li{margin:2px 0}
-.box .mut{color:var(--muted)}.box .err{color:var(--red)}.box .okk{color:var(--ok)}.box .log{margin:2px 0;white-space:pre-wrap;font-family:'Cascadia Mono',Consolas,'DejaVu Sans Mono',ui-monospace,monospace;font-size:11.5px}
-#status{color:var(--muted);font-family:'Cascadia Mono',Consolas,'DejaVu Sans Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.3px;min-height:16px}#status.ok{color:var(--ok)}#status.err{color:var(--red)}
-.bar{height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:-4px}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
-.btns{display:flex;align-items:center;gap:8px;margin-top:6px}.btns .sp{flex:1}
-button{height:34px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--text);font-family:'Cascadia Mono',Consolas,'DejaVu Sans Mono',ui-monospace,monospace;font-size:10.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap;cursor:pointer}
-button:hover{background:var(--btn)}button:disabled{opacity:.4;cursor:default;background:transparent}
-button.pri{background:var(--text);border-color:var(--text);color:var(--bg)}button.pri:hover{opacity:.9;background:var(--text)}button.pri:disabled{opacity:.4}
-button.dan{background:var(--red);border-color:var(--red);color:#fff}
+body{background:var(--bg);color:var(--text);font:13px Rubik,'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column;padding:18px 20px 16px;gap:8px;user-select:none;-webkit-user-select:none}
+.head{display:flex;align-items:flex-start;gap:12px}.head img{width:40px;height:40px;border-radius:8px;flex:none}
+.head .t{flex:1;min-width:0}.head .t b{display:block;font-size:17px;font-weight:600}.head .t span{color:var(--muted)}
+.head .v{color:var(--muted);text-align:right;white-space:pre-line;line-height:1.35;font-size:12px}
+#info{font-weight:600;margin-top:4px;min-height:17px}#info.err{color:var(--red)}
+#kind{color:var(--muted);font-size:12px;min-height:15px}#kind.ok{color:var(--ok)}#kind.bad{color:var(--red)}
+.box{flex:1;min-height:80px;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:auto;padding:10px 14px;user-select:text;-webkit-user-select:text}
+.box::-webkit-scrollbar{width:10px}.box::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;border:2px solid var(--card)}
+.box h3{color:var(--acc);font-size:14px;margin:10px 0 4px}.box h3:first-child{margin-top:0}.box h4{font-size:13px;margin:8px 0 2px}
+.box p{margin:2px 0;line-height:1.45}.box ul{margin:2px 0 4px;padding-left:18px}.box li{line-height:1.45}
+.box .mut{color:var(--muted)}.box .err{color:var(--red)}.box .okk{color:var(--ok)}.box .log{margin:1px 0;white-space:pre-wrap}
+#status{color:var(--muted);font-size:12px;min-height:15px}#status.ok{color:var(--ok)}#status.err{color:var(--red)}
+.bar{height:8px;background:var(--card);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s}
+.btns{display:flex;align-items:center;gap:8px;margin-top:4px}.btns .sp{flex:1}
+button{border:0;border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer;background:var(--btn);color:var(--text)}
+button:hover{filter:brightness(1.12)}button:disabled{opacity:.5;cursor:default;filter:none}
+button.pri{background:var(--acc);color:var(--accfg);font-weight:600}button.dan{background:var(--red);color:#fff}
 `;
-    return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; script-src 'unsafe-inline'"><title>${APP} - Atualizador</title><style>${css}</style></head><body>
-<div class="head">${iconData ? `<img src="${iconData}" alt="">` : ''}<div class="t"><span class="lbl" id="sub">${restore ? 'Voltar de versão' : 'Atualizador'}</span><b>${APP}</b></div><div class="v" id="vers"></div></div>
+    return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'"><title>${APP} - Atualizador</title><style>${css}</style></head><body>
+<div class="head">${iconData ? `<img src="${iconData}" alt="">` : ''}<div class="t"><b>${APP}</b><span id="sub">${restore ? 'Voltar de versão' : 'Atualizador'}</span></div><div class="v" id="vers"></div></div>
 <div id="info"></div><div id="kind"></div>
 <div class="box" id="box"></div>
 <div id="status"></div><div class="bar"><i id="bar"></i></div>
@@ -113,20 +107,6 @@ window.lxu.on(S);
 for(const id of ['b_pick','b_mode','b_close','b_apply'])$(id).addEventListener('click',()=>window.lxu.send(id));
 window.lxu.send('ready');
 </script></body></html>`;
-}
-
-function fontFaces(dirs: string[]) {
-    let css = '';
-    for (const w of [400, 600, 700]) {
-        for (const d of dirs) {
-            const f = path.join(d, `manrope-${w}.woff2`);
-            if (!fs.existsSync(f))
-                continue;
-            css += `@font-face{font-family:Manrope;font-style:normal;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(f).toString('base64')}) format('woff2')}`;
-            break;
-        }
-    }
-    return css;
 }
 
 export function main() {
@@ -163,12 +143,6 @@ export function main() {
     let iconData = '';
     let iconImg: electron.NativeImage | undefined;
     const appDir = (() => { try { return electron.app.getAppPath(); } catch { return path.resolve(__dirname, '..', '..'); } })();
-    let fontCss = '';
-    try {
-        const res = (process as any).resourcesPath || '';
-        fontCss = fontFaces([path.join(appDir, 'ui', 'fonts'), path.join(appDir, 'src', 'renderer', 'fonts'), path.join(res, 'renderer', 'fonts'), path.join(root, 'app', 'ui', 'fonts')]);
-    }
-    catch { fontCss = ''; }
     for (const c of [path.join(appDir, 'ui', 'icon.png'), path.join(appDir, 'src', 'renderer', 'icon.png'), path.join(root, 'app', 'ui', 'icon.png')]) {
         if (fs.existsSync(c)) {
             try {
@@ -329,7 +303,7 @@ export function main() {
     electron.app.setName(APP);
     electron.app.whenReady().then(() => {
         win = new electron.BrowserWindow({
-            width: 660, height: 540, minWidth: 600, minHeight: 460, show: false, center: true, backgroundColor: pal.bg,
+            width: 620, height: 520, minWidth: 560, minHeight: 440, show: false, center: true, backgroundColor: pal.bg,
             title: `${APP} - Atualizador`, autoHideMenuBar: true, icon: iconImg,
             webPreferences: { preload: path.join(__dirname, 'updaterPreload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, devTools: false },
         });
@@ -382,7 +356,7 @@ export function main() {
                 void choose();
             }
         });
-        void win.loadURL('data:text/html;charset=utf-8;base64,' + Buffer.from(html(pal, iconData, restore, fromVer, fontCss), 'utf8').toString('base64'));
+        void win.loadURL('data:text/html;charset=utf-8;base64,' + Buffer.from(html(pal, iconData, restore, fromVer), 'utf8').toString('base64'));
     });
     electron.app.on('window-all-closed', () => electron.app.quit());
 }
