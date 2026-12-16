@@ -103,7 +103,7 @@ html body.bs.face.face[data-face=arquivo]{
   & header.top .chips:empty{display:none!important}
   & header.top .sp,& header.top .seg{display:none}
   & header.top .bell{grid-row:2;align-self:center;width:30px;height:30px;border:1px solid var(--arq-line);border-radius:var(--arq-r);background:transparent;color:var(--arq-ink2)}
-  & header.top .wctl,&.frameless header.top .wctl{grid-row:1;grid-column:1/5;justify-self:end;display:flex;align-items:stretch;gap:0;margin:0 -20px 0 0!important;position:static;height:var(--tbh);align-self:start}
+  &.frameless header.top .wctl{grid-row:1;grid-column:1/5;justify-self:end;display:flex;align-items:stretch;gap:0;margin:0 -20px 0 0!important;position:static;height:var(--tbh);align-self:start}
   & header.top .wctl button{width:46px;height:var(--tbh);border-radius:0!important;color:var(--arq-ink2);background:transparent;border:0;margin:0;padding:0;display:grid;place-items:center}
   & header.top::before,& header.top::after{pointer-events:none}
   & header.top .wctl button:hover{background:var(--arq-pnl3);color:var(--arq-ink)}
@@ -662,3 +662,6 @@ html body.bs[data-face] #app .setwrap .settings .sec.about .abt{gap:26px;align-i
 html body.bs[data-face] #app .setwrap .settings .sec.about .abtlogo{width:112px;height:112px;flex:none}
 html body.bs[data-face] #app .setwrap .settings .sec.about .abtlogo svg{width:100%;height:100%}
 html body.bs[data-face] #app .ini-pcbody .hwhead{margin:0 0 10px}
+
+/* 4.6.9: sem contornos em painéis, cards e linhas de cabeçalho, em todas as abas. Chips, botões e campos mantêm a borda. */
+html body.bs.face.face[data-face=arquivo] #app :is(.libpanel,.empty.art,.vpanel,.vhead,.vtile,.steps>div,.note,.ini-hero,.ini-stats>div,.hw,.ini-tips li,.sadvbox,.setfoot,.nowg,.gpanel,.fpanel,.card,.tile,.sec,.frow,.item,.sys,.src,.updcard,.hint){border:0}

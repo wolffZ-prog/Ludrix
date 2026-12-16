@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.6.9 — 2026-12-15 (atualizador, botões de janela e contornos)
+
+- **Atualizador com a aparência nova.** Fonte Manrope embutida, botões em chip, sem caixas com borda, janela de 660×540. Os textos e o comportamento são os mesmos.
+- **Windows: botões de janela não se repetem.** Com a moldura nativa do Windows, a barra própria do Ludrix não aparece mais. Ela só aparece quando a janela está sem moldura.
+- **Face Arquivo sem contornos.** Painéis, cards, tiles de emuladores, caixas da Início, avisos, cabeçalhos de aba e o rodapé de Configurações não têm mais contorno. Chips, botões e campos mantêm a borda.
+
 ## 4.6.8 — 2026-12-15 (moldura nativa e correção de layout dos temas)
 
 - **Windows: moldura nativa como padrão.** A barra de título e os botões do sistema voltam a ser os do Windows. A barra própria do Ludrix continua disponível em Configurações. Quem já tinha a configuração salva é migrado para a moldura nativa.

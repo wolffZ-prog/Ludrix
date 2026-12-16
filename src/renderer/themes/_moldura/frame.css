@@ -42,7 +42,7 @@ html body.bs.face.face[data-face] header.top .chips{grid-row:3;grid-column:2/4;a
 html body.bs.face.face[data-face] header.top .chips:empty{display:none!important}
 html body.bs.face.face[data-face] header.top .sp,html body.bs.face.face[data-face] header.top .seg{display:none}
 html body.bs.face.face[data-face] header.top .bell{grid-row:2;align-self:center;width:30px;height:30px}
-html body.bs.face.face[data-face] header.top .wctl,html body.bs.face.face[data-face].frameless header.top .wctl{grid-row:1;grid-column:1/5;justify-self:end;display:flex;align-items:stretch;gap:0;margin:0 -20px 0 0!important;position:static;height:var(--tbh);align-self:start}
+html body.bs.face.face[data-face].frameless header.top .wctl{grid-row:1;grid-column:1/5;justify-self:end;display:flex;align-items:stretch;gap:0;margin:0 -20px 0 0!important;position:static;height:var(--tbh);align-self:start}
 html body.bs.face.face[data-face] header.top .wctl button{width:46px;height:var(--tbh);border-radius:0!important}
 html body.bs.face.face[data-face] header.top .wctl button svg{width:10px;height:10px;display:block}
 html body.bs.face.face[data-face] header.top .wctl #wmax svg.r{display:none}

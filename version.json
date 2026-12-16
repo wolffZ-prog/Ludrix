@@ -1,9 +1,9 @@
 {
-  "version": "4.6.8",
+  "version": "4.6.9",
   "channel": "stable",
   "date": "2026-12-15",
   "name": "LudrixHub",
-  "changelog": "Tema novo Papel (tinta e papel, sóbrio); fonte Manrope em todo o Ludrix; texto de volta a 13 px; animações do Padrão iguais ao Grafite; botão claro/escuro no cabeçalho; fundo Fosco.",
+  "changelog": "Atualizador com a aparência nova; botões de janela sem duplicar com a moldura do Windows; painéis e cards sem contornos na face Arquivo.",
   "patch_min": "4.0.19",
   "release": "full"
 }
