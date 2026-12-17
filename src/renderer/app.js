@@ -196,6 +196,7 @@ function applyTheme() {
   document.body.dataset.face = face || (isFile && S.themeFace) || DEFAULT_FACE;
   if (!isFile || fm) document.documentElement.dataset.light = (isFile ? fm : t) === 'light' ? '1' : '0';
   if (face) setLayout(faceInfo(face).layout || '');
+  { const l0 = themeLay(), lay = l0 === 'float' ? 'rail' : l0 === 'sfloat' ? 'side' : l0; placeWctl(lay); placeHeaderTools(lay); }
   if (tid === currentTheme) { applyChrome(); return; }
   currentTheme = tid;
   const old = $('#themeLink'); const link = document.createElement('link');
@@ -305,7 +306,7 @@ function splashOff(label = 'pronto') {
 splashStep('carregando interface', 10);
 setTimeout(() => splashOff('demorou — abrindo mesmo assim'), 25000);
 async function winCmd(cmd) { const r = await api.post('/api/window', { cmd }); winState(r); }
-const NAV_ITEMS = [['home', 'Biblioteca', 'main'], ['store', 'Store', 'main'], ['emulation', 'Emuladores', 'main'], ['mods', 'Mods', 'tools'], ['central', 'Central', 'tools'], ['flash', 'Rápidos', 'tools']];
+const NAV_ITEMS = [['inicio', 'Início', 'main'], ['home', 'Biblioteca', 'main'], ['store', 'Store', 'main'], ['emulation', 'Emuladores', 'main'], ['mods', 'Mods', 'tools'], ['central', 'Central', 'tools'], ['flash', 'Rápidos', 'tools']];
 function navOrder() { const def = NAV_ITEMS.map(x => x[0]), o = (S.config.nav_order || []).filter(v => def.includes(v)); return o.concat(def.filter(v => !o.includes(v))); }
 let navDragV = '';
 function navDrag(e) { navDragV = e.currentTarget.dataset.v; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', navDragV); } catch (x) { } }
@@ -403,14 +404,39 @@ function applyChrome() {
   const lay0 = themeLay(), lay = lay0 === 'float' ? 'rail' : lay0 === 'sfloat' ? 'side' : lay0; document.body.classList.toggle('rfloat', lay0 === 'float' || lay0 === 'sfloat'); delete document.body.dataset.layout; document.body.dataset.nav = lay === 'bottom' ? 'bottom' : 'side';
   if (lay === 'top' || lay === 'rail') document.body.dataset.layout = lay;
   const qb = $('#qbox'), sp = lay === 'side' ? 'rail' : lay === 'top' ? 'nav' : 'top'; if (qb) { const host = sp === 'top' ? $('#brandBtn').parentElement : $('#rail'); if (qb.parentElement !== host || (sp === 'nav') !== (qb.nextElementSibling === $('#railBot'))) { if (sp === 'rail') $('#rail .brandrow').after(qb); else if (sp === 'nav') $('#railBot').before(qb); else $('#brandBtn').after(qb); } document.body.dataset.search = sp; } document.body.dataset.navLabels = '1';
-  placeWctl(lay);
+  placeWctl(lay); placeHeaderTools(lay);
   const b = $('#brand'); if (b && !b.innerHTML) b.innerHTML = logoSvg(); const hb = $('#brandBtn'); if (hb && !hb.innerHTML) { hb.innerHTML = logoSvg() + '<svg class="car" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="m12 12.879l4.596-4.597c.714-.638 1.797-.587 2.331.263c.383.61.254 1.34-.209 1.859l-5.657 5.657c-.653.583-1.469.583-2.122 0l-5.657-5.657c-.231-.259-.39-.542-.429-.893c-.14-1.24 1.232-2.102 2.288-1.438l.263.209Z"/></g></svg>'; hb.onclick = e => { e.stopPropagation(); const r = hb.getBoundingClientRect(); if ($('#ctx').classList.contains('on')) return closeCtx(); appMenu(r.left, r.bottom + 6); }; }
   if (b) { b.onclick = e => { e.stopPropagation(); const r = b.getBoundingClientRect(); if ($('#ctx').classList.contains('on')) return closeCtx(); appMenu(r.right + 6, r.top); }; b.style.cursor = 'pointer'; b.title = 'Menu do Ludrix'; }
 }
 let rzOn = false; document.querySelectorAll('.rz').forEach(el => el.addEventListener('mousedown', e => { if (e.button !== 0) return; e.preventDefault(); rzOn = true; api.post('/api/window', { cmd: 'resize', dir: el.dataset.rz }); }));
 const rzEnd = () => { if (!rzOn) return; rzOn = false; api.post('/api/window', { cmd: 'resize_end' }); };
 window.addEventListener('mouseup', rzEnd, true); window.addEventListener('blur', rzEnd); document.addEventListener('visibilitychange', rzEnd); window.addEventListener('pointerup', rzEnd, true); window.addEventListener('mousemove', e => { if (rzOn && !(e.buttons & 1)) rzEnd(); }, true);
-function placeWctl(lay) { const w = $('#wctl'); if (!w) return; const host = lay === 'top' ? ($('#railBot') || $('#rail')) : lay === 'rail' ? document.querySelector('header.top') : document.querySelector('main'); if (!host) return; if (lay === 'top' || lay === 'rail') { if (w.parentElement !== host) host.appendChild(w); } else if (host.firstElementChild !== w) host.prepend(w); }
+function modeBtn() {
+  const mb = document.createElement('button'); mb.id = 'hdrMode'; if (document.body.dataset.face !== 'arquivo') mb.className = 'bell modebtn';
+  mb.title = 'Modo claro ou escuro'; mb.setAttribute('aria-label', 'Modo claro ou escuro');
+  mb.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>';
+  mb.onclick = e => { e.stopPropagation(); const r = mb.getBoundingClientRect(); modeMenu(r.left, r.bottom + 6); };
+  return mb;
+}
+function placeHeaderTools(lay) {
+  const on = document.body.dataset.face === 'arquivo' && lay === 'rail'; const hdr = document.querySelector('header.top'); if (!hdr || !$('#qbox')) return;
+  let tools = $('#hdrTools');
+  if (tools && !on) {
+    // devolve os botões à faixa certa antes de remover a barra; sem isso eles saem do DOM
+    const keep = [...tools.querySelectorAll('#crumb,#profBtn,#helpBtn,#bell,button.rb[data-view="settings"]')], dest = $('#railBot') || hdr;
+    for (const el of keep) (el.id === 'crumb' ? hdr : dest).appendChild(el);
+    tools.remove(); tools = null;
+  }
+  if (!tools && on) { tools = document.createElement('div'); tools.id = 'hdrTools'; tools.className = 'hdrtools'; const fb = document.createElement('button'); fb.id = 'hdrFilter'; fb.title = 'Filtros e exibição'; fb.setAttribute('aria-label', 'Filtros e exibição'); fb.innerHTML = I.sliders; fb.onclick = () => fpOpen(); tools.appendChild(fb);  $('#qbox').after(tools); }
+  document.body.classList.toggle('hdrtools-on', on);
+  $('#hdrMode')?.remove();
+  if (on) tools.appendChild(modeBtn()); else { const host = $('#helpBtn')?.parentElement || $('#chips'); if (host) host.appendChild(modeBtn()); }
+  const bot = $('#railBot');
+  const crumb = $('#crumb');
+  if (on) { if (crumb && crumb.parentElement !== tools) tools.prepend(crumb); for (const el of [$('#profBtn'), $('#helpBtn'), $('#bell'), document.querySelector('button.rb[data-view="settings"]')]) if (el && el.parentElement !== tools) tools.appendChild(el); }
+  else { if (crumb && crumb.parentElement !== hdr) { if (document.body.dataset.face === 'grafite' && document.body.dataset.layout === 'top') hdr.appendChild(crumb); else $('#qbox').before(crumb); } if (bot) for (const el of [$('#profBtn'), $('#helpBtn'), $('#bell'), document.querySelector('button.rb[data-view="settings"]')]) if (el && el.parentElement !== bot) { if (el.id === 'profBtn') bot.prepend(el); else bot.appendChild(el); } }
+}
+function placeWctl(lay) { const w = $('#wctl'); if (!w) return; const host = (lay === 'top' || lay === 'rail') ? document.querySelector('header.top') : document.querySelector('main'); if (!host) return; if (w.parentElement !== host) host.appendChild(w); else if (host.firstElementChild !== w) host.prepend(w); }
 function winState(ev) { if (ev && ev.max !== undefined) document.body.classList.toggle('maxed', !!ev.max); }
 api.post('/api/window', { cmd: 'state' }).then(winState).catch(() => { });
 let ONLINE = true;
@@ -441,7 +467,7 @@ function appMenuItems() {
       { label: 'downloads\\', icon: 'folder', fn: () => openPath('downloads') }, { label: 'themes\\', icon: 'folder', fn: () => openPath('themes') }, { label: DL() + SEP() + ' (config, biblioteca, fontes)', icon: 'folder', fn: () => openPath('data') }, { label: 'Log (ludrix.log)', icon: 'doc', fn: () => openPath('data/ludrix.log') }] },
     { sep: true },
     { label: 'Ajustes', icon: 'cog', fn: set('general') },
-    { label: 'Sobre o Ludrix', icon: 'info', fn: () => { S._settingsJump = 'Sobre'; set('system')(); } },
+    { label: 'Sobre o Ludrix', icon: 'info', fn: () => { S._settingsJump = 'Sobre'; set('about')(); } },
   ];
   if (S.config.native) items.push({ sep: true }, { label: 'Esconder na bandeja', icon: 'tray', fn: () => winCmd('hide') }, { label: 'Sair do launcher', icon: 'power', danger: true, fn: () => winCmd('quit') });
   return items;
@@ -711,6 +737,7 @@ function renderView() {
   $('#helppop').classList.remove('on');
   if (S.view === 'home') renderLibrary();
   else if (S.view === 'store') { if (S.tab.store === 'sources') renderSources(); else { renderLibrary(); guide('store'); } }
+  else if (S.view === 'inicio') renderInicio();
   else if (S.view === 'mods') renderMods();
   else if (S.view === 'emulation') renderEmulation().then(() => guide('emulation'));
   else if (S.view === 'downloads') renderDownloads().then(() => guide('downloads'));
@@ -799,13 +826,19 @@ function poolStats() {
   }
   S._poolKey = key; return S._pool = { n, counts, scount, fcount, rcount, ocount, gcount, tcount, dcount, ycount, bcount };
 }
-function renderChips() {
+function catsOnTop() { return S.view === 'home'; } // na Biblioteca o filtro fica na barra de filtros, em todas as faces
+function catChipHtml() {
   const { n, counts } = poolStats();
-  const el = $('#chips');
-  if (!n) { el.innerHTML = ''; el._h = ''; return; }
+  if (!n) return '';
   const cur = S.cat !== 'all' && counts[S.cat] ? S.cats.find(c => c.id === S.cat) : null;
   const label = cur ? cur.name : 'Todas as categorias';
-  const h = `<button class="chip dd ${cur ? 'on' : ''}" data-dd="cats" title="Categoria">${I.tag}<span class="lbl">${esc(label)}</span><span class="n">${cur ? counts[S.cat] : n}</span><svg class="car" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="m12 12.879l4.596-4.597c.714-.638 1.797-.587 2.331.263c.383.61.254 1.34-.209 1.859l-5.657 5.657c-.653.583-1.469.583-2.122 0l-5.657-5.657c-.231-.259-.39-.542-.429-.893c-.14-1.24 1.232-2.102 2.288-1.438l.263.209Z"/></g></svg></button>`;
+  return `<button class="chip dd ${cur ? 'on' : ''}" data-dd="cats" title="Categoria">${I.tag}<span class="lbl">${esc(label)}</span><span class="n">${cur ? counts[S.cat] : n}</span><svg class="car" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="m12 12.879l4.596-4.597c.714-.638 1.797-.587 2.331.263c.383.61.254 1.34-.209 1.859l-5.657 5.657c-.653.583-1.469.583-2.122 0l-5.657-5.6"/></g></svg></button>`;
+}
+function renderChips() {
+  const el = $('#chips');
+  if (catsOnTop()) { el.innerHTML = ''; el._h = ''; return; } // no Grafite o filtro fica na barra da Biblioteca
+  const h = catChipHtml();
+  if (!h) { el.innerHTML = ''; el._h = ''; return; }
   if (el._h !== h) { el._h = h; el.innerHTML = h; }
 }
 function catMenu(btn) {
@@ -815,6 +848,7 @@ function catMenu(btn) {
   const r = btn.getBoundingClientRect(); showCtx(items, r.left, r.bottom + 6, 'Categoria');
 }
 $('#chips').addEventListener('click', e => { const b = e.target.closest('[data-dd]'); if (!b) return; e.stopPropagation(); catMenu(b); });
+document.addEventListener('click', e => { const b = e.target.closest('#view .qchips [data-dd="cats"]'); if (!b) return; e.stopPropagation(); catMenu(b); });
 const QCHIPS = [['', 'Todos'], ['fav', 'Favoritos'], ['recent', 'Jogados esta semana'], ['never', 'Nunca joguei']];
 function qchipOn(id) { if (!id) return !filtersActive(); return S.flt.flags.size === 1 && S.flt.flags.has(id) && fltCount() === 1 && S.cat === 'all'; }
 const STORE_CHIPS = [['', 'Tudo'], ['fresh', 'Novos'], ['direct', 'Download direto'], ['torrent', 'Torrent']];
@@ -826,7 +860,7 @@ function storeChips() {
   return `<div class="qchips">${chips.join('')}</div>`;
 }
 async function newsSeen(id) { await api.post('/api/repos/seen', id ? { id } : {}); clearFlt(); await loadCatalog(false); if (S.view === 'store' && S.tab.store === 'sources') renderSources(); }
-function quickChips() { return `<div class="qchips">${QCHIPS.map(([id, l]) => `<button class="chip${qchipOn(id) ? ' on' : ''}" onclick="${!id || qchipOn(id) ? 'clearFlt()' : `flagOnly('${id}')`}">${l}</button>`).join('')}</div>`; }
+function quickChips() { return `<div class="qchips">${catsOnTop() ? catChipHtml() : ''}${QCHIPS.map(([id, l]) => `<button class="chip${qchipOn(id) ? ' on' : ''}" onclick="${!id || qchipOn(id) ? 'clearFlt()' : `flagOnly('${id}')`}">${l}</button>`).join('')}</div>`; }
 function renderLibrary() {
   requestAnimationFrame(fitChips);
   qfabSync();
@@ -869,7 +903,7 @@ const LIST_W = { year: 36, genre: 120, dev: 120, system: 70, size: 64, playtime:
 function lmWidth() { const c = listCols(); return c.reduce((a, id) => a + (LIST_W[id] || 60), 0) + (c.length - 1) * 14; }
 const LIST_SORT = { year: 'year', size: 'size', playtime: 'most', last: 'recent', count: 'count', added: 'added', score: 'score', dev: 'dev' };
 function listCols() { const c = Array.isArray(S.config.list_cols) ? S.config.list_cols.filter(id => LIST_COLS.some(x => x[0] === id)) : null; return c && c.length ? c : ['year', 'genre', 'size', 'playtime', 'last', 'status']; }
-function toggleListCol(id) { const cur = listCols(); const next = cur.includes(id) ? cur.filter(x => x !== id) : LIST_COLS.map(x => x[0]).filter(x => cur.includes(x) || x === id); if (!next.length) return; setCfg({ list_cols: next }).then(() => { renderLibrary(); const f = $('#vpop'); if (f) f.classList.add('on'); }); }
+function toggleListCol(id) { const cur = listCols(); const next = cur.includes(id) ? cur.filter(x => x !== id) : LIST_COLS.map(x => x[0]).filter(x => cur.includes(x) || x === id); if (!next.length) return; setCfg({ list_cols: next }).then(() => { renderLibrary(); }); }
 function listCell(g, id) {
   switch (id) {
     case 'year': return esc(g.year || '');
@@ -2205,16 +2239,14 @@ async function qAct(action, key) {
   setTimeout(renderDownloads, action === 'retry' ? 500 : 150);
 }
 
-function themesHtml(c) {
-  return `
-  <div class="sec"><h3>Tema</h3>
-    <div class="frow"><div class="l"><b>Estúdio de Aparência</b><span>Pré-visualize faces, temas e presets sem gravar; confirme quando estiver pronto. As escolhas são salvas no perfil ativo. Preset atual: <b style="display:inline">${esc(appearancePresetTitle(c.appearance_preset || 'custom'))}</b></span></div><button class="btn p sm" onclick="appearanceStudio()">${I.spark} Abrir estúdio</button></div>
-    <div class="frow"><div class="l"><b>Claro ou escuro</b><span><b style="display:inline;font-size:12px">Sistema</b> acompanha o ${OSN()}</span></div>
-      ${(c.theme || 'system').startsWith('file:') ? cfgSel('theme_mode', [['system', 'Sistema'], ['dark', 'Escuro'], ['light', 'Claro']], c.theme_mode || 'system') : cfgSel('theme', [['system', 'Sistema'], ['dark', 'Escuro'], ['light', 'Claro']], c.theme || 'system')}</div>
-    ${modeIsSystem() ? `<div class="frow"><div class="l"><b>Quando "Sistema"</b><span>Seguir o ${OSN()} troca junto com o modo claro/escuro dele; por horário usa as horas abaixo</span></div>
-      ${cfgSel('theme_schedule', [[false, 'Seguir o ' + OSN()], [true, 'Por horário']], !!c.theme_schedule)}${c.theme_schedule ? `<span class="mut">claro das</span><input class="mi" style="width:70px" value="${esc(c.theme_light_from || '07:00')}" onchange="setCfg({theme_light_from:this.value})"><span class="mut">às</span><input class="mi" style="width:70px" value="${esc(c.theme_light_to || '19:00')}" onchange="setCfg({theme_light_to:this.value})">` : ''}</div>` : ''}
-  </div>`;
+function themesHtml(c) { return ''; }
+/** Botão de cor do cabeçalho: Sistema, Escuro ou Claro. Temas de arquivo usam theme_mode. */
+function modeMenu(x, y) {
+  const c = S.config, file = (c.theme || 'system').startsWith('file:'), cur = file ? (c.theme_mode || 'system') : (c.theme || 'system');
+  const items = [['system', 'Sistema', 'Segue o ' + OSN()], ['dark', 'Escuro', ''], ['light', 'Claro', '']].map(([v, l, h]) => ({ label: l, hint: h || undefined, icon: cur === v ? 'check' : undefined, fn: () => setMode(v) }));
+  showCtx(items, x, y, 'Modo');
 }
+function setMode(v) { const file = (S.config.theme || 'system').startsWith('file:'); setCfg(file ? { theme_mode: v } : { theme: v }); }
 function themeSwatch(t) {
   if (t.swatch) { const light = document.documentElement.dataset.light === '1', sw = t.swatch[light ? 'light' : 'dark'] || t.swatch.dark; if (Array.isArray(sw) && sw.length >= 2) return themeSwatch({ vars: { bg: sw[0], card: sw[1] }, accent: t.accent }); }
   const v = t.vars || {}, bg = toHex(v.bg) || (t.scheme === 'light' ? '#f4f4f6' : '#141418'), card = toHex(v.card) || toHex(v.bg2) || (t.scheme === 'light' ? '#ffffff' : '#1e1e23'), acc = toHex(v.accent) || toHex(t.accent) || '#6b93d6';
@@ -2227,7 +2259,7 @@ function settingsTab(id, jump) { S.tab.settings = id; if (jump) S._settingsJump 
 /** Abre Ajustes já na aba certa (uma renderização só, sem passar pela aba anterior). */
 function settingsBack() { const to = S._settingsFrom && S._settingsFrom !== 'settings' ? S._settingsFrom : 'home'; S._settingsFrom = null; setView(to); }
 function openSettings(tab, jump) { S.tab.settings = tab; if (jump) S._settingsJump = jump; if (S.view !== 'settings') return setView('settings'); renderSettings(true); }
-async function cset(patch) { const r = await api.post('/api/custom/set', patch); if (r.error) return toast('err', 'Personalizar', r.error); S.custom = r; applyCustom(); if (S.view === 'settings' && S.tab.settings === 'custom') renderSettings(); }
+async function cset(patch) { const r = await api.post('/api/custom/set', patch); if (r.error) return toast('err', 'Personalizar', r.error); S.custom = r; applyCustom(); if (S.view === 'settings' && ['custom', 'appearance'].includes(S.tab.settings)) renderSettings(); }
 async function cpick(what, path) { if (!path && !S.config.native) return modal({ title: 'Imagem', text: 'Caminho completo do arquivo de imagem:', input: '', ok: 'Usar', onOk: v => v && cpick(what, v) }); const r = await api.post(path ? '/api/custom/add' : '/api/custom/pick', path ? { what, path } : { what }); if (r.error) return toast('err', 'Personalizar', r.error); if (r.cancel) return; S.custom = r; applyCustom(); renderSettings(); }
 async function cremove(what, name) { const r = await api.post('/api/custom/remove', { what, name }); if (r.error) return toast('err', 'Personalizar', r.error); S.custom = r; applyCustom(); renderSettings(); }
 function creset() { modal({ title: 'Redefinir o Personalizar?', text: 'Volta tudo ao que o tema define. Suas imagens de fundo e ícones enviados continuam na pasta ' + DL() + SEP() + 'custom.', ok: 'Redefinir', danger: true, onOk: async () => { const r = await api.post('/api/custom/reset', {}); S.custom = r; applyCustom(); renderSettings(); } }); }
@@ -2305,12 +2337,10 @@ const CFMT = { n: v => v, pct: v => v + '%', px: v => v + 'px', deg: v => v + '�
 function setPath(path, v) { const o = {}; let cur = o; const parts = path.split('.'); parts.forEach((p, i) => { if (i === parts.length - 1) cur[p] = v; else cur = cur[p] = {}; }); return o; }
 function cssVar(n) { const v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return /^#[0-9a-f]{6}$/i.test(v) ? v : rgbToHex(v) || '#000000'; }
 function rgbToHex(v) { const m = v.match(/rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/); return m ? '#' + [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, '0')).join('') : ''; }
-function autoScale() { const z = (S.config?.app_zoom || 100) / 100; const r = Math.min(window.innerWidth * z / 1500, window.innerHeight * z / 860); const s = 1 + (r - 1) * 0.6; return Math.round(Math.min(1.35, Math.max(0.8, s)) * 20) / 20; }
+function autoScale() { const z = (S.config?.app_zoom || 100) / 100; const r = Math.min(window.innerWidth * z / 1500, window.innerHeight * z / 860); const s = 1 + (r - 1) * 0.6; return Math.round(Math.min(1, Math.max(0.8, s)) * 20) / 20; }
 function applyScale() { const s = (S.config.ui_scale || autoScale()) * (document.body.classList.contains('sofa') ? (S.config.sofa_zoom || 1.15) : 1); document.documentElement.style.setProperty('--scale', s); document.documentElement.style.fontSize = (13 * s) + 'px'; document.body.classList.toggle('compact', (S.config.density || 'normal') === 'compact'); document.body.classList.toggle('noglass', S.config.glass === false); }
 let rzT = 0; window.addEventListener('resize', () => { if (S.config.ui_scale) return; cancelAnimationFrame(rzT); rzT = requestAnimationFrame(() => { const s = autoScale(); if (String(s) !== document.documentElement.style.getPropertyValue('--scale')) applyScale(); }); });
 async function setCfg(patch) {
-  if (!Object.prototype.hasOwnProperty.call(patch || {}, 'appearance_preset') && Object.keys(patch || {}).some(k => APPEARANCE_CONFIG_KEYS.has(k)))
-    patch = { ...patch, appearance_preset: 'custom' };
   const r = await api.post('/api/config', patch);
   if (r && !r.error) {
     S.config = r; api.emit('config', patch);
@@ -2944,12 +2974,14 @@ function filterBtn() {
   const n = fltCount() + viewTweaks();
   return `<button class="btn xs ${n || fpOn() ? 'p' : 's'}" onclick="fpOpen()" title="Ordem, grupos, modo de exibição e filtros — o painel fica aberto até você fechar">${I.sliders}<span class="lb">Filtros e exibição${n ? ` (${n})` : ''}</span></button>`;
 }
+function pickCat(id) { S.cat = id; S.page = 1; renderLibrary(); }
 function fpViewHtml() {
   if (!['home', 'store'].includes(S.view)) return '';
+  const cats = S.cats || []; const catHtml = cats.length ? `<div class="fsc fcat open"><div class="fsb"><div class="seg fsort">${[['all', 'Todas'], ...cats.map(c => [c.id, c.name])].map(([id, l]) => `<button class="${(S.cat || 'all') === id ? 'on' : ''}" onclick="pickCat(${jsq(id)})">${esc(l)}</button>`).join('')}</div></div></div>` : '';
   const g = groupBy(), defS = S.view === 'store' ? 'fresh' : 'az', defG = '', lm = listMode(), n = viewTweaks();
   const open = S._fopen.view !== undefined ? S._fopen.view : true;
   const seg = (items, cur, fn) => `<div class="seg fsort">${items.map(([id, l]) => `<button class="${cur === id ? 'on' : ''}" onclick="${fn(id)}">${l}</button>`).join('')}</div>`;
-  return `<div class="fsc fview${open ? ' open' : ''}"><button class="fsh" onclick="fpToggle('view')"><b>Exibição</b>${n ? `<i>${n}</i>` : ''}<svg class="car" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="m12 12.879l4.596-4.597c.714-.638 1.797-.587 2.331.263c.383.61.254 1.34-.209 1.859l-5.657 5.657c-.653.583-1.469.583-2.122 0l-5.657-5.657c-.231-.259-.39-.542-.429-.893c-.14-1.24 1.232-2.102 2.288-1.438l.263.209Z"/></g></svg></button>
+  return catHtml + `<div class="fsc fview${open ? ' open' : ''}"><button class="fsh" onclick="fpToggle('view')"><b>Exibição</b>${n ? `<i>${n}</i>` : ''}<svg class="car" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="m12 12.879l4.596-4.597c.714-.638 1.797-.587 2.331.263c.383.61.254 1.34-.209 1.859l-5.657 5.657c-.653.583-1.469.583-2.122 0l-5.657-5.657c-.231-.259-.39-.542-.429-.893c-.14-1.24 1.232-2.102 2.288-1.438l.263.209Z"/></g></svg></button>
     ${open ? `<div class="fsb">
       <h6>Ordem</h6>${seg(SORTS.filter(([id]) => id !== 'fresh' || S.view === 'store'), S.sort, id => `setSort('${id}')`)}
       <label class="fbox ${S.sortRev ? 'on' : ''}"><input type="checkbox" ${S.sortRev ? 'checked' : ''} onchange="S.sortRev=!S.sortRev;S.page=1;renderLibrary()"><span>Ordem inversa</span></label>
@@ -3051,21 +3083,7 @@ function syncStrips() {
   const old = lp.querySelector('.strips'), html = homeStrips();
   if (old) old.outerHTML = html; else if (html) { const gr = vidroFace() ? lp.querySelector('#grid') : null; if (gr) gr.insertAdjacentHTML('beforebegin', html); else lp.insertAdjacentHTML('beforeend', html); }
 }
-function homeStrips() {
-  const hm = S.home; if (!hm || S.view !== 'home' || filtersActive() || S.q) return '';
-  const [now] = nowKey(hm);
-  if (vidroFace()) {
-    const ks = (hm.sections.recent || []).filter(k => k !== now && S.byKey[k] && !S.byKey[k].hidden).slice(0, 5);
-    if (ks.length < 2) return '';
-    return `<div class="strips vrow"><div class="rh"><h3>Continuar</h3><small>${ks.length}</small><a href="#" onclick="clearFlt();S.sort='recent';renderSortBtn();renderLibrary();gotoGrid();return false">Ver todos ${I.chev}</a></div><div class="sr">${ks.map(k => { const g = S.byKey[k]; const pt = g.playtime >= 60 ? fmtTime(g.playtime) : ''; return `<div class="si" data-key="${esc(k)}" data-ctx="game" onclick="selectGame(${jsq(k)})" ondblclick="openGame(${jsq(k)})"><img src="/thumb/${enc(k)}?v=${g.cv || 0}" alt="" decoding="async" onerror="this.remove()"><div><b>${esc(g.title)}</b><small>${esc([g.last_played ? lastPlayedText(g.last_played) : '', pt].filter(Boolean).join(' · '))}</small></div></div>`; }).join('')}</div></div>`;
-  }
-  const rows = STRIPS.map(([id, title, sub]) => {
-    const ks = (hm.sections[id] || []).filter(k => k !== now && S.byKey[k] && !S.byKey[k].hidden).slice(0, 8);
-    if (ks.length < 2) return '';
-    return `<div class="strip" data-s="${id}"><div class="sh"><h3>${title}</h3><small>${ks.length}</small></div><div class="sr">${ks.map(k => { const g = S.byKey[k]; return `<div class="si" data-key="${esc(k)}" data-ctx="game" onclick="selectGame(${jsq(k)})" ondblclick="openGame(${jsq(k)})"><img src="/thumb/${enc(k)}?v=${g.cv || 0}" alt="" decoding="async" onerror="this.remove()"><div><b>${esc(g.title)}</b><small>${esc(sub(g) || '')}</small></div></div>`; }).join('')}</div></div>`;
-  }).filter(Boolean);
-  return rows.length ? `<div class="strips">${rows.join('')}</div>` : '';
-}
+function homeStrips() { return ''; } // a faixa Continuar foi para a aba Início
 function nbHero(key) { const g = S.byKey[key]; return g && g.hero_ok ? `--nbimg:url('/hero/${enc(key)}?v=${g.cv || 0}')` : ''; }
 function nowbarFill() {
   const nb = $('#nowbar'); if (!nb || S.view !== 'home') return;
@@ -3606,7 +3624,7 @@ async function profPhoto(id, clear) {
 function profSet(info) { if (!info || !Array.isArray(info.list)) return; PROF.list = info.list; PROF.active = info.active || ''; PROF.ask = info.ask !== false; S.config.profiles = { active: PROF.active, ask: PROF.ask, list: PROF.list }; profRail(); }
 function profActive() { return PROF.list.find(p => p.id === PROF.active) || null; }
 function profRail() {
-  const bot = $('#railBot'); if (!bot) return;
+  const bot = document.body.classList.contains('hdrtools-on') ? $('#hdrTools') : $('#railBot'); if (!bot) return;
   let b = $('#profBtn');
   if (!PROF.list.length) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement('button'); b.className = 'bell pavbtn'; b.id = 'profBtn'; b.onclick = e => profMenu(e); bot.prepend(b); }
@@ -4271,6 +4289,21 @@ document.addEventListener('keydown', e => {
   else next = [...ZOOM_STEPS].reverse().find(z => z < cur) || cur;
   if (next !== cur) setCfg({ app_zoom: next }).then(() => toast('', 'Tamanho de tudo', next + '%'));
 });
+// Ctrl + roda do mouse: muda o tamanho das capas, o mesmo valor do controle da barra de status (passo 10 px, faixa 100–300).
+// Bloqueia também o zoom de página que o Chromium aplicaria ao Ctrl + roda.
+let _cwSave = 0;
+function coverSizeOk() { return ['home', 'store'].includes(S.view) && !listMode() && !(S.view === 'store' && S.tab.store === 'sources'); }
+document.addEventListener('wheel', e => {
+  if (!e.ctrlKey || e.altKey || e.metaKey) return;
+  e.preventDefault();
+  if (!coverSizeOk() || !e.deltaY) return;
+  const cur = S.config.card_size || 136;
+  const next = Math.max(100, Math.min(300, e.deltaY < 0 ? Math.floor(cur / 10) * 10 + 10 : Math.ceil(cur / 10) * 10 - 10)); // alinha ao passo de 10 do controle
+  if (next === cur) return;
+  setCardSize(next, false);
+  const inp = $('#szoom input'); if (inp) inp.value = next;
+  clearTimeout(_cwSave); _cwSave = setTimeout(() => api.post('/api/config', { card_size: next }), 250);
+}, { passive: false });
 function sortearJogo() {
   const pool = (S.games || []).filter(g => g.installed && !g.hidden && g.kind !== 'emulator');
   if (!pool.length) return toast('', 'Nada para sortear', 'Instale ou adicione um jogo primeiro.');
@@ -4284,7 +4317,6 @@ document.addEventListener('keydown', e => {
   if (!e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || (e.key || '').toLowerCase() !== 'r') return;
   const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
   if ($('#modal').classList.contains('on') || ($('#welcome') && $('#welcome').classList.contains('on'))) return;
-  const st = $('#appearanceStudio'); if (st && getComputedStyle(st).display !== 'none') return;
   e.preventDefault(); sortearJogo();
 });
 
@@ -4299,4 +4331,24 @@ function applyVisualFx() {
   const r = CARD_RADIUS[c.card_radius];
   if (r) { b.style.setProperty('--r', r[0] + 'px'); b.style.setProperty('--cr', r[0] + 'px'); b.style.setProperty('--cc', r[1] + 'px'); }
   else { b.style.removeProperty('--r'); b.style.removeProperty('--cr'); b.style.removeProperty('--cc'); }
+}
+
+async function renderInicio() {
+  const v = $('#view'); if (!v) return;
+  if (!S.home) { try { S.home = await api.get('/api/home'); } catch (e) { S.home = null; } }
+  if (!S.hw && !S._hwReq) S._hwReq = api.get('/api/hardware').then(d => { S._hwReq = null; S.hw = d || { error: 'sem resposta' }; if (S.view === 'inicio') renderInicio(); }).catch(() => { S._hwReq = null; });
+  const sec = (S.home && S.home.sections) || {};
+  const row = (ids, title) => {
+    const ks = (ids || []).filter(k => S.byKey[k] && !S.byKey[k].hidden).slice(0, 10);
+    if (!ks.length) return '';
+    return `<section class="ini-row"><div class="sh"><h3>${title}</h3><small>${ks.length}</small></div><div class="sr">${ks.map(k => { const g = S.byKey[k]; return `<div class="si" data-key="${esc(k)}" data-ctx="game" onclick="selectGame(${jsq(k)})" ondblclick="openGame(${jsq(k)})"><img src="/thumb/${enc(k)}?v=${g.cv || 0}" alt="" decoding="async" onerror="this.remove()"><div><b>${esc(g.title)}</b><small>${esc(g.last_played ? cap(lastPlayedText(g.last_played)) : '')}</small></div></div>`; }).join('')}</div></section>`;
+  };
+  const total = S.games.filter(g => g.installed && !g.hidden).length;
+  const quick = [['home', 'Biblioteca', 'Seus jogos com capa, favoritos e tempo jogado'], ['store', 'Store', 'Baixar das fontes que você adicionou'], ['emulation', 'Emuladores', 'Consoles antigos com emulador instalado'], ['central', 'Central', 'Otimizar e preparar o PC antes de jogar']]
+    .map(([id, t, d]) => `<button class="ini-card" onclick="setView('${id}')"><b>${t}</b><small>${d}</small></button>`).join('');
+  const pc = S.hw ? hwHtml(S.hw) : '<div class="sec"><h3>Seu PC</h3><p>Lendo o hardware…</p></div>';
+  const cont = row(sec.recent, 'Continuar');
+  const novos = row(sec.added, 'Novos na biblioteca');
+  const vazio = !cont && !novos ? `<div class="ini-empty"><b>Sua biblioteca está vazia</b><small>Adicione um jogo pela Store ou pela Biblioteca. Quando você jogar, ele aparece em Continuar.</small></div>` : '';
+  v.innerHTML = `<div class="ini"><div class="h1"><h2>Início</h2><span>${total} jogos instalados</span></div>${cont}${novos}${vazio}<div class="ini-grid">${quick}</div>${pc}</div>`;
 }

@@ -9,3 +9,8 @@ html body.bs.face.face[data-face=pixel] .card:hover{transform:translate(-2px,-2p
 html body.bs.face.face[data-face=pixel] .btn{border-radius:0;font-weight:800;letter-spacing:1px;border:2px solid var(--line2)}
 html body.bs.face.face[data-face=pixel] .btn.p{background:var(--accent);color:var(--bg)}
 html body.bs.face.face[data-face=pixel] .sec{border-radius:0;border:4px solid var(--line2);background:var(--card)}
+
+/* Modo claro (4.7.3): cartões e botão principal com contraste. --line2 é escuro no claro e pintava os cartões de roxo escuro. */
+html[data-light="1"] body.bs.face.face[data-face=pixel] .card{background:var(--card)}
+html[data-light="1"] body.bs.face.face[data-face=pixel] .card:hover{background:var(--accent)}
+html[data-light="1"] body.bs.face.face[data-face=pixel] .btn.p{color:var(--text)}

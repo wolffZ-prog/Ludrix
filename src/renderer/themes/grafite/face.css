@@ -27,3 +27,49 @@ body[data-face=grafite] ::-webkit-scrollbar{width:10px}
 body[data-face=grafite] ::-webkit-scrollbar-thumb{background:var(--card2);border:3px solid var(--bg);border-radius:5px}
 body[data-face=grafite] ::-webkit-scrollbar-thumb:hover{background:var(--muted2)}
 html[data-light="1"] body[data-face=grafite] .card{background:var(--card)}
+
+/* 4.7.3 — Grafite com dock no topo (layout "top"). A moldura (_moldura/frame.css) traz a geometria
+   do menu lateral; aqui ela é substituída só para o Grafite no layout de topo, com seletor mais específico.
+   Faixa 1: cabeçalho (marca, título da aba, controles da janela). Faixa 2: dock (menu, busca, ferramentas). */
+html body.bs.face.face.face[data-face=grafite][data-layout=top]{--hdr:58px;--dock:54px;--toph:calc(var(--hdr) + var(--dock))}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] #app{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:var(--tb,0px) var(--hdr) var(--dock) minmax(0,1fr) 28px!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] header.top{grid-row:2!important;grid-column:1!important;height:var(--hdr)!important;min-height:var(--hdr)!important;grid-template-columns:auto minmax(0,1fr) auto!important;grid-template-rows:var(--tbh) minmax(0,1fr)!important;align-items:center!important;gap:0 18px!important;padding:0 20px!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] header.top .wctl{grid-row:1!important;grid-column:1/-1!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] header.top .brandbtn{grid-row:2!important;grid-column:1!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] header.top .crumb{grid-row:2!important;grid-column:2!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] header.top .chips{grid-row:2!important;grid-column:3!important;justify-self:end!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] .rail{grid-row:3!important;grid-column:1!important;position:relative!important;width:auto!important;max-width:none!important;height:var(--dock)!important;min-height:0!important;margin:0!important;padding:0 14px!important;box-sizing:border-box!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] .rail .brandrow{display:none!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] .rail .rgs,html body.bs.face.face.face[data-face=grafite][data-layout=top] .rail .rg{display:flex!important;flex-direction:row!important;align-items:center!important;width:auto!important;gap:2px!important;padding:0!important;border:0!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] .rail .rsep{display:block!important;width:1px!important;height:20px!important;margin:0 8px!important;background:var(--line)!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] .rail .rb{width:auto!important;height:36px!important;padding:0 12px!important;gap:8px!important;flex-direction:row!important;justify-content:flex-start!important;align-self:center!important;border:0!important;border-radius:10px!important;margin:0!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] .rail .rb>svg{display:block!important;width:17px!important;height:17px!important;flex:none!important;margin:0!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] .rail .rb>span{display:inline!important;flex:none!important;opacity:1!important;white-space:nowrap!important;font-size:12.5px!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] .rail .rb .n{display:none!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] .rail .rb .dot{position:absolute!important;top:6px!important;right:6px!important;transform:none!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] .rail .rx{display:none!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] .rail .sp{flex:1 1 auto!important;min-height:0!important;display:block!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] .rail .rbot{display:flex!important;flex-direction:row!important;align-items:center!important;width:auto!important;margin:0!important;padding:0!important;border:0!important;gap:2px!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] .rail .rbot .bell,html body.bs.face.face.face[data-face=grafite][data-layout=top] .rail .rbot .rb{width:34px!important;height:34px!important;padding:0!important;justify-content:center!important;gap:0!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] .rail .rbot .bell .hl,html body.bs.face.face.face[data-face=grafite][data-layout=top] .rail .rbot .rb span{display:none!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] .rail #bellN{position:absolute!important;top:4px!important;right:4px!important;transform:none!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] #qbox{flex:0 1 300px!important;width:300px!important;max-width:34vw!important;height:32px!important;margin:0 10px 0 0!important;align-self:center!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] .view{grid-row:4!important;grid-column:1!important;min-height:0!important;padding:12px 20px 0!important;margin:0!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] footer.status{grid-row:5!important;grid-column:1!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] .bellpop,html body.bs.face.face.face[data-face=grafite][data-layout=top] .helppop{top:calc(var(--tb,0px) + var(--toph) + 6px)!important;right:16px!important;left:auto!important;bottom:auto!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] .detail,html body.bs.face.face.face[data-face=grafite][data-layout=top] .flashwin{left:0!important;top:calc(var(--tb,0px) + var(--toph))!important;bottom:0!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] #hdrTools{display:none!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] header.top #crumb{font-size:14px;gap:8px;white-space:nowrap}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] header.top #crumb small{margin-left:8px;font-size:12px}
+
+/* 4.7.3 (Grafite): barra de janela no canto superior direito, na faixa 1 do cabeçalho. */
+html body.bs.face.face.face[data-face=grafite][data-layout=top] header.top .wctl{justify-self:end!important;align-self:start!important;margin:0!important}
+
+/* 4.7.3 (Grafite): ícones da linha do dock (ajuda, notificações, ajustes, cor) com o mesmo tamanho. */
+html body.bs.face.face.face[data-face=grafite][data-layout=top] #railBot svg,html body.bs.face.face.face[data-face=grafite][data-layout=top] #hdrMode svg{width:16px!important;height:16px!important}
+
+/* 4.7.3 (Grafite): filtro de categoria vira botão compacto (ícone + contador), alinhado à linha do título, sem colar nos botões de janela. */
+html body.bs.face.face.face[data-face=grafite][data-layout=top] header.top .chips{grid-row:2!important;grid-column:3!important;align-self:center!important;justify-self:end!important;margin:0 0 0 0!important;padding:0!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] header.top .chips .chip.dd{height:30px!important;min-width:64px!important;padding:0 12px!important;gap:8px!important;margin:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] header.top .chips .chip.dd .n{min-width:18px!important;height:18px!important;padding:0 5px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;font-size:11px!important}
+html body.bs.face.face.face[data-face=grafite][data-layout=top] header.top .chips .chip.dd .lbl,html body.bs.face.face.face[data-face=grafite][data-layout=top] header.top .chips .chip.dd .car{display:none!important}

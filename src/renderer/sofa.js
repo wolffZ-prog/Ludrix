@@ -5,7 +5,7 @@ const SOFA = (() => {
   const anim = () => document.documentElement.dataset.anim === 'off' || (S.config && S.config.reduce_motion) ? 'auto' : 'smooth';
   const enabled = () => !S.config || (S.config.gamepad || 'auto') !== 'off';
   const scope = () => {
-    const ctx = $('#ctx'), modal = $('#modal'), det = $('#detail'), wel = $('#welcome'), fl = $('#flashwin'), term = $('#term');
+    const ctx = $('#ctx'), modal = $('#modal'), det = $('#detail'), wel = $('#welcome'), fl = $('#flashwin');
     if (ctx && ctx.classList.contains('on')) return ctx;
     if (modal && modal.classList.contains('on')) return $('#modalBox');
     if (wel && wel.classList.contains('on')) return wel;

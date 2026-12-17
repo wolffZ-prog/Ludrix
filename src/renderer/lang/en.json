@@ -1608,7 +1608,7 @@
     "Nítida": "Sharp",
     "Reduzir movimento": "Reduce motion",
     "Menu recolhível": "Collapsible menu",
-    "No layout com menu à esquerda, o menu mostra só os ícones e expande ao passar o mouse. A biblioteca se ajusta à largura.": "In the layout with a left menu, the menu shows only icons and expands when the mouse moves over it. The library adjusts to the width.",
+    "In the left-menu layout, the menu shows only icons. When you hover, the name appears on top of the screen without moving the library. When off, the menu stays icon-only.": "In the layout with a left menu, the menu shows only icons and expands when the mouse moves over it. The library adjusts to the width.",
     "Corta transições, formas flutuantes, animação do splash e efeitos das capas de uma vez. Liga sozinho quando o sistema pede menos movimento": "Cuts transitions, floating shapes, splash animation and cover effects at once. Turns on by itself when the system asks for less motion",
     "Agrupar por": "Group by",
     "Cabeçalhos recolhíveis na Biblioteca e na Store; a ordenação vale dentro de cada grupo. Também no menu de ordenar": "Collapsible headers in Library and Store; sorting applies inside each group. Also in the sort menu",
@@ -3505,7 +3505,18 @@
     "Lenta deixa as transições mais longas, rápida deixa mais curtas. Não tem efeito quando as animações estão desligadas": "Slow makes transitions longer, fast makes them shorter. No effect when animations are off",
     "Cascata nos cartões": "Card cascade",
     "Os primeiros cartões da biblioteca entram um depois do outro. Precisa de animações completas": "The first library cards enter one after another. Needs full animations",
-    "Muitos": "Many"
+    "Muitos": "Many",
+    "Início": "Home",
+    "Escolha outro filtro.": "Choose another filter.",
+    "Seus jogos com capa, favoritos e tempo jogado": "Your games with cover art, favorites and playtime",
+    "Baixar das fontes que você adicionou": "Download from the sources you added",
+    "Consoles antigos com emulador instalado": "Old consoles with an emulator installed",
+    "Otimizar e preparar o PC antes de jogar": "Optimize and prepare the PC before playing",
+    "Adicione um jogo pela Store ou pela Biblioteca. Quando você jogar, ele aparece em Continuar.": "Add a game from the Store or the Library. When you play, it shows up in Continue.",
+    "jogos instalados": "installed games",
+    "Início — visão geral": "Home — overview",
+    "Ardósia": "Slate",
+    "Imagem de fundo do Face Arquivo. O quente é o padrão; o vermelho e preto é secundário.": "Background image for the Archive face. Warm is the default; red and black is secondary."
   },
   "patterns": [
     [

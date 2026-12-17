@@ -1,5 +1,47 @@
 # Changelog
 
+## 4.7.3 — 2026-09-05 (cabeçalho, Aparência em Temas e Visual, detalhe na janela toda)
+
+- **Cabeçalho:** busca centralizada. Ao lado dela: título da página, botão de filtros novo e os ícones de Ajuda, Notificações, Configurações e perfil (saíram da barra lateral). A linha de categorias saiu; as categorias agora ficam no topo do painel Filtros e exibição.
+- **Títulos das abas:** alinhados à esquerda, na borda da grade (Biblioteca, Loja, Emuladores, Mods).
+- **Detalhe do jogo:** ocupa a janela inteira, incluindo a barra lateral e o topo. O Voltar fica no canto.
+- **Fosco em tudo:** barra lateral, cabeçalho e barra de status também usam o vidro dos cards e painéis.
+- **Aparência:** dividida em Temas e Visual.
+  - **Temas:** modo claro/escuro, horário e a lista dos temas .lxtheme instalados (aplicar, editar, exportar, apagar; importar um novo).
+  - **Visual:** Personalizar (cores, transparência, fundo, animações, cartões) e Janela, Navegação, Modo sofá, Escala e Efeitos.
+- **Correção:** as opções de Aparência voltaram a gravar. A remoção do Estúdio na 4.7.2 tinha deixado uma referência quebrada em setCfg.
+- **Modo claro do Padrão:** aplica o fundo claro.
+- **Fundo do Padrão:** mais escuro.
+- **Temas incompatíveis:** um tema cujo layout não é o atual do Ludrix não é importado nem aplicado; o app mostra o motivo.
+
+- **Grafite com dock no topo:** o Grafite passa a ter o menu numa faixa no topo, com nomes ao lado dos ícones, busca e ferramentas à direita. A marca e o título da aba ficam na faixa de cima. Os demais temas e o Padrão continuam com a barra lateral.
+- **Logo do Padrão:** o ©LUDRIX volta para a altura da busca e dos botões, na faixa de cima (estava abaixo).
+
+- **Menu lateral do Padrão:** ao passar o mouse, o nome do item aparece por cima da tela, sem empurrar a biblioteca (como já era). Com "Menu recolhível" desligado, o menu fica só com ícones. A descrição da configuração foi atualizada.
+- **Testes do menu:** o teste ponta a ponta do menu recolhível foi ajustado a esse comportamento.
+
+- **Altura das abas (Padrão):** o painel principal das abas (Biblioteca, Loja, Emuladores, Mods e Ajustes) vai até o fim da área, em vez de parar no meio. Só altura: textos e cards não mudam.
+- **Escala automática:** em janela maximizada a interface não passa de 100% (antes chegava a 135%), para os cards e textos não ficarem grandes demais. Janelas menores não mudam.
+- **Cabeçalho do Padrão mais baixo:** 94 px para 80 px, em todas as abas. A busca e a marca sobem 7 px.
+- **Barra lateral e abas sobem juntas (Padrão):** a barra lateral começa no mesmo topo do conteúdo, sem linhas entre os ícones.
+- **Vidro fosco em tudo (Padrão):** o desfoque vale para a janela inteira. Não aparecem mais frestas horizontais entre cabeçalho, barra de status e barra lateral.
+- **Cards mais escuros (Padrão):** os cards da biblioteca têm vidro mais escuro.
+- **Respiro nas abas (Padrão):** o conteúdo abaixo do título desce 16 px e ganha 12 px de margem lateral, sem colar nos botões do cabeçalho.
+- **Selo NOVO na biblioteca (Padrão):** o título da capa sem imagem desce abaixo do selo, que não cobre mais o nome do jogo.
+- **Menu recolhido (Padrão):** ao passar o mouse, o contador da barra não cobre a primeira letra do nome (o B de Biblioteca).
+- **Botões do topo (Padrão):** Emuladores, Mods e Ajustes não cortam mais os botões do cabeçalho; o conteúdo dessas abas desce 20 px.
+
+## 4.7.2 — 2026-09-05 (Início, Sobre e Studio removido)
+
+- **Início:** nova aba no menu (acima da Biblioteca). Mostra Continuar, Novos na biblioteca, atalhos e Seu PC.
+- **Continuar:** saiu da Biblioteca e foi para o Início.
+- **Seu PC:** saiu de Sistema e foi para o Início.
+- **Sobre:** aba própria em Configurações.
+- **Estúdio de Aparência:** removido do front e do back (botão, scripts, CSS e testes).
+- **Busca e filtros:** fundo transparente.
+- **Títulos das abas:** alinhados à esquerda.
+- **Detalhe do jogo:** vidro fosco.
+
 ## 4.7.1 — 2026-09-05 (correções da 4.7.0)
 
 - **Moldura:** a janela abre sem a barra do Windows por padrão. Quem já tinha a moldura salva passa por uma migração única; para voltar, Configurações › Janela.

@@ -180,7 +180,7 @@ async function cmdRuntime(dst = path.join(OUT, 'stage', 'runtime'), arch = '') {
     log('runtime:', dst);
     return dst;
 }
-async function brandExe(exe, desc, orig) {
+async function brandExe(exe, desc, orig, icoPath) {
     let rcedit;
     try {
         rcedit = require(path.join(ROOT, 'node_modules', 'rcedit'));
@@ -192,7 +192,7 @@ async function brandExe(exe, desc, orig) {
         return;
     }
     const v = version();
-    const icon = path.join(ROOT, 'src', 'main', 'assets', 'icons', 'icon.ico');
+    const icon = icoPath || path.join(ROOT, 'src', 'main', 'assets', 'icons', 'icon.ico');
     const opts = {
         'version-string': { CompanyName: 'WOLFFZ', FileDescription: desc, ProductName: 'LudrixHub', OriginalFilename: orig, LegalCopyright: 'MIT', InternalName: 'Ludrix' },
         'file-version': v, 'product-version': v, icon,
@@ -218,8 +218,13 @@ async function cmdFolder() {
     cmdApp(path.join(folder, 'app'));
     await cmdRuntime(path.join(folder, 'runtime'), 'x64');
     const bin = path.join(ROOT, 'src', 'main', 'assets', 'bin');
-    for (const f of ['Ludrix.exe', 'LudrixConsole.exe'])
-        fs.copyFileSync(path.join(bin, f), path.join(folder, f));
+    // Os launchers vêm pré-compilados em assets/bin com o ícone do momento da compilação; aplica o ícone atual em cada um.
+    const launchers = [['Ludrix.exe', 'LudrixHub', 'Ludrix.exe', 'icon.ico'], ['LudrixConsole.exe', 'LudrixHub (modo console)', 'LudrixConsole.exe', 'console.ico']];
+    for (const [f, desc, orig, ico] of launchers) {
+        const dst = path.join(folder, f);
+        fs.copyFileSync(path.join(bin, f), dst);
+        if (WIN) await brandExe(dst, desc, orig, path.join(ROOT, 'src', 'main', 'assets', 'icons', ico));
+    }
     for (const d of ['games', 'emulation', 'downloads'])
         fs.mkdirSync(path.join(folder, d), { recursive: true });
     fs.writeFileSync(path.join(folder, 'LEIA-ME.txt'), `LudrixHub ${v}\r\n\r\nAbra Ludrix.exe. Jogos, emuladores e downloads ficam nesta pasta; ajustes, biblioteca, saves copiados e backups ficam em %APPDATA%\\.ludrixdata.\r\nQuer tudo dentro desta pasta (pendrive, HD externo)? Crie um arquivo vazio chamado portable.txt ao lado de Ludrix.exe antes de abrir.\r\nLudrixConsole.exe abre o modo console (controle).\r\nAtualizações: dentro do Ludrix, em Ajustes > Sistema > Checar atualizações.\r\n`);

@@ -39,6 +39,7 @@ const metrics = (page) => page.evaluate(() => {
     collapsible: document.body.classList.contains('nav-collapse'),
     layout: document.body.dataset.layout || '',
     nav: document.body.dataset.nav || '',
+    railZ: Number(getComputedStyle(rail).zIndex) || 0,
   };
 });
 
@@ -75,9 +76,10 @@ async function main() {
     await page.hover('#rail .rb[data-view="home"]');
     await sleep(600);
     const open = await metrics(page);
-    check('passar o mouse expande o menu', open.railW > 200, `${open.railW}px`);
+    check('passar o mouse não empurra: a barra continua só com ícones', open.railW < 100, `${open.railW}px`);
     check('rótulos aparecem quando expandido', open.labelOpacity === '1', `opacidade ${open.labelOpacity}`);
-    check('biblioteca encolhe para caber o menu aberto', open.mainW < closed.mainW - 100, `${closed.mainW}px → ${open.mainW}px`);
+    check('biblioteca não se mexe quando o nome aparece por cima', Math.abs(open.mainW - closed.mainW) <= 2, `${closed.mainW}px → ${open.mainW}px`);
+    check('nome por cima fica acima do conteúdo', open.railZ >= 100, `z-index ${open.railZ}`);
     await page.screenshot({ path: path.join(SHOTS, 'nav-open.png') });
 
     await page.mouse.move(900, 520);
@@ -90,7 +92,7 @@ async function main() {
     await sleep(600);
     await page.mouse.move(900, 520);
     const off = await metrics(page);
-    check('desligar o menu recolhível deixa o menu sempre aberto', off.railW > 200 && !off.collapsible, `${off.railW}px, classe ${off.collapsible}`);
+    check('desligar o menu recolhível mantém só os ícones, sem nomes', off.railW < 100 && !off.collapsible, `${off.railW}px, classe ${off.collapsible}`);
     await page.evaluate(() => setCfg({ nav_collapse: true }));
     await sleep(500);
 

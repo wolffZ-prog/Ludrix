@@ -11,3 +11,6 @@ html body.bs.face.face[data-face=azulejo] .card:hover{border-color:var(--accent)
 html body.bs.face.face[data-face=azulejo] .btn{border-radius:3px}
 html body.bs.face.face[data-face=azulejo] .btn.p{box-shadow:inset 0 0 0 2px var(--bg),inset 0 0 0 3px var(--accent)}
 html body.bs.face.face[data-face=azulejo] .sec,html body.bs.face.face[data-face=azulejo] .as-window{border-radius:4px;border:1px solid var(--line2);background:color-mix(in srgb,var(--card) 92%,transparent)}
+
+/* Modo claro (4.7.3): o padrão de azulejo é lavado por uma camada clara para não competir com os cartões. */
+html[data-light="1"] body.bs.face.face[data-face=azulejo]{background:linear-gradient(rgba(255,253,247,.84),rgba(255,253,247,.84)),var(--tile) 0 0/64px 64px,var(--bg)}

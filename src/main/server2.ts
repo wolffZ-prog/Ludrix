@@ -66,7 +66,7 @@ async function routeGet2(res, p, q, be, port) {
     if (p === '/api/disc/tool')
         return server.sendJson(res, be.repack.tool()), true;
     if (p === '/api/config/defaults') {
-        // só leitura: devolve o padrão das chaves pedidas (ex.: o Estúdio de Aparência ao restaurar)
+        // só leitura: devolve o padrão das chaves pedidas
         const keys = String(q.get('keys') || '').split(',').filter(Boolean).slice(0, 60);
         const out: Record<string, any> = {};
         for (const k of keys)

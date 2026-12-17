@@ -10,3 +10,6 @@ html body.bs.face.face[data-face=planetario] .card:hover{border-color:var(--acce
 html body.bs.face.face[data-face=planetario] .btn{border-radius:999px}
 html body.bs.face.face[data-face=planetario] .btn.p{box-shadow:0 0 18px -6px var(--accent)}
 html body.bs.face.face[data-face=planetario] .sec{border-radius:18px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 88%,transparent)}
+
+/* Modo claro (4.7.3): o anel de órbita é um detalhe; no claro ele ocupava a tela inteira. */
+html[data-light="1"] body.bs.face.face[data-face=planetario]::before{opacity:.3}

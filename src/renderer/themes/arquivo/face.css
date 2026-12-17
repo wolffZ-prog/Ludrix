@@ -649,3 +649,162 @@ html[data-light="1"] body.bs.face.face.face[data-face=arquivo][data-arq-bg=ardos
 html[data-light="1"] body.bs.face.face.face[data-face=arquivo][data-arq-bg=vermelho] #fx{background-image:linear-gradient(rgba(240,237,231,.84),rgba(240,237,231,.84)),url(/ui/bg/arquivo-vermelho.jpg)!important}
 /* fundo vermelho e preto: opção secundária */
 html body.bs.face.face.face[data-face=arquivo][data-arq-bg=vermelho] #fx{background-image:url(/ui/bg/arquivo-vermelho.jpg)!important}
+/* 4.7.2 (r36): busca e filtros sem fundo; títulos das abas à esquerda; detalhe com vidro */
+html body.bs.face.face.face[data-face=arquivo] header.top .search input,html body.bs.face.face.face[data-face=arquivo] #app .h1>.btn.xs,html body.bs.face.face.face[data-face=arquivo] #app .h1 .filt>.btn,html body.bs.face.face.face[data-face=arquivo] #app .h1 #sort,html body.bs.face.face.face[data-face=arquivo] #app .h1 .dd,html body.bs.face.face.face[data-face=arquivo] #app .dd-menu,html body.bs.face.face.face[data-face=arquivo] #app .filt-pop{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body.bs.face.face.face[data-face=arquivo] #app .vhead,html body.bs.face.face.face[data-face=arquivo] #app .h1{justify-content:flex-start!important;text-align:left!important}
+html body.bs.face.face.face[data-face=arquivo] #app .vhead h2,html body.bs.face.face.face[data-face=arquivo] #app .h1 h2{margin-left:0!important}
+html body.bs.face.face.face[data-face=arquivo] .detail{background:var(--arq-glass)!important;backdrop-filter:blur(14px) saturate(115%)!important;-webkit-backdrop-filter:blur(14px) saturate(115%)!important}
+/* 4.7.2 (r37): aba Início — continuar, novos, atalhos e Seu PC */
+html body.bs.face.face.face[data-face=arquivo] #app .ini{display:flex;flex-direction:column;gap:26px;padding:4px 0 28px}
+html body.bs.face.face.face[data-face=arquivo] #app .ini .h1{margin:0}
+html body.bs.face.face.face[data-face=arquivo] #app .ini-row .sh{display:flex;align-items:baseline;gap:10px;margin:0 0 10px}
+html body.bs.face.face.face[data-face=arquivo] #app .ini-row .sh h3{margin:0;font:400 9px var(--arq-mono);letter-spacing:calc(2px * var(--arq-lsk));text-transform:var(--arq-ltt);color:var(--arq-ink2)}
+html body.bs.face.face.face[data-face=arquivo] #app .ini-row .sh small{font:400 8.5px var(--arq-mono);color:var(--arq-ink3)}
+html body.bs.face.face.face[data-face=arquivo] #app .ini-row .sr{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 10px}
+html body.bs.face.face.face[data-face=arquivo] #app .ini .si{flex:none;width:260px;display:flex;align-items:center;gap:12px;padding:8px;border-radius:var(--arq-r);background:var(--arq-glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;min-width:0}
+html body.bs.face.face.face[data-face=arquivo] #app .ini .si img{width:40px;height:56px;object-fit:cover;border-radius:6px;flex:none}
+html body.bs.face.face.face[data-face=arquivo] #app .ini .si b{display:block;font:400 10px var(--arq-mono);letter-spacing:1px;text-transform:uppercase;color:var(--arq-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.bs.face.face.face[data-face=arquivo] #app .ini .si small{display:block;font:400 8.5px var(--arq-mono);color:var(--arq-ink3);margin-top:4px}
+html body.bs.face.face.face[data-face=arquivo] #app .ini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+html body.bs.face.face.face[data-face=arquivo] #app .ini-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px 16px;border-radius:var(--arq-r);border:1px solid var(--arq-hair);background:var(--arq-glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--arq-ink);cursor:pointer}
+html body.bs.face.face.face[data-face=arquivo] #app .ini-card b{font:400 10.5px var(--arq-mono);letter-spacing:1.5px;text-transform:uppercase}
+html body.bs.face.face.face[data-face=arquivo] #app .ini-card small{font:400 11px/1.4 var(--font-text);color:var(--arq-ink2)}
+html body.bs.face.face.face[data-face=arquivo] #app .ini-card:hover{border-color:var(--arq-br)}
+html body.bs.face.face.face[data-face=arquivo] #app .ini-empty{padding:18px 20px;border-radius:var(--arq-r);background:var(--arq-glass);display:flex;flex-direction:column;gap:6px}
+html body.bs.face.face.face[data-face=arquivo] #app .ini-empty small{font:400 11px/1.4 var(--font-text);color:var(--arq-ink2)}
+
+
+/* ---------- 4.7.3: títulos e abas à esquerda; detalhe na janela toda; fosco em tudo ---------- */
+html body.bs.face.face.face[data-face=arquivo] #app .vhead{align-items:stretch!important}
+html body.bs.face.face.face[data-face=arquivo] #app .vhead>.tabs{align-self:flex-start}
+html body.bs.face.face.face[data-face=arquivo] .detail{left:0!important;top:0!important;z-index:320}
+html body.bs.face.face.face[data-face=arquivo] .detail .dclose{left:36px!important;top:18px!important}
+html body.bs.face.face.face[data-face=arquivo] .rail,html body.bs.face.face.face[data-face=arquivo] header.top,html body.bs.face.face.face[data-face=arquivo] .status{background:var(--arq-glass)!important;backdrop-filter:blur(14px) saturate(115%)!important;-webkit-backdrop-filter:blur(14px) saturate(115%)!important}
+
+/* ---------- 4.7.3 (protótipo): fundo do Padrão mais escuro; busca centralizada; ícones e filtros no cabeçalho ---------- */
+html body.bs.face.face.face[data-face=arquivo]:not([data-arq-bg=vermelho]) #fx{background-image:linear-gradient(rgba(6,7,9,.66),rgba(6,7,9,.66)),url(/ui/bg/arquivo-470.jpg)!important}
+html body.bs.face.face.face[data-face=arquivo][data-layout=rail] header.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,440px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center;align-content:center;column-gap:12px}
+html body.bs.face.face.face[data-face=arquivo][data-layout=rail] header.top #qbox{grid-column:2;grid-row:1;justify-self:center;align-self:center;width:100%;max-width:440px;margin:0}
+html body.bs.face.face.face[data-face=arquivo][data-layout=rail] header.top #chips,html body.bs.face.face.face[data-face=arquivo][data-layout=rail] header.top .sp{display:none!important}
+html body.bs.face.face.face[data-face=arquivo].hdrtools-on header.top .hdrtools{grid-column:3;grid-row:1;justify-self:end;align-self:center;gap:10px}
+html body.bs.face.face.face[data-face=arquivo].hdrtools-on header.top .hdrtools .crumb{font:400 11px var(--arq-mono);letter-spacing:calc(1.5px * var(--arq-lsk));text-transform:var(--arq-ltt);color:var(--arq-ink2);margin-right:8px;white-space:nowrap}
+html body.bs.face.face.face[data-face=arquivo].hdrtools-on #railBot{display:none!important}
+html body.bs.face.face.face[data-face=arquivo] .hdrtools{display:none;align-items:center;gap:6px}
+html body.bs.face.face.face[data-face=arquivo].hdrtools-on .hdrtools{display:flex}
+html body.bs.face.face.face[data-face=arquivo] .hdrtools>button{position:relative;width:34px;height:34px;min-width:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--arq-r);border:1px solid var(--arq-hair);background:var(--arq-glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--arq-ink2)}
+html body.bs.face.face.face[data-face=arquivo] .hdrtools>button:hover{color:var(--arq-ink);border-color:var(--arq-br)}
+html body.bs.face.face.face[data-face=arquivo] .hdrtools>button svg{width:16px;height:16px}
+html body.bs.face.face.face[data-face=arquivo] .hdrtools .hl{display:none!important}
+
+/* 4.7.3 (logo): ©LUDRIX na mesma altura da busca e dos botões (primeira faixa do cabeçalho), não abaixo.
+   As faixas do cabeçalho ficam como antes (68 px + 26 px), só a marca muda de faixa. */
+@media (min-width:721px){
+  html body.bs.face.face.face[data-face=arquivo][data-layout=rail] header.top{grid-template-rows:68px 26px!important}
+  html body.bs.face.face.face[data-face=arquivo][data-layout=rail] header.top .brandbtn{grid-row:1!important;grid-column:1!important;align-self:center!important}
+}
+
+/* 4.7.3 (menu): com o menu aberto pelo mouse, o nome dos itens fica por cima de todo o conteúdo da biblioteca.
+   Sem o mouse em cima, a barra segue no nível normal (toasts e pop-ups continuam acima). */
+html body.bs.face.face.face[data-face=arquivo].nav-collapse[data-nav=side] #app.nav-open .rail,
+html body.bs.face.face.face[data-face=arquivo].nav-collapse[data-nav=side].nav-open #app .rail{z-index:500!important}
+
+/* 4.7.3 (menu): "Menu recolhível" desligado = barra só com ícones, sem nomes (decisão do usuário).
+   A moldura esconde os ícones e mostra os nomes cortados; aqui volta o ícone e some o nome. */
+html body.bs.face.face.face[data-face=arquivo][data-nav=side]:not(.nav-collapse) #app .rail .rb,
+html body.bs.face.face.face[data-face=arquivo][data-nav=side]:not(.nav-collapse) #app .rail .rbot .rb,
+html body.bs.face.face.face[data-face=arquivo][data-nav=side]:not(.nav-collapse) #app .rail .rbot .bell{width:44px!important;height:44px!important;margin:2px auto!important;padding:0!important;gap:0!important;justify-content:center!important;align-items:center!important;border-radius:12px!important}
+html body.bs.face.face.face[data-face=arquivo][data-nav=side]:not(.nav-collapse) #app .rail .rb>svg,
+html body.bs.face.face.face[data-face=arquivo][data-nav=side]:not(.nav-collapse) #app .rail .rbot .rb>svg,
+html body.bs.face.face.face[data-face=arquivo][data-nav=side]:not(.nav-collapse) #app .rail .rbot .bell>svg{display:block!important;width:18px!important;height:18px!important;flex:none!important;margin:0!important}
+html body.bs.face.face.face[data-face=arquivo][data-nav=side]:not(.nav-collapse) #app .rail .rb>span,
+html body.bs.face.face.face[data-face=arquivo][data-nav=side]:not(.nav-collapse) #app .rail .rbot .rb>span,
+html body.bs.face.face.face[data-face=arquivo][data-nav=side]:not(.nav-collapse) #app .rail .rbot .hl{display:none!important}
+
+/* 4.7.3 (altura das abas): o painel principal da aba cresce até o fim da área, em vez de parar no meio.
+   Só altura: o conteúdo interno, textos e cards seguem iguais. Abas com conteúdo maior continuam rolando. */
+@media (min-width:721px){
+  html body.bs.face.face.face[data-face=arquivo] #view>.libpanel,
+  html body.bs.face.face.face[data-face=arquivo] #view>.vpanel{flex:1 0 auto}
+}
+
+/* 4.7.3 (vidro claro): fundo quente sem o véu escuro, como na imagem aprovada. Rail e cards sobem juntos, alinhados ao topo da área (sem tocar o cabeçalho), e o rail encolhe para a altura dos ícones. */
+@media (min-width:721px){
+  html body.bs.face.face.face[data-face=arquivo][data-arq-bg=quente] #fx{background-image:url(/ui/bg/arquivo-470.jpg)!important}
+  html body.bs.face.face.face[data-face=arquivo] .view{padding-top:0!important}
+  html body.bs.face.face.face[data-face=arquivo] #rail{height:auto!important;align-self:start!important;margin-top:0!important;padding-bottom:18px!important}
+  /* 4.7.3 (Favoritos): o painel não depende mais do elemento vazio que some ao trocar o filtro. Sem gap e sem recuo, o painel fica sempre em y=60. */
+  html body.bs.face.face.face[data-face=arquivo] #view{gap:0!important}
+  html body.bs.face.face.face[data-face=arquivo] #view>.libpanel{margin-top:0!important}
+  /* 4.7.3 (P9): o painel das abas (.vpanel) começa no mesmo y do #view, então os botões do topo não são cortados. */
+  html body.bs.face.face.face[data-face=arquivo] #view>.vpanel{margin-top:0!important}
+}
+
+/* 4.7.3 (vidro em tudo): rail, cabeçalho e barra de status com o mesmo vidro dos painéis. O rail sobe um pouco (sem encostar na busca, que termina em y=48). */
+@media (min-width:721px){
+  html body.bs.face.face.face[data-face=arquivo] #rail{margin-top:-20px!important;background:rgba(16,18,22,.12)!important;backdrop-filter:blur(var(--arq-blur))!important;-webkit-backdrop-filter:blur(var(--arq-blur))!important;border:0!important;border-radius:0!important}
+  html body.bs.face.face.face[data-face=arquivo] #rail .rb{border-bottom:0!important}
+  html body.bs.face.face.face[data-face=arquivo] header.top{background:var(--arq-pnl);backdrop-filter:blur(var(--arq-blur));-webkit-backdrop-filter:blur(var(--arq-blur))}
+  html body.bs.face.face.face[data-face=arquivo] footer.status{background:var(--arq-pnl);backdrop-filter:blur(var(--arq-blur));-webkit-backdrop-filter:blur(var(--arq-blur))}
+}
+
+/* 4.7.3 (cabeçalho menor): o cabeçalho do Padrão fica com 80 px (antes 94) em todas as páginas; a busca e a linha de categorias ficam mais juntas. Biblioteca e barra lateral sobem juntas. */
+html body.bs.face.face.face[data-face=arquivo]{--hdr:80px;--tbh:14px}
+@media (min-width:721px){
+  html body.bs.face.face.face[data-face=arquivo] header.top{grid-template-rows:var(--tbh) 46px 14px}
+}
+
+/* 4.7.3 (vidro em tudo, 2): a coluna da esquerda tem vidro do topo até o rodapé (sem o fundo aparente abaixo dos ícones); cards da biblioteca com vidro mais escuro. */
+@media (min-width:721px){
+  html body.bs.face.face.face[data-face=arquivo] #rail{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  html body.bs.face.face.face[data-face=arquivo] #view{position:relative;z-index:5;margin-top:-20px!important}
+  html body.bs.face.face.face[data-face=arquivo] header.top{position:relative;z-index:1}
+  html body.bs.face.face.face[data-face=arquivo] #app::before{content:'';grid-row:3;grid-column:1;align-self:stretch;margin-top:-20px;background:rgba(16,18,22,.12);backdrop-filter:blur(var(--arq-blur));-webkit-backdrop-filter:blur(var(--arq-blur));pointer-events:none}
+  html body.bs.face.face.face[data-face=arquivo] #view .card{background:rgba(7,8,11,.45)!important;backdrop-filter:blur(var(--arq-blur))!important;-webkit-backdrop-filter:blur(var(--arq-blur))!important}
+}
+
+/* 4.7.3 (fosco em tudo): o desfoque do vidro vale para a janela toda, sem bordas de desfoque no cabeçalho, na barra de status e na coluna da esquerda (eram as frestas horizontais). */
+@media (min-width:721px){
+  html body.bs.face.face.face[data-face=arquivo] #app{background:rgba(16,18,22,.12);backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15)}
+  html body.bs.face.face.face[data-face=arquivo] header.top,html body.bs.face.face.face[data-face=arquivo] footer.status,html body.bs.face.face.face[data-face=arquivo] #rail{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  html body.bs.face.face.face[data-face=arquivo] #app::before{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+
+/* 4.7.3 (fosco em tudo, 2): o painel da aba não tem fundo nem borda próprios; o vidro fosco é a janela toda e os cards/cartões seguem com vidro. */
+@media (min-width:721px){
+  html body.bs.face.face.face.face[data-face=arquivo] #app #view>.libpanel,html body.bs.face.face.face.face[data-face=arquivo] #app #view>.vpanel{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;box-shadow:none!important}
+}
+
+/* 4.7.3 (respiro): o conteúdo abaixo do título das abas do Padrão desce um pouco e ganha margem lateral, para não colar nos botões do cabeçalho. Vale para todas as abas. */
+@media (min-width:721px){
+  html body.bs.face.face.face.face[data-face=arquivo] #app #view>.libpanel>:not(.h1):not(.vhead),
+  html body.bs.face.face.face.face[data-face=arquivo] #app #view>.vpanel>:not(.h1):not(.vhead){margin-top:16px!important;margin-left:12px!important;margin-right:12px!important}
+}
+
+/* 4.7.3 (P8): o placeholder da capa sem imagem desce abaixo do selo (NOVO, HOJE, NO PC), para o título não ficar por baixo do selo. */
+@media (min-width:721px){
+  html body.bs.face.face.face.face[data-face=arquivo] #app .card:has(.rib) .ph{padding-top:30px!important}
+}
+
+/* 4.7.3 (P4): no hover do menu recolhido, o contador (.n) fica por cima do começo do rótulo. Com contador vazio ele some; com número, o rótulo começa depois dele, para a primeira letra (o B de BIBLIOTECA) não ficar apagada. */
+html body.bs.face.nav-collapse[data-nav=side] #app .rail .rb:hover>.n:empty{display:none!important}
+html body.bs.face.nav-collapse[data-nav=side] #app .rail .rb:has(>.n:not(:empty)):hover>span:not(.n){padding-left:34px!important}
+
+/* 4.7.3 (popups): os balões de Notificações e Ajuda abrem embaixo do próprio botão, no topo direito. Uma regra antiga do base.css os ancorava à esquerda e no rodapé (layout de dock). */
+html body.bs.face.face.face[data-face=arquivo] .bellpop{position:fixed!important;left:auto!important;right:28px!important;top:56px!important;bottom:auto!important}
+html body.bs.face.face.face[data-face=arquivo] .helppop{position:fixed!important;left:auto!important;right:74px!important;top:56px!important;bottom:auto!important}
+
+/* 4.7.3 (opção B): o título repetido do topo (BIBLIOTECA / N JOGOS) sai; o título da aba já aparece logo abaixo. Com moldura removida, os botões minimizar/maximizar/fechar ficam no topo direito, a 30 px de altura, e os ícones de Ajuda, Notificações e perfil param antes deles. */
+html body.bs.face.face.face[data-face=arquivo] #crumb{display:none!important}
+@media (min-width:721px){
+  html body.bs.face.face.face[data-face=arquivo].frameless{--tbh:30px}
+  html body.bs.face.face.face[data-face=arquivo].frameless header.top .wctl{margin-top:7px!important;height:30px!important}
+  html body.bs.face.face.face[data-face=arquivo].frameless header.top .wctl button{height:30px!important}
+  html body.bs.face.face.face[data-face=arquivo].frameless header.top #hdrTools{margin-right:116px!important}
+}
+
+/* 4.7.3 (área do logo): o botão ©LUDRIX ocupa só a largura do próprio logo, não a coluna inteira do cabeçalho. */
+html body.bs.face.face.face[data-face=arquivo] header.top .brandbtn{justify-self:start!important;width:auto!important;max-width:100%!important}
+
+/* 4.7.3 (modo claro): o fundo padrão (sem data-arq-bg) não pode continuar com o escurecimento do modo escuro. */
+html[data-light="1"] body.bs.face.face.face.face[data-face=arquivo][data-arq-bg=quente] #fx{background-image:linear-gradient(rgba(240,237,231,.84),rgba(240,237,231,.84)),url(/ui/bg/arquivo-470.jpg)!important}
+html[data-light="1"] body.bs.face.face.face.face[data-face=arquivo]:not([data-arq-bg]) #fx{background-image:linear-gradient(rgba(240,237,231,.84),rgba(240,237,231,.84)),url(/ui/bg/arquivo-470.jpg)!important}

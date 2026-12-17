@@ -1,0 +1,27 @@
+:root{
+  --bg:#e8e8e8;
+  --bg2:#f2f2f2;
+  --panel:#f4f4f4;
+  --card:#ffffff;
+  --card2:#e2e2e2;
+  --line:rgba(0,0,0,.10);
+  --line2:rgba(0,0,0,.24);
+  --text:#161616;
+  --muted:#4a4a4a;
+  --muted2:#7a7a7a;
+  --green:#107c10;
+  --green2:#0b5c0b;
+  --red:#c42b1c;
+  --amber:#8a6d00;
+  --shadow:0 12px 30px -14px rgba(0,0,0,.35);
+  --glow1:transparent;
+  --glow2:transparent;
+  --glow3:transparent;
+  --ph-from:#ffffff;
+  --ph-to:#e2e2e2;
+  --img-fade:#e8e8e8;
+  --logo-bg:#107c10;
+  --mono:#161616;
+  --mono2:#4a4a4a;
+  color-scheme:light;
+}

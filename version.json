@@ -1,9 +1,9 @@
 {
-  "version": "4.7.1",
+  "version": "4.7.3",
   "channel": "stable",
   "date": "2026-09-05",
   "name": "LudrixHub",
-  "changelog": "Abas no estilo chip, cards sem contornos e centralizados, rolagem sem empurrar o conteúdo.",
+  "changelog": "Cabeçalho com busca centralizada, ícones ao lado e filtros; Aparência com Temas e Visual; detalhe na janela toda; fosco em tudo.",
   "patch_min": "4.0.19",
   "release": "full"
 }

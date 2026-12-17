@@ -21,23 +21,25 @@ function settingsCacheFill() {
 async function renderSettings(fresh) {
   const { themes, cache, repos, hw } = settingsData(fresh);
   if (S.view !== 'settings') return;
-  if ((S.tab.settings || 'general') === 'custom' && !S.custom) S.custom = await api.get('/api/custom');
-  if ((S.tab.settings || 'general') === 'custom' && !S.fonts) S.fonts = ((await api.get('/api/fonts')) || {}).fonts || [];
+  if (['custom', 'appearance'].includes(S.tab.settings || 'general') && !S.custom) S.custom = await api.get('/api/custom');
+  if (['custom', 'appearance'].includes(S.tab.settings || 'general') && !S.fonts) S.fonts = ((await api.get('/api/fonts')) || {}).fonts || [];
   if (S.view !== 'settings') return;
   const keepScroll = $('#view').scrollTop;
   const c = S.config; const tab = S.tab.settings || 'general';
   const sw = (k, label, desc) => `<div class="frow"><div class="l"><b>${label}${restartTag(k)}</b><span>${desc}</span></div><button class="sw ${c[k] ? 'on' : ''}" onclick="setCfg({${k}:!S.config.${k}})"></button></div>`;
   const TABS = [
     ['general', 'Geral', 'cog', ['idioma', 'perfis', 'janela_geral', 'notificacoes', 'teclado', 'orientacao']],
-    ['appearance', 'Aparência', 'image', ['tema', 'janela', 'navegacao', 'sofa', 'escala', 'efeitos']],
+    ['appearance', 'Aparência', 'image', ['temas_lista']],
+    ['visual', 'Visual', 'image', ['modo_horario', 'janela', 'navegacao', 'sofa', 'escala', 'efeitos']],
     ['library', 'Biblioteca', 'home', ['cartoes', 'capas', 'pastas']],
     ['play', 'Ao jogar', 'play', ['ao_abrir', 'discord', 'linux', 'saves', 'emuladores', 'controle', 'console']],
     ['store', 'Store e downloads', 'dl', ['fontes', 'store', 'instalacao', 'torrent']],
     ['tools', 'Ferramentas', 'wrench', ['verificar', 'importar', 'exportar', 'diagnostico', 'limpeza']],
-    ['system', 'Sistema', 'cpu', ['pc', 'segundo_plano', 'atualizacoes', 'dados', 'perigo', 'sobre']],
+    ['system', 'Sistema', 'cpu', ['segundo_plano', 'atualizacoes', 'dados', 'perigo']],
+    ['about', 'Sobre', 'info', ['sobre']],
   ];
   S._settingsTabs = TABS;
-  const TAB_MAP = { updates: 'system', about: 'system', downloads: 'store' }; if (TAB_MAP[S.tab.settings]) { S._settingsJump = S._settingsJump || (S.tab.settings === 'updates' ? 'Atualizações' : S.tab.settings === 'about' ? 'Sobre' : ''); S.tab.settings = TAB_MAP[S.tab.settings]; }
+  const TAB_MAP = { updates: 'system', downloads: 'store' }; if (TAB_MAP[S.tab.settings]) { S._settingsJump = S._settingsJump || (S.tab.settings === 'updates' ? 'Atualizações' : S.tab.settings === 'about' ? 'Sobre' : ''); S.tab.settings = TAB_MAP[S.tab.settings]; }
   const sec = (id, title, rows, o = {}) => { const main = rows.filter(Boolean).join(''), adv = (o.adv || []).filter(Boolean).join(''); if (!main && !adv) return ''; return `<div class="sec${o.cls ? ' ' + o.cls : ''}${!main ? ' advonly' : ''}" id="s-${id}" data-sec="${esc(title)}"><h3>${title}${o.help ? ' ' + help(o.help) : ''}</h3>${o.p ? `<p>${o.p}</p>` : ''}${main}${adv ? `<div class="adv">${adv}</div>` : ''}</div>`; };
   const accents = ['#6b93d6', '#22c55e', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6', '#eab308', '#f97316', '#8b5cf6'];
   const SEC = {
@@ -71,6 +73,14 @@ async function renderSettings(fresh) {
     orientacao: () => sec('orientacao', 'Orientação', [`
     <div class="frow"><div class="l"><b>Tour de boas-vindas</b><span>As telas da primeira abertura</span></div><button class="btn s sm" onclick="welcomeTour()">Ver de novo</button></div>`]),
     tema: () => themesHtml(c),
+    modo_horario: () => modeIsSystem() ? sec('modo_horario', 'Horário do claro', [`<div class="frow"><div class="l"><b>Quando "Sistema"</b><span>Seguir o ${OSN()} troca junto com o modo claro/escuro dele; por horário usa as horas abaixo</span></div>${cfgSel('theme_schedule', [[false, 'Seguir o ' + OSN()], [true, 'Por horário']], !!c.theme_schedule)}${c.theme_schedule ? `<span class="mut">claro das</span><input class="mi" style="width:70px" value="${esc(c.theme_light_from || '07:00')}" onchange="setCfg({theme_light_from:this.value})"><span class="mut">às</span><input class="mi" style="width:70px" value="${esc(c.theme_light_to || '19:00')}" onchange="setCfg({theme_light_to:this.value})">` : ''}</div>`]) : '',
+    temas_lista: () => {
+      const ts = S.themes || [], userT = ts.filter(t => t.id && t.id.startsWith('file:')), curF = S.config.face || DEFAULT_FACE, onFile = (c.theme || 'system').startsWith('file:');
+      const badge = on => on ? '<i class="tbadge">Em uso</i>' : '';
+      const faceCard = f => { const on = curF === f.id && !onFile; return `<button class="tcardx big ${on ? 'on' : ''}" onclick="pickFace(${jsq(f.id)})" title="${esc(f.description || '')}"><img class="tpv" src="/api/theme/${enc(f.id)}/preview" alt="" onerror="this.style.display='none'"><span class="tmeta"><b>${esc(f.name)}</b><small>Ludrix · ${f.layout === 'top' ? 'menu no topo' : 'menu lateral'}</small><em>${esc(f.description || '')}</em></span>${badge(on)}</button>`; };
+      const fileCard = t => { const on = (c.theme || 'system') === t.id; return `<button class="tcardx big ${on ? 'on' : ''}" onclick="pickTheme(${jsq(t.id)})" oncontextmenu="event.preventDefault();themeMenu(${jsq(t.id)},event.clientX,event.clientY)" title="${esc(t.description || '')}">${t.preview ? `<img class="tpv" src="/api/theme/${enc(t.id)}/preview" alt="" onerror="this.style.display='none'">` : `<span class="tsw" style="${themeSwatch(t)}"></span>`}<span class="tmeta"><b>${esc(t.name || t.id)}</b><small>${esc(t.author ? 'por ' + t.author : 'Importado')}</small>${t.description ? `<em>${esc(t.description)}</em>` : ''}</span>${badge(on)}</button>`; };
+      return `<div class="sec" id="s-temas_lista" data-sec="Temas"><h3>Temas</h3><p>Os temas do Ludrix e os arquivos <b>.lxtheme</b> que você importar. Cor claro/escuro fica no botão ao lado do filtro. O que você ajustar em Visual fica por cima do tema.</p><div class="tgrid big">${(S.faces || []).map(faceCard).join('')}${ts.map(fileCard).join('')}</div><div class="frow" style="border:0"><div class="l"><span>Clique aplica. Botão direito abre editar, exportar e apagar.</span></div><div class="ta"><button class="btn s sm" onclick="themeImport()">${I.dl} Importar .lxtheme</button>${userT.length ? `<button class="btn d sm" onclick="themeDeleteAll()">${I.trash} Apagar importados</button>` : ''}</div></div></div>`;
+    },
     janela: () => sec('janela', 'Janela', [`
     ${S.config.os === 'windows' ? sw('frameless', 'Janela sem moldura do Windows', 'A barra de título segue o tema, com os botões de minimizar, maximizar e fechar desenhados pelo launcher. Vale após reabrir.') : ''}
     <div class="frow"><div class="l"><b>Relógio na barra de status</b><span>Útil com a janela sem moldura ou em tela cheia, quando a barra do Windows some</span></div>${cfgSel('clock', [['off', 'Desligado'], ['time', 'Hora'], ['datetime', 'Dia e hora']], c.clock || 'off')}</div>
@@ -108,7 +118,7 @@ async function renderSettings(fresh) {
     ${c.accent_from_cover ? sw('cover_accent_contrast', 'Corrigir contraste da cor da capa', 'Ajusta a cor dinâmica para manter o destaque visível e o texto dos controles legível') : ''}
     ${sw('reduce_motion', 'Reduzir movimento', 'Corta transições e animações de uma vez, independente da configuração de animações do sistema')}
     <div class="frow"><div class="l"><b>Fundo do Ludrix</b><span>Imagem de fundo do Face Arquivo. O quente é o padrão; o vermelho e preto é secundário.</span></div><select class="sel" onchange="setCfg({arq_bg:this.value})">${[['quente','Quente'],['vermelho','Vermelho e preto'],['grafite','Grafite azul'],['musgo','Musgo'],['ardosia','Ardósia']].map(([v,l]) => `<option value="${v}" ${(S.config.arq_bg || 'quente') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-    ${sw('nav_collapse', 'Menu recolhível', 'No layout com menu à esquerda, o menu mostra só os ícones e expande ao passar o mouse. A biblioteca se ajusta à largura.')}
+    ${sw('nav_collapse', 'Menu recolhível', 'No layout com menu à esquerda, o menu mostra só os ícones. Ao passar o mouse, o nome aparece por cima da tela, sem mexer na biblioteca. Desligado, o menu fica só com ícones.')}
     ${sw('high_contrast', 'Alto contraste', 'Bordas e textos mais fortes, sem transparência nem desfoque, foco bem marcado. Liga sozinho quando o Windows está em modo de alto contraste')}`]),
     cartoes: () => sec('cartoes', 'Cartões e listas', [`
     <div class="frow"><div class="l"><b>Biblioteca e Store</b><span>Com painel, clicar numa capa abre o jogo ao lado; grade mostra só as capas; lista mostra uma linha por jogo com ano, gênero, tamanho e tempo jogado</span></div>${cfgSel('view_mode', [['mural', 'Capas com painel lateral'], ['grid', 'Grade de capas'], ['list', 'Lista']], c.view_mode || 'mural')}</div>
@@ -221,7 +231,8 @@ async function renderSettings(fresh) {
     <p class="mut" style="margin-top:12px;font-size:11.5px">Ícones: Tabler, Phosphor e Pixelarticons (licença MIT). Fontes: Outfit e Manrope (SIL Open Font License).</p>
   </div>`,
   };
-  const buildBody = tab => tab === 'custom' ? customHtml(S.custom || {}) : ((TABS.find(t => t[0] === tab) || TABS[0])[3] || []).map(id => SEC[id] ? SEC[id]() : '').join('');
+  const appBody = () => ['temas_lista'].map(id => SEC[id] ? SEC[id]() : '').join('');
+  const buildBody = tab => tab === 'custom' ? customHtml(S.custom || {}) : tab === 'appearance' ? appBody() : tab === 'visual' ? customHtml(S.custom || {}) + ['modo_horario', 'janela', 'navegacao', 'sofa', 'escala', 'efeitos'].map(id => SEC[id] ? SEC[id]() : '').join('') : ((TABS.find(t => t[0] === tab) || TABS[0])[3] || []).map(id => SEC[id] ? SEC[id]() : '').join('');
   S._settingsBody = buildBody;
   const body = buildBody(tab);
   const tabBtn = ([id, n, ic]) => `<button class="${tab === id ? 'on' : ''}" data-tab="${id}" onclick="settingsTab('${id}')">${I[ic] || ''}<span>${n}</span></button>`;
@@ -265,6 +276,7 @@ const TAB_KEYS = {
   store: ['hero_enabled', 'store_hide_installed', 'store_auto_refresh', 'store_notify_new', 'taskbar_progress', 'keep_archive', 'concurrent_downloads', 'dl_max_down', 'dl_schedule', 'dl_from', 'dl_to', 'shortcut_ask', 'repack_auto_open', 'torrent_max_down', 'torrent_max_up', 'torrent_seed_after'],
   system: ['bg_warmup', 'update_auto_check', 'auto_backup', 'auto_backup_dir', 'backup_dir'],
 };
+{ const THEME_KEYS = ['theme', 'theme_mode', 'face', 'accent', 'theme_schedule', 'theme_light_from', 'theme_light_to']; const ap = TAB_KEYS.appearance; TAB_KEYS.visual = ap.filter(k => !THEME_KEYS.includes(k)); TAB_KEYS.appearance = ap.filter(k => THEME_KEYS.includes(k)); }
 function settingsReset(tab) {
   const name = ((S._settingsTabs || []).find(t => t[0] === tab) || [])[1] || tab;
   modal({ title: `Redefinir "${name}"?`, text: 'Todas as opções desta aba voltam ao padrão do Ludrix. Jogos, fontes, pastas e temas importados não são tocados.', ok: 'Redefinir', cancel: 'Não fazer nada', danger: true, onOk: async () => {
@@ -365,8 +377,8 @@ async function restoreVersion(repair) {
     ok: r.same ? 'Fechar e reinstalar' : r.newer ? 'Fechar e instalar' : 'Fechar e voltar', cancel: 'Não fazer nada',
     onOk: async () => { const x = await api.post('/api/updates/apply', { relaunch: true, restore: r.path }); if (x && x.error) toast('err', 'Voltar de versão', x.error); else toast('ok', 'Fechando para trocar de versão…'); } });
 }
-function pickFace(id) { const prev = faceInfo(S.config.face || DEFAULT_FACE), patch = { face: id, nav_layout: '' }; if ((S.config.theme || '').startsWith('file:')) patch.theme = 'system'; if (S.config.accent && S.config.accent === prev.accent) patch.accent = ''; setCfg(patch); }
-async function pickTheme(id) { if (!(S.themes || []).length) S.themes = await api.get('/api/themes/full'); const t = (S.themes || []).find(x => x.id === id), prev = (S.themes || []).find(x => x.id === (S.config.theme || 'system')); const patch = { theme: id }; if (prev && prev.accent && S.config.accent === prev.accent) patch.accent = ''; if (id.startsWith('file:') && !S.config.theme_mode) { const cur = S.config.theme || 'system'; patch.theme_mode = cur === 'dark' || cur === 'light' ? cur : 'system'; } setCfg(patch); }
+function pickFace(id) { const prev = faceInfo(S.config.face || DEFAULT_FACE), patch = { face: id, nav_layout: '' }; if ((S.config.theme || '').startsWith('file:')) patch.theme = 'system'; if (S.config.accent && S.config.accent === prev.accent) patch.accent = ''; if ((S.config.face || DEFAULT_FACE) === id) return setCfg(patch); setCfg(patch).then(() => location.reload()); }
+async function pickTheme(id) { if (!(S.themes || []).length) S.themes = await api.get('/api/themes/full'); const t = (S.themes || []).find(x => x.id === id); if (t && t.layout && !['', 'rail'].includes(t.layout)) return toast('err', 'Tema não aplicado', `"${t.name || id}" usa o layout "${t.layout}", que não é o layout atual do Ludrix. Não foi aplicado para não quebrar a tela.`); const prev = (S.themes || []).find(x => x.id === (S.config.theme || 'system')); const patch = { theme: id }; if (prev && prev.accent && S.config.accent === prev.accent) patch.accent = ''; if (id.startsWith('file:') && !S.config.theme_mode) { const cur = S.config.theme || 'system'; patch.theme_mode = cur === 'dark' || cur === 'light' ? cur : 'system'; } setCfg(patch); }
 const toHex = v => { v = (v || '').trim(); if (/^#([0-9a-f]{6})$/i.test(v)) return v; const m = v.match(/rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/i); if (m) return '#' + [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, '0')).join(''); return ''; };
 function reloadTheme() { currentTheme = null; applyTheme(); }
 async function themeExport(id, fmt) { const r = await api.post('/api/theme/export', { id, format: fmt || 'lxtheme' }); if (r.error) return toast('err', 'Não foi possível concluir', r.error); toast('ok', 'Tema exportado', r.path, [{ label: 'Abrir pasta', fn: () => openPath(r.path.replace(/[\\/][^\\/]*$/, '')) }]); }
@@ -387,7 +399,7 @@ function themeEdit(id) {
     const sc = document.getElementById('tvScheme'); if (sc) data.scheme = sc.value;
     const r = await api.post('/api/theme/save', data); if (r.error) return toast('err', 'Não foi possível concluir', r.error);
     S.themes = await api.get('/api/themes/full'); if (S.config.theme === id) reloadTheme(); renderSettings(true);
-    appearanceStudioThemesChanged(); toast('ok', 'Tema salvo', name);
+    toast('ok', 'Tema salvo', name);
   } });
 }
 async function themeImport() {
@@ -399,10 +411,10 @@ function themeDeleteAll() {
   modal({ title: `Apagar os ${ids.length} temas importados?`, text: 'As pastas deles em themes serão removidas. Os temas Escuro e Claro continuam. É possível importar de novo depois.', ok: 'Apagar todos', danger: true, onOk: async () => {
     for (const id of ids) await api.post('/api/theme/delete', { id });
     S.config = await api.get('/api/config');
-    S.themes = await api.get('/api/themes/full'); reloadTheme(true); renderSettings(true); appearanceStudioThemesChanged(ids); toast('ok', 'Temas apagados', pl(ids.length, 'tema', 'temas'));
+    S.themes = await api.get('/api/themes/full'); reloadTheme(true); renderSettings(true); toast('ok', 'Temas apagados', pl(ids.length, 'tema', 'temas'));
   } });
 }
 function themeDelete(id, name) { modal({ title: `Apagar o estilo \"${name}\"?`, text: 'A pasta dele em themes será removida. É possível importar de novo depois.', ok: 'Apagar', danger: true, onOk: async () => {
   const r = await api.post('/api/theme/delete', { id }); if (r.error) return toast('err', 'Não foi possível concluir', r.error);
-  S.config = await api.get('/api/config'); S.themes = await api.get('/api/themes/full'); reloadTheme(true); renderSettings(true); appearanceStudioThemesChanged([id]); toast('ok', 'Tema apagado', name);
+  S.config = await api.get('/api/config'); S.themes = await api.get('/api/themes/full'); reloadTheme(true); renderSettings(true); toast('ok', 'Tema apagado', name);
 } }); }

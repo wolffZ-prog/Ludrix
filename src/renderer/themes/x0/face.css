@@ -1,0 +1,12 @@
+/* X-0: dashboard inspirado no Xbox One. Blocos retos, verde de destaque e foco que cresce ao passar o mouse. */
+html body.bs.face.face[data-face=x0]{--r:0px;--cr:0px;font-family:"Segoe UI",Inter,system-ui,sans-serif}
+html body.bs.face[data-face=x0] #fx{background:radial-gradient(60% 50% at 80% 0%,rgba(16,124,16,.22),transparent 70%),#0c0c0c!important;opacity:1!important;filter:none!important;transform:none!important}
+html[data-light="1"] body.bs.face[data-face=x0] #fx{background:radial-gradient(60% 50% at 80% 0%,rgba(16,124,16,.12),transparent 70%),#e8e8e8!important}
+html body.bs.face[data-face=x0] .rb.on{background:var(--green);color:#fff;box-shadow:inset 4px 0 0 var(--green2)}
+html body.bs.face[data-face=x0] .rb.on svg{color:#fff}
+html body.bs.face[data-face=x0] .btn.p{background:var(--green);color:#fff;box-shadow:none}
+html body.bs.face[data-face=x0] .btn.p:hover{background:#0e6b0e}
+html body.bs.face[data-face=x0] .card{border:0;transition:transform .18s ease,box-shadow .18s ease}
+html body.bs.face[data-face=x0] .card:hover,html body.bs.face[data-face=x0] .card:focus-visible{transform:scale(1.04);box-shadow:0 0 0 3px var(--green2),0 14px 30px -10px rgba(0,0,0,.8);z-index:2}
+html body.bs.face[data-face=x0] .card:active{transform:scale(1.01)}
+html body.bs.face[data-face=x0] .sw.on{background:var(--green)}

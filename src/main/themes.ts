@@ -10,13 +10,7 @@ export const THEME_VARS = ['bg', 'bg2', 'panel', 'card', 'card2', 'line', 'line2
 
 export const FACES: Record<string, { name: string; description: string; accent: string; layout: string; swatch: { dark: string[]; light: string[] } }> = {
     'arquivo': { name: "Padrão", description: "Editorial: fundo iridescente laranja e azul desfocado, linhas finas, painéis de vidro e tipografia leve com rótulos monoespaçados. Grafite no escuro, papel no claro.", accent: '#ff7a3c', layout: 'rail', swatch: { dark: ["#1a1d22", "#ff7a3c"], light: ["#e9e6e1", "#5aaac8"] } },
-    grafite: { name: 'Grafite', description: 'Cinza médio no escuro e cinza claro com cartões brancos no claro. Sólida, sem brilho, com a moldura atual.', accent: '#6c9bd2', layout: 'rail', swatch: { dark: ['#1b1d21', '#272a30'], light: ['#e7e9ee', '#ffffff'] } },
-    azulejo: { name: 'Azulejo', description: 'Parede de azulejo português: rosetas em todo o fundo e cartões com rejunte. Cobalto no escuro, branco-cerâmica no claro.', accent: '#f2b230', layout: 'rail', swatch: { dark: ['#0c1f3d', '#f2b230'], light: ['#f4efe4', '#15305c'] } },
-    carimbo: { name: 'Carimbo Postal', description: 'Papel de carta com grão, cartões em forma de selo com picote e um carimbo de correio no canto. Vermelho-carimbo no destaque.', accent: '#c8402b', layout: 'rail', swatch: { dark: ['#23211c', '#e0553a'], light: ['#ece4d0', '#c8402b'] } },
-    caderno: { name: 'Caderno de Campo', description: 'Papel quadriculado com margem vermelha e cartões presos com fita adesiva. Texto monoespaçado, como anotação de campo.', accent: '#2f6fb0', layout: 'rail', swatch: { dark: ['#1a1f26', '#7fb4e6'], light: ['#f6f7f1', '#2f6fb0'] } },
-    cassete: { name: 'Fita Dupla', description: 'Caixa de cassete: plástico texturizado, cartões com etiqueta de papel e parafusos nos cantos. Laranja de gravação no destaque.', accent: '#ff5b3a', layout: 'rail', swatch: { dark: ['#1b1b1d', '#ff5b3a'], light: ['#d9d7d2', '#d2401f'] } },
-    pixel: { name: 'Pixel Vitrine', description: 'Fundo com tramas de pixel, cartões quadrados com cantos em degraus e tipografia de console. Menta no destaque.', accent: '#6cf0a0', layout: 'rail', swatch: { dark: ['#15122e', '#6cf0a0'], light: ['#ece7ff', '#17905a'] } },
-    planetario: { name: 'Planetário', description: 'Céu noturno com estrelas, uma órbita fina atrás da tela e cartões que brilham ao passar o mouse. Dourado de estrela no destaque.', accent: '#ffd479', layout: 'rail', swatch: { dark: ['#060a1c', '#ffd479'], light: ['#e9eefb', '#b87e0b'] } },
+    grafite: { name: 'Grafite', description: 'Cinza médio no escuro e cinza claro com cartões brancos no claro. Sólida, sem brilho, com o menu em dock no topo.', accent: '#6c9bd2', layout: 'top', swatch: { dark: ['#1b1d21', '#272a30'], light: ['#e7e9ee', '#ffffff'] } },
 };
 export const DEFAULT_FACE = 'arquivo';
 const FRAMED = new Set(['azulejo', 'carimbo', 'caderno', 'cassete', 'pixel', 'planetario', 'grafite']);
@@ -488,6 +482,7 @@ export function themeImportOne(file: string) {
     const stem = path.basename(file, path.extname(file));
     if (path.extname(file).toLowerCase() === '.json') {
         const t = readJsonBom(file);
+    if (t.layout && !['', 'rail'].includes(t.layout)) return { error: `Este tema usa o layout "${t.layout}", que não é o layout atual do Ludrix. Não foi importado para não quebrar a tela.` };
         const r = themeSave({ name: t.name ?? stem, scheme: t.scheme ?? 'dark', accent: t.accent ?? '', layout: t.layout ?? '', vars: t.vars ?? {} });
         return { ...r, name: t.name ?? stem, count: 1, themes: [{ id: r.id || '', name: t.name ?? stem }] };
     }
@@ -518,6 +513,7 @@ export function themeImportOne(file: string) {
         let t: any;
         try { t = JSON.parse(read(tj).toString('utf8').replace(/^\uFEFF/, '')); } catch { continue; }
         if (!t || typeof t !== 'object') continue;
+        if (t.layout && !['', 'rail'].includes(t.layout)) return { error: `Este tema usa o layout "${t.layout}", que não é o layout atual do Ludrix. Não foi importado para não quebrar a tela.` };
         const last = folder.replace(/^\/+|\/+$/g, '').split('/').pop() || t.name || stem;
         const slug = String(last).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || stem;
         const d = path.join(P.THEMES, slug);
